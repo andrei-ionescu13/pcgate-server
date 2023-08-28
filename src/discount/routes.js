@@ -1,5 +1,6 @@
+//@ts-nocheck
 import express from "express";
-import { discountController } from './index.js'
+import { discountController } from './index'
 const router = express.Router();
 
 router.put('/:id', discountController.updateDiscount)
