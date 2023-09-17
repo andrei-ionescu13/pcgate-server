@@ -18,10 +18,7 @@ export namespace AddReviewErrors {
   }
 }
 
-type Response = Either<
-  AddReviewErrors.ReviewExistsError | AppError.UnexpectedError,
-  Result<Review>
->;
+type Response = Either<AddReviewErrors.ReviewExistsError | AppError.UnexpectedError, Result<any>>;
 
 export class AddReviewUseCase implements UseCase<AddReviewRequestDto, Response> {
   constructor(
@@ -32,12 +29,26 @@ export class AddReviewUseCase implements UseCase<AddReviewRequestDto, Response> 
   ) {}
 
   execute = async (request: AddReviewRequestDto): Promise<Response> => {
+    const { productId, userId, ...props }: any = request;
     try {
-      const props: any = { ...request };
-      const { product, userId } = props;
-      const found = await this.reviewRepo.findReviewByProductAndUser(product, userId);
+      const user = await this.userRepo.getUser(userId);
+      const userFound = !!user;
 
-      if (found) {
+      if (!userFound) {
+        return left(new AppError.NotFound('User not found'));
+      }
+
+      const product = await this.productRepo.getProduct(productId);
+      const productFound = !!product;
+
+      if (!productFound) {
+        return left(new AppError.NotFound('Product not found'));
+      }
+
+      const reviewByUser = await this.reviewRepo.findReviewByProductAndUser(productId, userId);
+      const reviewByUserFound = !!reviewByUser;
+
+      if (reviewByUserFound) {
         return left(new AddReviewErrors.ReviewExistsError());
       }
 
@@ -45,9 +56,13 @@ export class AddReviewUseCase implements UseCase<AddReviewRequestDto, Response> 
         `https://www.purgomalum.com/service/containsprofanity?text=${props.content}`,
       );
       const containsProfanity = await response.json();
-      props.user = props.userId;
+
+      props.user = userId;
+      props.product = productId;
       props.status = containsProfanity ? 'flagged' : 'published';
+
       const review = await this.reviewRepo.createReview(props);
+
       await this.userRepo.addUserReview(review.user, review._id);
       await this.productRepo.addProductReview(review.product, review._id);
 
@@ -57,7 +72,7 @@ export class AddReviewUseCase implements UseCase<AddReviewRequestDto, Response> 
         await this.productRepo.updateProduct(product._id, { rating });
       }
 
-      return right(Result.ok<Review>(review));
+      return right(Result.ok());
     } catch (error) {
       console.log(error);
       return left(new AppError.UnexpectedError(error));

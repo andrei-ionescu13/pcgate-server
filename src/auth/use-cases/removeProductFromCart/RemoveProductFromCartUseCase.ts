@@ -30,17 +30,18 @@ export class RemoveProductFromCartUseCase
       if (!found) {
         return left(new AppError.NotFound('User not found'));
       }
+
       let cart = user.cart;
 
       cart.items = cart.items.filter((item) => {
         return !item._id.equals(itemId);
       });
-
       cart = await this.cartService.updateCartProducts(cart);
       cart = this.cartService.calculateCart(cart, false);
 
       await this.userRepo.updateUser(userId, { cart });
       const exchangeRates = await this.exchangeRatesRepo.listAll();
+
       cart = this.cartService.convertCartPrices(cart, exchangeRates, currency);
 
       return right(Result.ok<any>(cart));

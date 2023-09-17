@@ -33,8 +33,12 @@ export class GetUserCartUseCase implements UseCase<GetUserCartRequestDto, Respon
 
       let cart = user.cart;
       cart = await this.cartService.updateCartProducts(cart);
+      console.log(36);
+      console.log(JSON.stringify(cart, null, 2));
       cart = this.cartService.calculateCart(cart);
+
       await userDb.updateUser(userId, { cart });
+
       cart = await this.cartService.convertCartPrices(cart, exchangeRates, currency);
       return right(Result.ok<any>(cart));
     } catch (error) {

@@ -32,7 +32,11 @@ export interface Order {
   totalPrice: number;
   lineItems: LineItem[];
   discounts: any;
-  currency: string;
+  currency: {
+    name: string;
+    code: string;
+    symbol: string;
+  };
 }
 
 const LineItemSchema = new Schema<LineItem>({
@@ -90,7 +94,20 @@ const OrderSchema = new Schema<Order>({
     default: 0,
   },
   lineItems: [LineItemSchema],
-  currency: CurrencySchema,
+  currency: {
+    name: {
+      type: String,
+      required: true,
+    },
+    code: {
+      type: String,
+      required: true,
+    },
+    symbol: {
+      type: String,
+      required: true,
+    },
+  },
   discounts: [
     {
       type: Schema.Types.ObjectId,

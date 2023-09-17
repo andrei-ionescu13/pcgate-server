@@ -1,10 +1,10 @@
-import { ObjectId } from 'mongodb';
 import { Model } from 'mongoose';
 import { Repo } from '../repo';
 import { Genre } from './model';
 
 export interface GenreRepoI extends Repo {
   listGenres: () => Promise<Genre[]>;
+  getGenreBySlug: (slug: string) => Promise<Genre | null>;
 }
 
 export class GenreRepo implements GenreRepoI {
@@ -12,4 +12,5 @@ export class GenreRepo implements GenreRepoI {
 
   exists = async (id: string) => !!this.genreModel.findById(id);
   listGenres = (): Promise<Genre[]> => this.genreModel.find({});
+  getGenreBySlug = (slug: string): Promise<Genre | null> => this.genreModel.findOne({ slug });
 }

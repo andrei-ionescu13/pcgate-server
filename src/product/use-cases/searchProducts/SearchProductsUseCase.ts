@@ -18,10 +18,8 @@ export class SearchProductsUseCase implements UseCase<SearchProductsRequestDto, 
       query.limit = query.limit > LIMIT ? LIMIT : query.limit;
 
       const products = await this.productRepo.searchProducts(query);
-      console.log(products);
       return right(Result.ok<any>(products));
     } catch (error) {
-      console.log(error);
       return left(new AppError.UnexpectedError(error));
     }
   };

@@ -9,7 +9,6 @@ export class ReviewRepo {
   deleteReview = (id) => this.reviewModel.deleteOne({ _id: id });
 
   getReview = (id) => {
-    console.log(id);
     return this.reviewModel.findById(id);
   };
 
