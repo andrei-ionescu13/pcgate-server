@@ -26,13 +26,7 @@ export class GetProductBySlugUseCase implements UseCase<GetProductBySlugRequestD
         return left(new GetProductBySlugUseErrors.NotFoundError());
       }
 
-      return right(
-        Result.ok<Product>({
-          ...product,
-          genres: product.genres.map((genre) => genre.name),
-          publisher: product.publisher.name,
-        }),
-      );
+      return right(Result.ok<Product>(product));
     } catch (error) {
       console.log(error);
       return left(new AppError.UnexpectedError(error));

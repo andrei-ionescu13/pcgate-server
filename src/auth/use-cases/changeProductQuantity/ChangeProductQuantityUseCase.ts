@@ -73,13 +73,13 @@ export class ChangeProductQuantityUseCase
 
       let cart = user.cart;
 
-      const productInCart = cart.items.find((item) => item.productId.equals(product._id));
+      let itemInCart = cart.items.find((item) => item.productId.equals(product._id));
 
-      if (!productInCart) {
+      if (!itemInCart) {
         return left(new ChangeProductQuantityErrors.ProductNotInCartError());
       }
 
-      if (productInCart.promoCodeIsApplied) {
+      if (itemInCart.promoCodeIsApplied) {
         return left(new ChangeProductQuantityErrors.ProductHasPromocodeAppliedError());
       }
 
@@ -87,13 +87,22 @@ export class ChangeProductQuantityUseCase
         return left(new ChangeProductQuantityErrors.QuantityNotAllowedError());
       }
 
-      productInCart.quantity = quantity;
+      itemInCart = {
+        ...itemInCart,
+        product,
+        quantity,
+      };
+
+      Object.assign(
+        cart.items.find((item) => item._id.toString() === itemInCart._id.toString()),
+        itemInCart,
+      );
 
       cart = await this.cartService.updateCartProducts(cart);
       cart = this.cartService.calculateCart(cart);
 
       await this.userRepo.updateUser(userId, { cart });
-      const exchangeRates = this.exchangeRatesRepo.listAll();
+      const exchangeRates = await this.exchangeRatesRepo.listAll();
 
       cart = await this.cartService.convertCartPrices(cart, exchangeRates, currency);
 

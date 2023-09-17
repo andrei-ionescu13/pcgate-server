@@ -1,7 +1,7 @@
 import { ObjectId } from 'mongodb';
 import { Model } from 'mongoose';
 import { User } from './model';
-const DEFAULT_LIMIT = 2;
+const DEFAULT_LIMIT = 12;
 const DEFAULT_PAGE = 0;
 
 const getPage = (queryPage) => {
@@ -77,7 +77,7 @@ export class UserRepo {
         },
       },
     ]);
-
+    console.log(JSON.stringify(result, null, 2));
     return result?.[0];
   };
 
@@ -435,7 +435,6 @@ export class UserRepo {
 
   listUserReviews = async (id, query) => {
     let { keyword = '', page = 1, limit, sortBy = 'createdAt' } = query;
-    console.log(page, limit);
     const mappedSortBy = {
       createdAt: {
         key: 'createdAt',

@@ -12,8 +12,8 @@ export class LoginController extends BaseController {
   executeImpl = async (req: Request, res: Response) => {
     const body = req.body;
     const dto: LoginRequestDto = {
-      email: body?.email,
-      password: body?.password,
+      email: body.email,
+      password: body.password,
     };
 
     try {
@@ -32,6 +32,7 @@ export class LoginController extends BaseController {
 
       res.cookie('accessToken', accessToken, { maxAge: 60 * 60 * 1000, httpOnly: true });
       res.cookie('refreshToken', refreshToken, { maxAge: 7 * 24 * 60 * 60 * 1000, httpOnly: true });
+
       return this.ok(res, { accessToken, refreshToken });
     } catch (error) {
       console.log(error);

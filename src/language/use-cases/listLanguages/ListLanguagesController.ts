@@ -21,6 +21,7 @@ export class ListLanguagesController extends BaseController {
             return this.fail(res, error);
         }
       }
+
       const languages = result.value.getValue();
 
       return this.ok(res, languages);

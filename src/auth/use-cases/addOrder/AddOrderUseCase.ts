@@ -24,7 +24,7 @@ export class AddOrderUseCase implements UseCase<AddOrderRequestDto, Response> {
   ) {}
 
   execute = async (request: AddOrderRequestDto): Promise<Response> => {
-    const { userId, currency } = request;
+    const { userId, currency: currencyCode } = request;
 
     try {
       const user = await this.userRepo.getUser(userId);
@@ -42,15 +42,16 @@ export class AddOrderUseCase implements UseCase<AddOrderRequestDto, Response> {
       }
 
       const exchangeRates = await this.exchangeRatesRepo.listAll();
-      cart = await this.cartService.convertCartPrices(cart, exchangeRates, currency);
-      const currencyDoc = await this.currencyRepo.getByCode(currency || 'USD');
+      cart = await this.cartService.convertCartPrices(cart, exchangeRates, currencyCode);
+      const currency = await this.currencyRepo.getByCode(currencyCode || 'USD');
+
       const orderProps = {
         ...cart,
         lineItems: cart.items,
         orderNumber: '123456789',
         email: user.email,
         customer: user._id,
-        currency: currencyDoc,
+        currency,
       };
 
       for (let index = 0; index < orderProps.lineItems.length; index++) {
@@ -69,19 +70,19 @@ export class AddOrderUseCase implements UseCase<AddOrderRequestDto, Response> {
 
       const order = await this.orderRepo.createOrder(orderProps);
       const promises: Promise<any>[] = [];
-      console.log(order.lineItems);
+
       order.lineItems.forEach((item) =>
         item.keys.forEach((key) => {
           const libraryItem = {
             product: item.product,
             key,
           };
-          console.log(libraryItem);
           promises.push(this.userRepo.addUserLibraryItem(user._id, libraryItem));
         }),
       );
 
       await Promise.all(promises);
+
       cart = {
         ...cart,
         discounts: [],
@@ -91,6 +92,7 @@ export class AddOrderUseCase implements UseCase<AddOrderRequestDto, Response> {
         totalDiscount: 0,
         totalPrice: 0,
       };
+
       await userDb.updateUser(user._id, { cart });
       await userDb.addOrder(user._id, order._id);
 

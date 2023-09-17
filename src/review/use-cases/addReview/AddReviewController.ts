@@ -3,26 +3,13 @@ import { BaseController } from '../../../BaseController';
 import { DecodedRequest } from '../../../DecodedRequest';
 import { AddReviewRequestDto } from './AddReviewRequestDto';
 import { AddReviewErrors, AddReviewUseCase } from './AddReviewUseCase';
-import { z, ZodObject } from 'zod';
-
-const Schema = z.object({
-  body: z.object({
-    userName: z.string(),
-    content: z.number(),
-    rating: z.number(),
-    product: z.string(),
-  }),
-});
+import { AppError } from '../../../AppError';
 
 export class AddReviewController extends BaseController {
   constructor(private useCase: AddReviewUseCase) {
     super();
     this.useCase = useCase;
   }
-
-  public getSchema = () => {
-    return Schema;
-  };
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
     const body = req.body;
@@ -31,7 +18,7 @@ export class AddReviewController extends BaseController {
       content: body.content,
       rating: body.rating,
       userId: req.user,
-      product: body.product,
+      productId: body.product,
     };
 
     try {
@@ -43,6 +30,9 @@ export class AddReviewController extends BaseController {
         switch (error.constructor) {
           case AddReviewErrors.ReviewExistsError:
             return this.forbidden(res, error.getErrorValue().message);
+
+          case AppError.NotFound:
+            return this.notFound(res, error.getErrorValue().message);
 
           default:
             return this.fail(res, error);

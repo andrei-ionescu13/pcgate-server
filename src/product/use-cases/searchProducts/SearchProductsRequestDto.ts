@@ -3,8 +3,10 @@ export interface SearchProductsRequestDto {
   limit?: number;
   os?: string[];
   genres?: string[];
-  sortBy?: 'title' | 'price' | 'price' | 'discount' | 'release_date';
+  sortBy?: string;
   platforms?: string[];
+  features?: string[];
+  developers?: string[];
   price_min?: number;
   price_max?: number;
   page?: number;

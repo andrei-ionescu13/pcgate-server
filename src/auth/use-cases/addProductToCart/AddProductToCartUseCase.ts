@@ -29,6 +29,7 @@ export class AddProductToCartUseCase implements UseCase<AddProductToCartRequestD
 
   execute = async (request: AddProductToCartRequestDto): Promise<Response> => {
     const { userId, productId, currency } = request;
+
     try {
       const user = await this.userRepo.getUser(userId);
       const userFound = !!user;
@@ -38,6 +39,7 @@ export class AddProductToCartUseCase implements UseCase<AddProductToCartRequestD
       }
 
       const product = await this.productRepo.getProduct(productId);
+
       const productFound = !!product;
 
       if (!productFound) {
@@ -45,12 +47,20 @@ export class AddProductToCartUseCase implements UseCase<AddProductToCartRequestD
       }
 
       let cart = user.cart;
-      const productInCart = cart.items.find(
-        (item) => item.productId.equals(product._id) && !item.promoCodeIsApplied,
+      let itemInCart = cart.items.find(
+        (item) => item.productId.toString() === product._id.toString() && !item.promoCodeIsApplied,
       );
 
-      if (productInCart) {
-        productInCart.quantity += 1;
+      if (itemInCart) {
+        itemInCart = {
+          ...itemInCart,
+          product,
+          quantity: itemInCart.quantity + 1,
+        };
+        Object.assign(
+          cart.items.find((item) => item._id.toString() === itemInCart._id.toString()),
+          itemInCart,
+        );
       } else {
         cart.items.push({
           product,
@@ -61,7 +71,7 @@ export class AddProductToCartUseCase implements UseCase<AddProductToCartRequestD
 
       cart = this.cartService.calculateCart(cart);
 
-      const t = (array, item) =>
+      const calculateQuantity = (array, item) =>
         array.reduce((acc, _item) => {
           if (_item.productId.equals(item.productId)) {
             return acc + item.quantity;
@@ -69,15 +79,16 @@ export class AddProductToCartUseCase implements UseCase<AddProductToCartRequestD
           return acc;
         }, 0);
 
-      let hasError = false;
-      cart.items.forEach((item) => {
-        if (t(cart.items, item) > product.keys.length) {
-          //TODO: change this
-          hasError = true;
-        }
-      });
+      let hasQuantityError = false;
 
-      if (hasError) {
+      for (const item of cart.items) {
+        if (calculateQuantity(cart.items, item) > product.keys.length) {
+          hasQuantityError = true;
+          break;
+        }
+      }
+
+      if (hasQuantityError) {
         return left(new AddProductToCartErrors.ProductNotAvailableError());
       }
 

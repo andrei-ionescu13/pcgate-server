@@ -2,6 +2,7 @@ import { ObjectId } from 'mongodb';
 import { Model } from 'mongoose';
 import { Repo } from '../repo';
 import { Product } from './model';
+import { copyFileSync } from 'fs';
 
 const DEFAULT_LIMIT = 36;
 const DEFAULT_PAGE = 0;
@@ -39,8 +40,10 @@ interface SearchProductsQuery {
   limit?: number;
   os?: string[];
   genres?: string[];
-  sortBy?: 'title' | 'price' | 'price' | 'discount' | 'release_date';
+  sortBy?: string;
   platforms?: string[];
+  features?: string[];
+  developers?: string[];
   price_min?: number;
   price_max?: number;
   page?: number;
@@ -64,16 +67,149 @@ export class ProductRepo implements ProductRepoI {
 
   exists = async (id: string) => !!(await this.ProductModel.findById(id));
 
-  getProduct = (id: string) => this.ProductModel.findById(id).lean();
+  getProduct = async (id: string) => {
+    const result = await this.ProductModel.aggregate([
+      {
+        $match: {
+          _id: new ObjectId(id),
+        },
+      },
+      {
+        $lookup: {
+          from: 'discounts',
+          localField: 'discount',
+          foreignField: '_id',
+          as: 'discount',
+        },
+      },
+      {
+        $lookup: {
+          from: 'keys',
+          localField: 'keys',
+          foreignField: '_id',
+          as: 'keys',
+        },
+      },
+      {
+        $addFields: {
+          discount: {
+            $arrayElemAt: ['$discount', 0],
+          },
+        },
+      },
+      {
+        $addFields: {
+          hasDiscount: {
+            $cond: [
+              {
+                $and: [
+                  { $lte: ['$discount.startDate', new Date()] },
+                  {
+                    $or: [
+                      { $eq: ['$discount.endDate', null] },
+                      { $gt: ['$discount.endDate', new Date()] },
+                    ],
+                  },
+                ],
+              },
+              true,
+              false,
+            ],
+          },
+        },
+      },
+      {
+        $addFields: {
+          price: {
+            $cond: {
+              if: { $eq: ['$hasDiscount', true] },
+              then: {
+                $cond: {
+                  if: { $eq: ['$discount.type', 'percentage'] },
+                  then: {
+                    $subtract: [
+                      '$price',
+                      {
+                        $divide: ['$discount.value', { $multiply: ['$price', 100] }],
+                      },
+                    ],
+                  },
+                  else: {
+                    $subtract: ['$price', '$discount.value'],
+                  },
+                },
+              },
+              else: '$price',
+            },
+          },
+          originalPrice: {
+            $cond: {
+              if: { $eq: ['$hasDiscount', true] },
+              then: '$price',
+              else: undefined,
+            },
+          },
+        },
+      },
+      {
+        $addFields: {
+          discountValue: {
+            $cond: {
+              if: { $eq: ['$hasDiscount', true] },
+              then: {
+                $divide: [
+                  {
+                    $multiply: [
+                      {
+                        $subtract: ['$originalPrice', '$price'],
+                      },
+                      100,
+                    ],
+                  },
+                  '$originalPrice',
+                ],
+              },
+              else: 0,
+            },
+          },
+        },
+      },
+      {
+        $addFields: {
+          keys: {
+            $filter: {
+              input: '$keys',
+              as: 'key',
+              cond: { $eq: ['$$key.availability', 'available'] },
+            },
+          },
+        },
+      },
+    ]);
+
+    return result?.[0];
+  };
 
   updateProduct = async (id, props) => this.ProductModel.updateOne({ _id: id }, props);
 
   searchProducts = async (query: SearchProductsQuery) => {
-    let { keyword, limit, os, genres, sortBy, platforms, price_min, price_max, page } = query;
-    sortBy = sortBy || 'release_date';
-    keyword = keyword || '';
-    page = getPage(page);
+    let {
+      keyword,
+      limit,
+      os,
+      genres,
+      sortBy,
+      platforms,
+      price_min,
+      price_max,
+      page,
+      developers,
+      features,
+    } = query;
     limit = getLimit(limit);
+
+    sortBy = !!sortBy ? sortBy : 'release_date';
+    page = getPage(page);
 
     const mappedSortBy = {
       name: {
@@ -105,7 +241,7 @@ export class ProductRepo implements ProductRepoI {
     if (os?.length) {
       orQuery.push(
         ...os.map((x) => ({
-          os: {
+          'os.name': {
             $regex: x,
             $options: 'i',
           },
@@ -117,6 +253,28 @@ export class ProductRepo implements ProductRepoI {
       orQuery.push(
         ...genres.map((x) => ({
           'genres.name': {
+            $regex: x,
+            $options: 'i',
+          },
+        })),
+      );
+    }
+
+    if (developers?.length) {
+      orQuery.push(
+        ...developers.map((x) => ({
+          'developers.name': {
+            $regex: x,
+            $options: 'i',
+          },
+        })),
+      );
+    }
+
+    if (features?.length) {
+      orQuery.push(
+        ...features.map((x) => ({
+          'features.name': {
             $regex: x,
             $options: 'i',
           },
@@ -161,9 +319,36 @@ export class ProductRepo implements ProductRepoI {
         },
       },
       {
+        $lookup: {
+          from: 'features',
+          localField: 'features',
+          foreignField: '_id',
+          as: 'features',
+        },
+      },
+      {
+        $lookup: {
+          from: 'developers',
+          localField: 'developers',
+          foreignField: '_id',
+          as: 'developers',
+        },
+      },
+      {
+        $lookup: {
+          from: 'publishers',
+          localField: 'publisher',
+          foreignField: '_id',
+          as: 'publisher',
+        },
+      },
+      {
         $addFields: {
           discount: {
             $arrayElemAt: ['$discount', 0],
+          },
+          publisher: {
+            $arrayElemAt: ['$publisher', 0],
           },
           platform: {
             $arrayElemAt: ['$platform', 0],
@@ -215,11 +400,11 @@ export class ProductRepo implements ProductRepoI {
               else: '$price',
             },
           },
-          initialPrice: {
+          originalPrice: {
             $cond: {
               if: { $eq: ['$hasDiscount', true] },
               then: '$price',
-              else: '$initialPrice',
+              else: undefined,
             },
           },
         },
@@ -234,12 +419,12 @@ export class ProductRepo implements ProductRepoI {
                   {
                     $multiply: [
                       {
-                        $subtract: ['$initialPrice', '$price'],
+                        $subtract: ['$originalPrice', '$price'],
                       },
                       100,
                     ],
                   },
-                  '$initialPrice',
+                  '$originalPrice',
                 ],
               },
               else: 0,
@@ -250,12 +435,16 @@ export class ProductRepo implements ProductRepoI {
       {
         $match: {
           $and: [
-            {
-              title: {
-                $regex: keyword,
-                $options: 'i',
-              },
-            },
+            ...(keyword
+              ? [
+                  {
+                    title: {
+                      $regex: keyword,
+                      $options: 'i',
+                    },
+                  },
+                ]
+              : []),
             !!price_min ? { price: { $gte: price_min } } : {},
             !!price_max ? { price: { $lte: price_max } } : {},
             !!orQuery.length ? { $or: orQuery } : {},
@@ -305,7 +494,7 @@ export class ProductRepo implements ProductRepoI {
     //   return ({
     //     ...product,
     //     price: checkDiscountIsActive(product?.discount) ? applyDiscount(product.price, product.discount) : product.price,
-    //     initialPrice: checkDiscountIsActive(product?.discount) ? product.price : product.initialPrice
+    //     originalPrice: checkDiscountIsActive(product?.discount) ? product.price : product.originalPrice
     //   })
     // })
 
@@ -313,11 +502,26 @@ export class ProductRepo implements ProductRepoI {
   };
 
   getProductBySlug = async (slug: string): Promise<Product> => {
-    // return this.ProductModel.findOne({ slug }).populate('genres publisher platform discount').lean()
     const result = await this.ProductModel.aggregate([
       {
         $match: {
           slug,
+        },
+      },
+      {
+        $lookup: {
+          from: 'developers',
+          localField: 'developers',
+          foreignField: '_id',
+          as: 'developers',
+        },
+      },
+      {
+        $lookup: {
+          from: 'features',
+          localField: 'features',
+          foreignField: '_id',
+          as: 'features',
         },
       },
       {
@@ -353,6 +557,23 @@ export class ProductRepo implements ProductRepoI {
         },
       },
       {
+        $lookup: {
+          from: 'languages',
+          localField: 'languages',
+          foreignField: '_id',
+          as: 'languages',
+        },
+      },
+      {
+        $lookup: {
+          from: 'operatingsystems',
+          localField: 'os',
+          foreignField: '_id',
+          as: 'os',
+        },
+      },
+
+      {
         $addFields: {
           platform: {
             $arrayElemAt: ['$platform', 0],
@@ -362,6 +583,83 @@ export class ProductRepo implements ProductRepoI {
           },
           discount: {
             $arrayElemAt: ['$discount', 0],
+          },
+        },
+      },
+      {
+        $addFields: {
+          hasDiscount: {
+            $cond: [
+              {
+                $and: [
+                  { $lte: ['$discount.startDate', new Date()] },
+                  {
+                    $or: [
+                      { $eq: ['$discount.endDate', null] },
+                      { $gt: ['$discount.endDate', new Date()] },
+                    ],
+                  },
+                ],
+              },
+              true,
+              false,
+            ],
+          },
+        },
+      },
+      {
+        $addFields: {
+          price: {
+            $cond: {
+              if: { $eq: ['$hasDiscount', true] },
+              then: {
+                $cond: {
+                  if: { $eq: ['$discount.type', 'percentage'] },
+                  then: {
+                    $subtract: [
+                      '$price',
+                      {
+                        $divide: ['$discount.value', { $multiply: ['$price', 100] }],
+                      },
+                    ],
+                  },
+                  else: {
+                    $subtract: ['$price', '$discount.value'],
+                  },
+                },
+              },
+              else: '$price',
+            },
+          },
+          originalPrice: {
+            $cond: {
+              if: { $eq: ['$hasDiscount', true] },
+              then: '$price',
+              else: undefined,
+            },
+          },
+        },
+      },
+      {
+        $addFields: {
+          discount: {
+            $cond: {
+              if: { $eq: ['$hasDiscount', true] },
+              then: {
+                $divide: [
+                  {
+                    $multiply: [
+                      {
+                        $subtract: ['$originalPrice', '$price'],
+                      },
+                      100,
+                    ],
+                  },
+                  '$originalPrice',
+                ],
+              },
+              else: 0,
+            },
           },
         },
       },
@@ -456,11 +754,11 @@ export class ProductRepo implements ProductRepoI {
               else: '$price',
             },
           },
-          initialPrice: {
+          originalPrice: {
             $cond: {
               if: { $eq: ['$hasDiscount', true] },
               then: '$price',
-              else: '$initialPrice',
+              else: undefined,
             },
           },
         },
@@ -475,12 +773,12 @@ export class ProductRepo implements ProductRepoI {
                   {
                     $multiply: [
                       {
-                        $subtract: ['$initialPrice', '$price'],
+                        $subtract: ['$originalPrice', '$price'],
                       },
                       100,
                     ],
                   },
-                  '$initialPrice',
+                  '$originalPrice',
                 ],
               },
               else: 0,
