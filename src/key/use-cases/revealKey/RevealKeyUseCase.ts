@@ -11,7 +11,7 @@ export class RevealKeyUseCase implements UseCase<RevealKeyRequestDto, Response> 
   constructor(private userRepo: UserRepo, private keyRepo: KeyRepo) {}
 
   execute = async (request: RevealKeyRequestDto): Promise<Response> => {
-    const { userId, productId } = request;
+    const { userId, keyId } = request;
 
     try {
       const user = await this.userRepo.getUser(userId);
@@ -21,21 +21,21 @@ export class RevealKeyUseCase implements UseCase<RevealKeyRequestDto, Response> 
         return left(new AppError.NotFound('User not found'));
       }
 
-      const order = await this.userRepo.getUserOrderByKey(user._id, productId);
+      const order = await this.userRepo.getUserOrderByKey(user._id, keyId);
       const orderFound = !!order;
 
       if (!orderFound) {
         return left(new AppError.NotFound('Order not found'));
       }
 
-      const key = await this.keyRepo.getKey(productId);
+      const key = await this.keyRepo.getKey(keyId);
       const keyFound = !!key;
 
       if (!keyFound) {
         return left(new AppError.NotFound('Key not found'));
       }
 
-      await this.keyRepo.updateKey(productId, { status: 'revealed' });
+      await this.keyRepo.updateKey(keyId, { status: 'revealed' });
 
       return right(Result.ok<any>(key.value));
     } catch (error) {

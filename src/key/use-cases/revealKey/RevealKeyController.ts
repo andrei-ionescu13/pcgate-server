@@ -14,7 +14,7 @@ export class RevealKeyController extends BaseController {
   executeImpl = async (req: DecodedRequest, res: Response) => {
     const dto: RevealKeyRequestDto = {
       userId: req.user,
-      productId: req.params.productId,
+      keyId: req.params.keyId,
     };
 
     try {

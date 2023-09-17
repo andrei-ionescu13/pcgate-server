@@ -3,6 +3,5 @@ export interface AddReviewRequestDto {
   content: string;
   rating: number;
   userId: string;
-  //change to productId lol
-  product: string;
+  productId: string;
 }

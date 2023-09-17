@@ -46,9 +46,9 @@ export interface Product {
   updatedAt: Date;
   publisher: Schema.Types.ObjectId | any;
   platform: Schema.Types.ObjectId;
-  developers: string[];
+  developers: Schema.Types.ObjectId[] | string[];
   languages: string[];
-  features: string[];
+  features: Schema.Types.ObjectId[] | any[];
   link: string;
   os: string[];
   markdown: string;
@@ -101,7 +101,6 @@ export const ProductSchema = new Schema<Product>({
   },
   title: String,
   price: Number,
-  initialPrice: Number,
   genres: [{ type: Schema.Types.ObjectId, ref: 'Genre' }],
   releaseDate: Date,
   createdAt: {
@@ -111,11 +110,11 @@ export const ProductSchema = new Schema<Product>({
   updatedAt: Date,
   publisher: { type: Schema.Types.ObjectId, ref: 'Publisher' },
   platform: { type: Schema.Types.ObjectId, ref: 'Platform' },
-  developers: [String],
-  languages: [String],
-  features: [String],
+  developers: [{ type: Schema.Types.ObjectId, ref: 'Developer' }],
+  features: [{ type: Schema.Types.ObjectId, ref: 'Feature' }],
+  languages: [{ type: Schema.Types.ObjectId, ref: 'Language' }],
   link: String,
-  os: [String],
+  os: [{ type: Schema.Types.ObjectId, ref: 'OperatingSystem' }],
   markdown: String,
   metaTitle: String,
   metaDescription: String,

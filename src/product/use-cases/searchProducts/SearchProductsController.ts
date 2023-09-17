@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { BaseController } from '../../../BaseController';
 import { SearchProductsRequestDto } from './SearchProductsRequestDto';
 import { SearchProductsUseCase } from './SearchProductsUseCase';
+import querystring from 'querystring';
 
 export class SearchProductsController extends BaseController {
   constructor(private useCase: SearchProductsUseCase) {
@@ -10,17 +11,19 @@ export class SearchProductsController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const body = req.body;
+    const query = req.query;
     const dto: SearchProductsRequestDto = {
-      genres: body?.genres ? body.split(',') : [],
-      keyword: body?.keyword,
-      limit: body?.limit && Number.parseInt(body.limit),
-      os: body?.os ? body.os.split(',') : [],
-      page: body?.page && Number.parseInt(body.page),
-      platforms: body?.platforms ? body.platforms.split(',') : [],
-      price_max: body?.price_max,
-      price_min: body?.price_min,
-      sortBy: body?.sortBy,
+      genres: query?.genres ? (query.genres as string).split(',') : [],
+      keyword: query?.keyword as string,
+      limit: query?.limit ? Number.parseInt(query.limit as string) : undefined,
+      os: query?.os ? (query.os as string).split(',') : [],
+      page: query?.page ? Number.parseInt(query.page as string) : undefined,
+      platforms: query?.platforms ? (query.platforms as string).split(',') : [],
+      features: query?.features ? (query.features as string).split(',') : [],
+      developers: query?.developers ? (query.developers as string).split(',') : [],
+      price_max: query?.price_max ? Number.parseFloat(query.price_max as string) : undefined,
+      price_min: query?.price_min ? Number.parseFloat(query.price_min as string) : undefined,
+      sortBy: query?.sortBy as string,
     };
 
     try {

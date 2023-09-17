@@ -5,7 +5,7 @@ import { Key } from './model';
 export class KeyRepo {
   constructor(private keyModel: Model<Key>) {}
 
-  getRandomKeysForProduct = (productId, n) =>
+  getRandomKeysForProduct = (productId, keyCount) =>
     this.keyModel.aggregate([
       {
         $match: {
@@ -13,7 +13,7 @@ export class KeyRepo {
           availability: 'available',
         },
       },
-      { $sample: { size: n } },
+      { $sample: { size: keyCount } },
     ]);
 
   createKey = (props) => this.keyModel.create(props);

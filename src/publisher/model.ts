@@ -26,11 +26,16 @@ const LogoSchema = new Schema({
 
 export interface Publisher {
   name: string;
+  slug: string;
   logo: Asset;
 }
 
 const PublisherSchema = new Schema<Publisher>({
   name: {
+    type: String,
+    required: true,
+  },
+  slug: {
     type: String,
     required: true,
   },

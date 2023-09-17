@@ -33,7 +33,9 @@ export class AddOrderController extends BaseController {
         }
       }
 
-      return this.created(res);
+      const cart = result.value.getValue();
+
+      return this.ok(res, cart);
     } catch (error) {
       console.log(error);
       return this.fail(res, error);

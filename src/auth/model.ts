@@ -1,6 +1,6 @@
 import mongoose, { Date } from 'mongoose';
-import { ProductSchema } from '../product/model';
 import { PromoCodeSchema } from '../promo-code/model';
+import { ProductSchema } from '../product/model';
 const { Schema } = mongoose;
 
 interface LineItem {
@@ -52,7 +52,7 @@ export interface User {
 }
 
 const LineItemSchema = new Schema<LineItem>({
-  product: { type: mongoose.Schema.Types.Mixed },
+  product: ProductSchema,
   productId: { type: Schema.Types.ObjectId, ref: 'product' },
   finalLinePrice: { type: Number },
   finalPrice: { type: Number },

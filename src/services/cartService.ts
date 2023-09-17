@@ -106,95 +106,103 @@ export class CartService {
 
     for (let index = 0; index < updatedCart.items.length; index++) {
       const upToDateProduct = await productRepo.getProduct(updatedCart.items[index].productId);
+      console.log(upToDateProduct);
 
-      if (!upToDateProduct) return;
+      if (!upToDateProduct || upToDateProduct.keys.length === 0) {
+        if (!updatedCart.hasUnavailable) {
+          updatedCart.hasUnavailable = true;
+          updatedCart.items[index].isUnavailable = true;
+        }
+      }
 
-      if (!updatedCart.hasPriceChanged) {
-        updatedCart.hasPriceChanged =
+      if (updatedCart.items[index].product.price !== upToDateProduct.price) {
+        if (!updatedCart.hasPriceChanged) {
+          updatedCart.hasPriceChanged = true;
+        }
+
+        updatedCart.items[index].hasPriceChanged =
           updatedCart.items[index].product.price !== upToDateProduct.price;
       }
 
-      if (!updatedCart.hasQuantityChanged) {
-        updatedCart.hasQuantityChanged =
-          updatedCart.items[index].quantity > upToDateProduct.keys.length;
-      }
+      if (
+        updatedCart.items[index].quantity > upToDateProduct.keys.length &&
+        upToDateProduct.keys.length
+      ) {
+        if (!updatedCart.hasQuantityChanged) {
+          updatedCart.hasQuantityChanged = true;
+        }
 
-      if (!updatedCart.hasUnavailable) {
-        updatedCart.hasUnavailable = upToDateProduct.keys.length === 0;
+        updatedCart.items[index].hasQuantityChanged = true;
+        updatedCart.items[index].quantity = upToDateProduct.keys.length;
       }
 
       updatedCart.items[index].product = upToDateProduct;
-      updatedCart.items[index].hasPriceChanged =
-        updatedCart.items[index].product.price !== upToDateProduct.price;
-      updatedCart.items[index].isUnavailable = upToDateProduct.keys.length === 0;
       updatedCart.items[index].maxQuantity = upToDateProduct.keys.length;
-      // updatedCart.items[index].quantity = updatedCart.items[index].quantity > upToDateProduct.keyCount ? upToDateProduct.keyCount : updatedCart.items[index].quantity;
-      updatedCart.items[index].hasQuantityChanged =
-        updatedCart.items[index].quantity > upToDateProduct.keys.length;
     }
-
-    // const convertCartPrices = async (cart, currency) => {
-    //   const exchangeRates = (await exchangeRatesDb.listAll())[0];
-
-    //   return {
-    //     ...cart,
-    //     originalTotalPrice: (cart.originalTotalPrice * exchangeRates[currency]).toFixed(2),
-    //     totalDiscount: (cart.totalDiscount * exchangeRates[currency]).toFixed(2),
-    //     totalPrice: (cart.totalPrice * exchangeRates[currency]).toFixed(2),
-    //     items: cart.items.map((item) => ({
-    //       ...item,
-    //       finalLinePrice: (item.finalLinePrice * exchangeRates[currency]).toFixed(2),
-    //       finalPrice: (item.finalPrice * exchangeRates[currency]).toFixed(2),
-    //       originalLinePrice: (item.originalLinePrice * exchangeRates[currency]).toFixed(2),
-    //       originalPrice: (item.originalPrice * exchangeRates[currency]).toFixed(2),
-    //       product: {
-    //         ...item.product,
-    //         initialPrice: item.product.initialPrice
-    //           ? (item.product.initialPrice * exchangeRates[currency]).toFixed(2)
-    //           : null,
-    //         price: (item.product.price * exchangeRates[currency]).toFixed(2),
-    //       },
-    //     })),
-    //   };
-    // };
 
     return updatedCart;
   };
 
   calculateCart = (cart, apply = true) => {
     const updatedCart = { ...cart };
-    if (!updatedCart.promoCodeUsed) {
-      updatedCart.items = removeSelectedProductsPromoCode(updatedCart.items);
-    }
 
-    if (updatedCart.promoCodeUsed?.productSelection === 'selected') {
-      if (apply) {
-        updatedCart.items = applySelectedProductsPromoCode(
-          updatedCart.items,
-          updatedCart.promoCodeUsed,
-        );
-      }
+    // if (!updatedCart.promoCodeUsed) {
+    //   updatedCart.items = removeSelectedProductsPromoCode(updatedCart.items);
+    // }
 
-      let hasProductWithPromoCodeApplied = false;
+    // if (updatedCart.promoCodeUsed?.productSelection === 'selected') {
+    //   if (apply) {
+    //     updatedCart.items = applySelectedProductsPromoCode(
+    //       updatedCart.items,
+    //       updatedCart.promoCodeUsed,
+    //     );
+    //   }
 
-      for (let index = 0; index < updatedCart.items.length; index++) {
-        if (updatedCart.items[index].promoCodeIsApplied) {
-          hasProductWithPromoCodeApplied = true;
-          break;
-        }
-      }
+    //   let hasProductWithPromoCodeApplied = false;
 
-      if (!hasProductWithPromoCodeApplied) {
-        updatedCart.promoCodeUsed = null;
-      }
-    }
+    //   for (let index = 0; index < updatedCart.items.length; index++) {
+    //     if (updatedCart.items[index].promoCodeIsApplied) {
+    //       hasProductWithPromoCodeApplied = true;
+    //       break;
+    //     }
+    //   }
 
+    //   if (!hasProductWithPromoCodeApplied) {
+    //     updatedCart.promoCodeUsed = null;
+    //   }
+    // }
+    // const applyProductDiscount = (product) => {
+    //   const discount = product.discount;
+
+    //   if (!discount) {
+    //     return product;
+    //   }
+
+    //   if (discount.type === 'amount') {
+    //     return {
+    //       ...product,
+    //       originalPrice: product.price,
+    //       price: product.price - discount.value,
+    //     };
+    //   }
+
+    //   return {
+    //     ...product,
+    //     originalPrice: product.price,
+    //     price: product.price - discount.value / (product.price * 1000),
+    //   };
+    // };
+
+    // updatedCart.items = updatedCart.items.map((item) => ({
+    //   ...item,
+    //   product: applyProductDiscount(item.product),
+    // }));
     updatedCart.items = updatedCart.items.map((item) => ({
       ...item,
-      finalLinePrice: (item.finalPrice || item.product.price) * item.quantity,
-      finalPrice: item.finalPrice || item.product.price,
-      originalPrice: item.product.initialPrice,
-      originalLinePrice: item.product.initialPrice * item.quantity,
+      finalPrice: item.product.price,
+      finalLinePrice: item.product.price * item.quantity,
+      originalPrice: item.product.originalPrice || item.product.price,
+      originalLinePrice: (item.product.originalPrice || item.product.price) * item.quantity,
     }));
 
     updatedCart.itemCount = updatedCart.items.reduce((acc, item) => {
@@ -227,26 +235,24 @@ export class CartService {
     return updatedCart;
   };
 
-  convertCartPrices = async (cart, exchangeRates, currency = 'USD') => {
-    return {
-      ...cart,
-      originalTotalPrice: (cart.originalTotalPrice * exchangeRates[currency]).toFixed(2),
-      totalDiscount: (cart.totalDiscount * exchangeRates[currency]).toFixed(2),
-      totalPrice: (cart.totalPrice * exchangeRates[currency]).toFixed(2),
-      items: cart.items.map((item) => ({
-        ...item,
-        finalLinePrice: (item.finalLinePrice * exchangeRates[currency]).toFixed(2),
-        finalPrice: (item.finalPrice * exchangeRates[currency]).toFixed(2),
-        originalLinePrice: (item.originalLinePrice * exchangeRates[currency]).toFixed(2),
-        originalPrice: (item.originalPrice * exchangeRates[currency]).toFixed(2),
-        product: {
-          ...item.product,
-          initialPrice: item.product.initialPrice
-            ? (item.product.initialPrice * exchangeRates[currency]).toFixed(2)
-            : null,
-          price: (item.product.price * exchangeRates[currency]).toFixed(2),
-        },
-      })),
-    };
-  };
+  convertCartPrices = (cart, exchangeRates, currency = 'USD') => ({
+    ...cart,
+    originalTotalPrice: (cart.originalTotalPrice * exchangeRates[currency]).toFixed(2),
+    totalDiscount: (cart.totalDiscount * exchangeRates[currency]).toFixed(2),
+    totalPrice: (cart.totalPrice * exchangeRates[currency]).toFixed(2),
+    items: cart.items.map((item) => ({
+      ...item,
+      finalLinePrice: (item.finalLinePrice * exchangeRates[currency]).toFixed(2),
+      finalPrice: (item.finalPrice * exchangeRates[currency]).toFixed(2),
+      originalLinePrice: (item.originalLinePrice * exchangeRates[currency]).toFixed(2),
+      originalPrice: (item.originalPrice * exchangeRates[currency]).toFixed(2),
+      product: {
+        ...item.product,
+        initialPrice: item.product.initialPrice
+          ? (item.product.initialPrice * exchangeRates[currency]).toFixed(2)
+          : null,
+        price: (item.product.price * exchangeRates[currency]).toFixed(2),
+      },
+    })),
+  });
 }

@@ -1,14 +1,13 @@
-//@ts-nocheck
 import mongoose from 'mongoose';
 const { Schema } = mongoose;
 
-export interface LanguageSchemaI {
+export interface Language {
   name: string;
   code: string;
   nativeName: string;
 }
 
-const LanguageSchema = new Schema<LanguageSchemaI>({
+const LanguageSchema = new Schema<Language>({
   name: {
     type: String,
     required: true,
@@ -26,4 +25,4 @@ const LanguageSchema = new Schema<LanguageSchemaI>({
   },
 });
 
-export const LanguageModel = mongoose.model<LanguageSchemaI>('Language', LanguageSchema);
+export const LanguageModel = mongoose.model<Language>('TranslationsLanguage', LanguageSchema);
