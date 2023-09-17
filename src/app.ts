@@ -33,7 +33,12 @@ const run = async () => {
   }
   app.use(cookieParser());
   app.use(express.json());
-  app.use(cors({ credentials: true, origin: 'http://localhost:3000' }));
+  app.use(
+    cors({
+      origin: '*',
+      credentials: true,
+    }),
+  );
   await mongoose.connect(MONGO_URI);
 
   app.use('/auth', authRoutes);
