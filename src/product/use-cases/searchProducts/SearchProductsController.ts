@@ -38,9 +38,9 @@ export class SearchProductsController extends BaseController {
         }
       }
 
-      const products = result.value.getValue();
+      const resultValue = result.value.getValue();
 
-      return this.ok(res, products);
+      return this.ok(res, resultValue);
     } catch (error) {
       console.log(error);
       return this.fail(res, error);
