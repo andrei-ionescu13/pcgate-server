@@ -106,7 +106,6 @@ export class CartService {
 
     for (let index = 0; index < updatedCart.items.length; index++) {
       const upToDateProduct = await productRepo.getProduct(updatedCart.items[index].productId);
-      console.log(upToDateProduct);
 
       if (!upToDateProduct || upToDateProduct.keys.length === 0) {
         if (!updatedCart.hasUnavailable) {

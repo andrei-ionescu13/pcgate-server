@@ -1,6 +1,6 @@
 import mongoose, { Date } from 'mongoose';
-import { PromoCodeSchema } from '../promo-code/model';
 import { ProductSchema } from '../product/model';
+import { PromoCodeSchema } from '../promo-code/model';
 const { Schema } = mongoose;
 
 interface LineItem {
@@ -32,6 +32,7 @@ interface Cart {
 }
 
 export interface User {
+  authProvider?: string;
   avatar: any;
   cart: any;
   library: any;
@@ -116,6 +117,10 @@ const CartSchema = new Schema<Cart>({
 });
 
 const UserSchema = new Schema<User>({
+  authProvider: {
+    type: String,
+    required: false,
+  },
   avatar: {
     type: Schema.Types.Mixed,
     required: true,
@@ -134,7 +139,6 @@ const UserSchema = new Schema<User>({
   },
   password: {
     type: String,
-    required: true,
   },
   createdAt: {
     type: Date,

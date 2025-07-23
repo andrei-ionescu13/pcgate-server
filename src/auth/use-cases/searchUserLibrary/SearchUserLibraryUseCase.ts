@@ -32,7 +32,7 @@ export class SearchUserLibraryUseCase implements UseCase<SearchUserLibraryReques
       }
 
       const result = await this.userRepo.getLibrary(user._id, { ...query, limit: LIMIT });
-      console.log(result);
+
       result.items = result.items.map((item) => {
         return {
           ...item,

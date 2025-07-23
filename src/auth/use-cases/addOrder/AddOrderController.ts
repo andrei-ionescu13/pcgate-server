@@ -15,7 +15,7 @@ export class AddOrderController extends BaseController {
   executeImpl = async (req: DecodedRequest, res: Response) => {
     const dto: AddOrderRequestDto = {
       userId: req.user,
-      currency: req.cookies.preferredCurrency,
+      currency: req.cookies.currency,
     };
 
     try {

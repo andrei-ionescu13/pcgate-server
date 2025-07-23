@@ -25,7 +25,7 @@ export class RegisterUseCase implements UseCase<RegisterRequestDto, Response> {
     private userRepo: UserRepo,
     private tokenRepo: TokenRepo,
     private emailService: EmailService,
-  ) {}
+  ) { }
 
   execute = async (request: RegisterRequestDto): Promise<Response> => {
     const { email, password } = request;
@@ -47,9 +47,7 @@ export class RegisterUseCase implements UseCase<RegisterRequestDto, Response> {
       user = await this.userRepo.create({
         email,
         password: hashedPassword,
-        avatar: `https://avatars.dicebear.com/api/bottts/${crypto
-          .randomBytes(8)
-          .toString('hex')}.svg`,
+        avatar: `https://api.dicebear.com/9.x/bottts-neutral/svg?seed=${(new Date()).getTime()}`,
       });
 
       await this.tokenRepo.create({

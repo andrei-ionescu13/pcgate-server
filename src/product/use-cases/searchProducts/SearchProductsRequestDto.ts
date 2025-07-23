@@ -10,4 +10,5 @@ export interface SearchProductsRequestDto {
   price_min?: number;
   price_max?: number;
   page?: number;
+  currency?: string;
 }

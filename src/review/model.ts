@@ -4,7 +4,6 @@ const { Schema } = mongoose;
 type Status = 'published' | 'unpublished' | 'flagged';
 
 export interface Review {
-  userName: string;
   user: string | any;
   product: string | any;
   rating: number;
@@ -14,10 +13,6 @@ export interface Review {
 }
 
 const ReviewSchema = new Schema<Review>({
-  userName: {
-    type: String,
-    required: true,
-  },
   user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   product: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
   rating: {

@@ -19,7 +19,7 @@ export class ChangeProductQuantityController extends BaseController {
     const body = req.body;
     const dto: ChangeProductQuantityRequestDto = {
       userId: req.user,
-      currency: req.cookies?.preferredCurrency,
+      currency: req.cookies?.currency,
       productId: body.productId,
       quantity: Number.parseInt(body?.quantity),
     };

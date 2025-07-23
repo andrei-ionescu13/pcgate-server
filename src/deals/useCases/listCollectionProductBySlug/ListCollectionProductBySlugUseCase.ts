@@ -4,8 +4,8 @@ import { Product } from '../../../product/model';
 import { Either, Result, left, right } from '../../../Result';
 import { ProductServiceI } from '../../../services/productService';
 import { UseCase } from '../../../use-case';
-import { CollectionRepoI } from '../../CollectionRepo';
-import { ListCollectionProductBySlugRequestDto } from './ListCollectionProductBySlugRequestDto';
+import { DealRepoI } from '../../dealRepo';
+import { ListDealProductBySlugRequestDto } from './ListCollectionProductBySlugRequestDto';
 
 const LIMIT = 12;
 
@@ -17,20 +17,20 @@ type Response = Either<
   }>
 >;
 
-export class ListCollectionProductBySlugUseCase
-  implements UseCase<ListCollectionProductBySlugRequestDto, Response>
+export class ListDealProductBySlugUseCase
+  implements UseCase<ListDealProductBySlugRequestDto, Response>
 {
   constructor(
-    private collectionRepo: CollectionRepoI,
+    private dealRepo: DealRepoI,
     private exchangeRatesRepo: ExchangeRatesRepoI,
     private ProductService: ProductServiceI,
   ) {}
 
-  execute = async (request: ListCollectionProductBySlugRequestDto): Promise<Response> => {
+  execute = async (request: ListDealProductBySlugRequestDto): Promise<Response> => {
     try {
       const { slug, page, currency = 'USD' } = request;
 
-      const result = await this.collectionRepo.listCollectionBySlugProducts({
+      const result = await this.dealRepo.listDealProductsBySlug({
         slug,
         page,
         limit: LIMIT,

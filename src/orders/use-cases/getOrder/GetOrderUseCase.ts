@@ -1,8 +1,8 @@
 import { AppError } from '../../../AppError';
+import { UserRepo } from '../../../auth/UserRepo';
 import { KeyRepo } from '../../../key/KeyRepo';
 import { Either, Result, left, right } from '../../../Result';
 import { UseCase } from '../../../use-case';
-import { UserRepo } from '../../../auth/UserRepo';
 import { GetOrderRequestDto } from './GetOrderRequestDto';
 
 type Response = Either<AppError.UnexpectedError | AppError.NotFound, Result<any>>;
@@ -22,7 +22,8 @@ export class GetOrderUseCase implements UseCase<GetOrderRequestDto, Response> {
       }
 
       const order = await this.userRepo.getUserOrder(user._id, orderId);
-      const orderFound = !!user;
+
+      const orderFound = !!order;
 
       if (!orderFound) {
         return left(new AppError.NotFound('Order not found'));

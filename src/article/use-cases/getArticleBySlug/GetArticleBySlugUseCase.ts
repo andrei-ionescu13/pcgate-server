@@ -3,7 +3,7 @@ import { Either, left, Result, right } from '../../../Result';
 import { UseCase } from '../../../use-case';
 import { UseCaseError } from '../../../UseCaseError';
 import { IArticleRepo } from '../../articleRepo';
-import { IArticleModel } from '../../model';
+import { Article } from '../../model';
 import { GetArticleBySlugRequestDto } from './GetArticleBySlugRequestDto';
 
 export namespace GetPostBySlugErrors {
@@ -18,7 +18,7 @@ export namespace GetPostBySlugErrors {
 
 type Response = Either<
   GetPostBySlugErrors.PostNotFoundError | AppError.UnexpectedError,
-  Result<IArticleModel>
+  Result<Article>
 >;
 
 export class GetArticleBySlugUseCase
@@ -39,7 +39,7 @@ export class GetArticleBySlugUseCase
         return left(new GetPostBySlugErrors.PostNotFoundError(slug));
       }
 
-      return right(Result.ok<IArticleModel>(article));
+      return right(Result.ok<Article>(article));
     } catch (error) {
       return left(new AppError.UnexpectedError(error));
     }

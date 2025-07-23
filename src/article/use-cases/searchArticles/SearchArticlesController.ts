@@ -1,6 +1,4 @@
 import { Request, Response } from 'express';
-import { ParamsDictionary } from 'express-serve-static-core';
-import { ParsedQs } from 'qs';
 import { BaseController } from '../../../BaseController';
 import { SearchArticlesRequestDto } from './SearchArticlesRequestDto';
 import { SearchArticlesUseCase } from './SearchArticlesUseCase';
@@ -17,6 +15,7 @@ export class SearchArticlesController extends BaseController {
     const dto: SearchArticlesRequestDto = {
       category: query.category as string,
       keyword: query.keyword as string,
+      tag: query.tag as string,
       limit: query.limit ? Number.parseInt(query.limit as string) : undefined,
       page: query.page ? Number.parseInt(query.page as string) : undefined,
     };

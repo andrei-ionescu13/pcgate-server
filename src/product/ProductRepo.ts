@@ -2,7 +2,6 @@ import { ObjectId } from 'mongodb';
 import { Model } from 'mongoose';
 import { Repo } from '../repo';
 import { Product } from './model';
-import { copyFileSync } from 'fs';
 
 const DEFAULT_LIMIT = 36;
 const DEFAULT_PAGE = 0;

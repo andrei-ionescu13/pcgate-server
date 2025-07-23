@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../BaseController';
-import { ListArticleCategoriesUseCase } from './ListArticleCategoriesUseCase';
+import { ListArticleCategoriesUseCase } from './listArticleCategoriesUseCase';
 
 export class ListArticleCategoriesController extends BaseController {
   constructor(private useCase: ListArticleCategoriesUseCase) {
@@ -17,14 +17,16 @@ export class ListArticleCategoriesController extends BaseController {
 
         switch (error.constructor) {
           default:
-            return this.fail(res, error.getErrorValue().message);
+            return this.fail(res, error);
         }
-      } else {
-        const categories = result.value.getValue();
-        return this.ok(res, { categories });
       }
-    } catch (err) {
-      return this.fail(res, err);
+
+      const articleCategories = result.value.getValue();
+
+      return this.ok(res, articleCategories);
+    } catch (error) {
+      console.log(error);
+      return this.fail(res, error);
     }
   };
 }

@@ -24,8 +24,8 @@ export class SearchProductsController extends BaseController {
       price_max: query?.price_max ? Number.parseFloat(query.price_max as string) : undefined,
       price_min: query?.price_min ? Number.parseFloat(query.price_min as string) : undefined,
       sortBy: query?.sortBy as string,
+      currency: req.cookies.currency,
     };
-
     try {
       const result = await this.useCase.execute(dto);
 

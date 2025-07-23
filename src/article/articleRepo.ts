@@ -1,52 +1,95 @@
-import { Repo } from '../repo';
 import { Model } from 'mongoose';
-import { IArticleModel } from './model';
+import { Repo } from '../repo';
+import { Article } from './model';
 
 interface Query {
   keyword?: string;
   category?: string;
+  tag?: string;
   page?: number;
   limit?: number;
 }
 
 export interface IArticleRepo extends Repo {
-  getArticleBySlug: (slug: string) => Promise<IArticleModel | null>;
-  listPinnedArticles: (slug: string) => Promise<IArticleModel[]>;
-  searchArticles: (query: any) => Promise<IArticleModel[]>;
+  getArticleBySlug: (slug: string) => Promise<Article | null>;
+  listPinnedArticles: (slug: string) => Promise<Article[]>;
+  searchArticles: (query: any) => Promise<Article[]>;
   getArticlesCount: (query: any) => Promise<number>;
   listArticleCategories: () => Promise<string[]>;
   listPopularTags: () => Promise<string[]>;
 }
 
 export class ArticleRepo implements IArticleRepo {
-  constructor(private articleModel: Model<IArticleModel>) {
+  constructor(private articleModel: Model<Article>) {
     this.articleModel = articleModel;
   }
 
   exists = async (id: string) => !!(await this.articleModel.findById(id));
 
-  getArticleBySlug = (slug: string) => this.articleModel.findOne({ slug });
+  getArticleBySlug = (slug: string) =>
+    this.articleModel.findOne({ slug }).populate('category tags');
 
-  searchArticles = (query: Query) => {
-    const { keyword = '', category, page = 0, limit = 12 } = query;
+  searchArticles = async (query: Query) => {
+    const { keyword = '', category, page = 0, tag, limit = 12 } = query;
 
-    return this.articleModel
-      .find({
-        title: {
-          $regex: keyword,
-          $options: 'i',
+    const result = await this.articleModel.aggregate([
+      {
+        $lookup: {
+          from: 'articlecategories',
+          localField: 'category',
+          foreignField: '_id',
+          as: 'category',
         },
-        ...(category && {
-          category,
-        }),
-        status: 'published',
-      })
-      .sort({
-        createdAt: 'desc',
-      })
-      .skip(page * limit)
-      .limit(limit)
-      .exec();
+      },
+      { $unwind: '$category' },
+      {
+        $lookup: {
+          from: 'articletags',
+          localField: 'tags',
+          foreignField: '_id',
+          as: 'tags',
+        },
+      },
+      {
+        $match: {
+          title: {
+            $regex: keyword,
+            $options: 'i',
+          },
+          status: 'published',
+          ...(tag && {
+            'tags.name': tag,
+          }),
+          ...(category && {
+            'category.name': category,
+          }),
+        },
+      },
+      {
+        $facet: {
+          articles: [{ $skip: page }, { $limit: limit }],
+          count: [
+            {
+              $count: 'count',
+            },
+          ],
+        },
+      },
+      {
+        $addFields: {
+          count: {
+            $arrayElemAt: ['$count', 0],
+          },
+        },
+      },
+      {
+        $addFields: {
+          count: '$count.count',
+        },
+      },
+    ]);
+
+    return result[0];
   };
 
   getArticlesCount = (query) => {

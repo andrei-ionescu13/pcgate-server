@@ -1,22 +1,26 @@
-import { model, Schema } from 'mongoose';
+import mongoose from 'mongoose';
+import { Asset, AssetSchema } from '../Asset';
+import { Meta, MetaSchema } from '../Meta';
+const { Schema } = mongoose;
 
-export interface IArticleModel {
+type Status = 'draft' | 'published' | 'archived';
+
+export interface Article {
   title: string;
   description: string;
   slug: string;
-  status: 'draft' | 'published' | 'archived';
-  category: 'news' | 'games' | 'reviews';
+  status: Status;
+  category: any;
   markdown: string;
-  coverImage: string;
-  coverImagePublicId: string;
-  metaTitle: string;
-  metaDescription: string;
-  metaKeywords: string[];
+  cover: Asset;
+  meta: Meta;
   createdAt: Date;
-  updatedAt?: Date;
+  updatedAt: Date;
+  tags: any;
 }
 
-const ArticleSchema = new Schema<IArticleModel>({
+const ArticleSchema = new Schema<Article>({
+  tags: [{ type: Schema.Types.ObjectId, ref: 'ArticleTag' }],
   title: {
     type: String,
     required: true,
@@ -34,36 +38,13 @@ const ArticleSchema = new Schema<IArticleModel>({
     enum: ['draft', 'published', 'archived'],
     default: 'draft',
   },
-  category: {
-    type: String,
-    enum: ['news', 'games', 'reviews'],
-  },
+  category: { type: Schema.Types.ObjectId, ref: 'ArticleCategory' },
   markdown: {
     type: String,
     required: true,
   },
-  coverImage: {
-    type: String,
-    required: true,
-  },
-  coverImagePublicId: {
-    type: String,
-    required: true,
-  },
-  metaTitle: {
-    type: String,
-    required: true,
-  },
-  metaDescription: {
-    type: String,
-    required: true,
-  },
-  metaKeywords: [
-    {
-      type: String,
-      required: true,
-    },
-  ],
+  cover: AssetSchema,
+  meta: MetaSchema,
   createdAt: {
     type: Date,
     default: Date.now,
@@ -73,4 +54,4 @@ const ArticleSchema = new Schema<IArticleModel>({
   },
 });
 
-export const ArticleModel = model<IArticleModel>('Article', ArticleSchema);
+export const ArticleModel = mongoose.model<Article>('Article', ArticleSchema);

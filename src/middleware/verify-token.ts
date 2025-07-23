@@ -15,6 +15,7 @@ export const verifyToken = (req, res, next) => {
     req.user = decoded.userId;
     next();
   } catch (err) {
+    console.log(err);
     return res.status(401).send({ message: 'Invalid access token' });
   }
 };

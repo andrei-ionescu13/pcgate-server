@@ -77,7 +77,6 @@ export class UserRepo {
         },
       },
     ]);
-    console.log(JSON.stringify(result, null, 2));
     return result?.[0];
   };
 
@@ -164,7 +163,7 @@ export class UserRepo {
       },
       {
         $lookup: {
-          from: 'promocodes',
+          from: 'coupons',
           localField: 'promoCodes',
           foreignField: '_id',
           as: 'promoCodes',

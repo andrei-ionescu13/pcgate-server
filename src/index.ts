@@ -1,26 +1,30 @@
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import mongoose from 'mongoose';
-import cookieParser from 'cookie-parser';
+import { articleCategoryRoutes } from './article-category/index';
+import { articleTagRoutes } from './article-tag/index';
 import { articlesRoutes } from './article/index';
-import { keysRoutes } from './key/index';
-import { currencyRoutes } from './currency/index';
-import { languageRoutes } from './language/index';
-import { productRoutes } from './product/index';
-import { reviewsRoutes } from './review/index';
-import { genreRoutes } from './genre/index';
-import { publisherRoutes } from './publisher/index';
 import { authRoutes } from './auth/index';
-import { platformRoutes } from './platform/index';
-import { discountRoutes } from './discount/index';
-import { developerRoutes } from './developer/index';
-import { featureRoutes } from './feature/index';
-import { orderRoutes } from './orders/index';
-import { MONGO_URI, PORT } from './utils/constants';
 import { collectionsRoutes } from './collection/index';
+import { currencyRoutes } from './currency/index';
+import { developerRoutes } from './developer/index';
+import { discountRoutes } from './discount/index';
+import { featureRoutes } from './feature/index';
+import { genreRoutes } from './genre/index';
+import { keysRoutes } from './key/index';
+import { languageRoutes } from './language/index';
+import { orderRoutes } from './orders/index';
+import { platformRoutes } from './platform/index';
+import { productRoutes } from './product/index';
+import { publisherRoutes } from './publisher/index';
+import { reviewsRoutes } from './review/index';
+import { MONGO_URI, PORT } from './utils/constants';
+
 import dotenv from 'dotenv';
-import { promoCodeRoutes } from './promo-code/index';
+import { dealsRoutes } from './deals';
 import { operatingSystemRoutes } from './operating-system';
+import { promoCodeRoutes } from './promo-code/index';
 dotenv.config();
 
 const port = PORT || 3001;
@@ -42,9 +46,12 @@ const run = async () => {
   await mongoose.connect(MONGO_URI);
 
   app.use('/auth', authRoutes);
+  app.use('/deals', dealsRoutes);
   app.use('/keys', keysRoutes);
   app.use('/operating-systems', operatingSystemRoutes);
   app.use('/articles', articlesRoutes);
+  app.use('/article-categories', articleCategoryRoutes);
+  app.use('/article-tags', articleTagRoutes);
   app.use('/developers', developerRoutes);
   app.use('/features', featureRoutes);
   app.use('/currencies', currencyRoutes);

@@ -32,11 +32,8 @@ export interface Order {
   totalPrice: number;
   lineItems: LineItem[];
   discounts: any;
-  currency: {
-    name: string;
-    code: string;
-    symbol: string;
-  };
+  currency: string;
+  stripeId: string;
 }
 
 const LineItemSchema = new Schema<LineItem>({
@@ -73,6 +70,7 @@ const OrderSchema = new Schema<Order>({
     type: String,
   },
   customer: { type: Schema.Types.ObjectId, ref: 'User' },
+  stripeId: String,
   createdAt: {
     type: Date,
     default: Date.now,
@@ -94,20 +92,7 @@ const OrderSchema = new Schema<Order>({
     default: 0,
   },
   lineItems: [LineItemSchema],
-  currency: {
-    name: {
-      type: String,
-      required: true,
-    },
-    code: {
-      type: String,
-      required: true,
-    },
-    symbol: {
-      type: String,
-      required: true,
-    },
-  },
+  currency: String,
   discounts: [
     {
       type: Schema.Types.ObjectId,

@@ -6,7 +6,7 @@ interface CustomSchema {
   query?: Record<string, any>;
 }
 
-const validation = (customSchema: CustomSchema): any => {};
+const validation = (customSchema: CustomSchema): any => { };
 
 export abstract class BaseController {
   protected abstract executeImpl(req: express.Request, res: express.Response): Promise<void | any>;

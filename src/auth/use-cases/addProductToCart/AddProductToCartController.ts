@@ -15,7 +15,7 @@ export class AddProductToCartController extends BaseController {
     const dto: AddProductToCartRequestDto = {
       userId: req.user,
       productId: req.body.productId,
-      currency: req.cookies.preferredCurrency || 'USD',
+      currency: req.cookies.currency || 'USD',
     };
 
     try {

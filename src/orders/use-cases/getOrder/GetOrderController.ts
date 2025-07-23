@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { AppError } from '../../../AppError';
 import { BaseController } from '../../../BaseController';
 import { DecodedRequest } from '../../../DecodedRequest';

@@ -14,7 +14,7 @@ export class GetUserCartController extends BaseController {
   executeImpl = async (req: DecodedRequest, res: Response) => {
     const dto: GetUserCartRequestDto = {
       userId: req.user,
-      currency: req.cookies.preferredCurrency,
+      currency: req.cookies.currency,
     };
 
     try {

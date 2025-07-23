@@ -1,11 +1,11 @@
+import bcrypt from 'bcrypt';
 import { AppError } from '../../../AppError';
 import { Either, Result, left, right } from '../../../Result';
 import { UseCase } from '../../../use-case';
+import { UseCaseError } from '../../../UseCaseError';
 import { TokenRepo } from '../../TokenRepo';
 import { UserRepo } from '../../UserRepo';
 import { ResetPasswordRequestDto } from './ResetPasswordRequestDto';
-import bcrypt from 'bcrypt';
-import { UseCaseError } from '../../../UseCaseError';
 
 export namespace ResetPasswordErrors {
   export class InvalidTokenError extends Result<UseCaseError> {

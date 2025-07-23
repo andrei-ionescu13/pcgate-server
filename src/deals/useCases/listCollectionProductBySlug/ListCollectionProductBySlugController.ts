@@ -1,16 +1,16 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../BaseController';
-import { ListCollectionProductBySlugRequestDto } from './ListCollectionProductBySlugRequestDto';
-import { ListCollectionProductBySlugUseCase } from './ListCollectionProductBySlugUseCase';
+import { ListDealProductBySlugRequestDto } from './ListCollectionProductBySlugRequestDto';
+import { ListDealProductBySlugUseCase } from './ListCollectionProductBySlugUseCase';
 
-export class ListCollectionProductBySlugController extends BaseController {
-  constructor(private useCase: ListCollectionProductBySlugUseCase) {
+export class ListDealProductBySlugController extends BaseController {
+  constructor(private useCase: ListDealProductBySlugUseCase) {
     super();
     this.useCase = useCase;
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const dto: ListCollectionProductBySlugRequestDto = {
+    const dto: ListDealProductBySlugRequestDto = {
       page: req.query.page ? Number.parseInt(req.query.page as string) : 0,
       slug: req.params.slug,
       currency: req.cookies.currency,

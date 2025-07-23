@@ -3,11 +3,13 @@ import { Model } from 'mongoose';
 import { Order } from './model';
 
 export class OrderRepo {
-  constructor(private orderModel: Model<Order>) {}
+  constructor(private orderModel: Model<Order>) { }
 
   getOrder = (id) => this.orderModel.findOne({ _id: new ObjectId(id) }).exec();
 
   getOrderByOrderNumber = (orderNumber) => this.orderModel.findOne({ orderNumber }).exec();
+
+  getOrderByStripeId = (stripeId) => this.orderModel.findOne({ stripeId }).exec();
 
   // deleteOrder = (id) => this.orderModel.remove({ _id: id });
 
@@ -89,26 +91,26 @@ export class OrderRepo {
           },
           ...(status || paymentStatus || fulfillmentStatus
             ? [
-                {
-                  $or: [
-                    {
-                      status: {
-                        $in: status,
-                      },
+              {
+                $or: [
+                  {
+                    status: {
+                      $in: status,
                     },
-                    {
-                      paymentStatus: {
-                        $in: paymentStatus,
-                      },
+                  },
+                  {
+                    paymentStatus: {
+                      $in: paymentStatus,
                     },
-                    {
-                      fulfillmentStatus: {
-                        $in: fulfillmentStatus,
-                      },
+                  },
+                  {
+                    fulfillmentStatus: {
+                      $in: fulfillmentStatus,
                     },
-                  ],
-                },
-              ]
+                  },
+                ],
+              },
+            ]
             : [{}]),
         ],
       })
@@ -145,26 +147,26 @@ export class OrderRepo {
           },
           ...(status || paymentStatus || fulfillmentStatus
             ? [
-                {
-                  $or: [
-                    {
-                      status: {
-                        $in: status,
-                      },
+              {
+                $or: [
+                  {
+                    status: {
+                      $in: status,
                     },
-                    {
-                      paymentStatus: {
-                        $in: paymentStatus,
-                      },
+                  },
+                  {
+                    paymentStatus: {
+                      $in: paymentStatus,
                     },
-                    {
-                      fulfillmentStatus: {
-                        $in: fulfillmentStatus,
-                      },
+                  },
+                  {
+                    fulfillmentStatus: {
+                      $in: fulfillmentStatus,
                     },
-                  ],
-                },
-              ]
+                  },
+                ],
+              },
+            ]
             : [{}]),
         ],
       })

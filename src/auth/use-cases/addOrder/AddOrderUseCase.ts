@@ -21,7 +21,7 @@ export class AddOrderUseCase implements UseCase<AddOrderRequestDto, Response> {
     private exchangeRatesRepo: ExchangeRatesRepo,
     private currencyRepo: CurrencyRepo,
     private cartService: CartService,
-  ) {}
+  ) { }
 
   execute = async (request: AddOrderRequestDto): Promise<Response> => {
     const { userId, currency: currencyCode } = request;
@@ -48,7 +48,7 @@ export class AddOrderUseCase implements UseCase<AddOrderRequestDto, Response> {
       const orderProps = {
         ...cart,
         lineItems: cart.items,
-        orderNumber: '123456789',
+        orderNumber: (new Date()).getTime,
         email: user.email,
         customer: user._id,
         currency,

@@ -1,16 +1,17 @@
 //@ts-nocheck
-import { productDb } from './index';
-import { reviewDb } from '../review/index';
 import { NotFoundError } from '../errors';
 import { exchangeRatesDb } from '../exchange_rates/index';
+import { reviewDb } from '../review/index';
+import { productDb } from './index';
 
-const convertPrice = async (products, currency) => {
-  const exchangeRates = (await exchangeRatesDb.listAll())[0];
+//todo make a service class
+export const convertPrice = async (products, currency = 'USD') => {
+  const exchangeRates = await exchangeRatesDb.listAll();
 
   return products.map((product) => ({
     ...product,
-    initialPrice: product.initialPrice
-      ? (product.initialPrice * exchangeRates[currency]).toFixed(2)
+    originalPrice: product.originalPrice
+      ? (product.originalPrice * exchangeRates[currency]).toFixed(2)
       : null,
     price: (product.price * exchangeRates[currency]).toFixed(2),
   }));

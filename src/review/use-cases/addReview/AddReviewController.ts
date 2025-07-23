@@ -1,9 +1,9 @@
 import { Response } from 'express';
+import { AppError } from '../../../AppError';
 import { BaseController } from '../../../BaseController';
 import { DecodedRequest } from '../../../DecodedRequest';
 import { AddReviewRequestDto } from './AddReviewRequestDto';
 import { AddReviewErrors, AddReviewUseCase } from './AddReviewUseCase';
-import { AppError } from '../../../AppError';
 
 export class AddReviewController extends BaseController {
   constructor(private useCase: AddReviewUseCase) {
@@ -14,7 +14,6 @@ export class AddReviewController extends BaseController {
   executeImpl = async (req: DecodedRequest, res: Response) => {
     const body = req.body;
     const dto: AddReviewRequestDto = {
-      userName: body.userName,
       content: body.content,
       rating: body.rating,
       userId: req.user,

@@ -16,7 +16,7 @@ export class GetUserCartUseCase implements UseCase<GetUserCartRequestDto, Respon
     private productRepo: ProductRepo,
     private exchangeRatesRepo: ExchangeRatesRepoI,
     private cartService: CartService,
-  ) {}
+  ) { }
 
   execute = async (request: GetUserCartRequestDto): Promise<Response> => {
     const { userId, currency } = request;
@@ -33,8 +33,6 @@ export class GetUserCartUseCase implements UseCase<GetUserCartRequestDto, Respon
 
       let cart = user.cart;
       cart = await this.cartService.updateCartProducts(cart);
-      console.log(36);
-      console.log(JSON.stringify(cart, null, 2));
       cart = this.cartService.calculateCart(cart);
 
       await userDb.updateUser(userId, { cart });

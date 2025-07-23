@@ -1,30 +1,38 @@
 /* eslint-disable max-lines */
 import express, { Request, Response } from 'express';
-const router = express.Router();
-import { verifyToken } from '../middleware/verify-token';
 import multer from 'multer';
-import { getUserController } from './use-cases/getUser';
-import { searchUserPromoCodesController } from './use-cases/searchUserPromoCodes';
-import { listUserWishlistProductsController } from './use-cases/listUserWishlistProducts';
-import { addProductToWishlistController } from './use-cases/addProductToWishlist';
-import { removeProductFromWishlistController } from './use-cases/removeProductFromWishlist';
-import { searchUserReviewsController } from './use-cases/searchUserReviews';
-import { searchUserLibraryController } from './use-cases/searchUserLibrary';
-import { changeUserAvatarController } from './use-cases/changeUserAvatar';
-import { addProductToCartController } from './use-cases/addProductToCart';
-import { removeProductFromCartController } from './use-cases/removeProductFromCart';
-import { getUserCartController } from './use-cases/getUserCart';
-import { loginController } from './use-cases/login';
-import { applyPromoCodeController } from './use-cases/applyPromoCode';
-import { registerController } from './use-cases/register';
+import { verifyToken } from '../middleware/verify-token';
 import { activateUserController } from './use-cases/activateUser';
-import { logoutController } from './use-cases/logout';
+import { addOrderController } from './use-cases/addOrder';
+import { addProductToCartController } from './use-cases/addProductToCart';
+import { addProductToWishlistController } from './use-cases/addProductToWishlist';
+import { applyPromoCodeController } from './use-cases/applyPromoCode';
+import { changeProductQuantityController } from './use-cases/changeProductQuantity';
+import { changeUserAvatarController } from './use-cases/changeUserAvatar';
+import { checkoutController } from './use-cases/checkout';
 import { getNewAccesTokenController } from './use-cases/getNewAccesToken';
 import { getPasswordResetTokenController } from './use-cases/getPasswordResetToken';
-import { resetPasswordController } from './use-cases/resetPassword';
-import { changeProductQuantityController } from './use-cases/changeProductQuantity';
+import { getUserController } from './use-cases/getUser';
+import { getUserCartController } from './use-cases/getUserCart';
+import { listUserWishlistProductsController } from './use-cases/listUserWishlistProducts';
+import { loginController } from './use-cases/login';
+import { loginWithGoogleController } from './use-cases/loginWithGoogle';
+import { logoutController } from './use-cases/logout';
+import { registerController } from './use-cases/register';
+import { removeProductFromCartController } from './use-cases/removeProductFromCart';
+import { removeProductFromWishlistController } from './use-cases/removeProductFromWishlist';
 import { removePromocodeController } from './use-cases/removePromocode';
-import { addOrderController } from './use-cases/addOrder';
+import { resetPasswordController } from './use-cases/resetPassword';
+import { searchUserLibraryController } from './use-cases/searchUserLibrary';
+import { searchUserPromoCodesController } from './use-cases/searchUserPromoCodes';
+import { searchUserReviewsController } from './use-cases/searchUserReviews';
+import { webhooksController } from './use-cases/webhooks';
+const router = express.Router();
+
+router.post('/checkout', verifyToken, (req: Request, res: Response) =>
+  checkoutController.execute(req, res),
+);
+router.post('/webhooks', (req: Request, res: Response) => webhooksController.execute(req, res));
 
 router.get('/me', verifyToken, (req: Request, res: Response) =>
   getUserController.execute(req, res),
@@ -58,8 +66,7 @@ const storage = multer.memoryStorage();
 const upload = multer({
   storage: storage,
   fileFilter: (_, file, cb) => {
-    const whitelist = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
-
+    const whitelist = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif'];
     if (!whitelist.includes(file.mimetype)) {
       return cb(new Error('file is not allowed'));
     }
@@ -85,6 +92,10 @@ router.get('/cart', verifyToken, (req: Request, res: Response) =>
 );
 
 router.post('/login', (req: Request, res: Response) => loginController.execute(req, res));
+
+router.post('/google', (req: Request, res: Response) =>
+  loginWithGoogleController.execute(req, res),
+);
 
 router.post('/cart/promo-code', verifyToken, (req: Request, res: Response) =>
   applyPromoCodeController.execute(req, res),

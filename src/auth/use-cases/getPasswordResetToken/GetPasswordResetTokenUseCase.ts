@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { AppError } from '../../../AppError';
 import { CLIENT_URL } from '../../../constants';
 import { Either, Result, left, right } from '../../../Result';
@@ -6,7 +7,6 @@ import { UseCase } from '../../../use-case';
 import { TokenRepo } from '../../TokenRepo';
 import { UserRepo } from '../../UserRepo';
 import { GetPasswordResetTokenRequestDto } from './GetPasswordResetTokenRequestDto';
-import crypto from 'crypto';
 
 type Response = Either<AppError.UnexpectedError | AppError.NotFound, Result<any>>;
 
@@ -33,12 +33,13 @@ export class GetPasswordResetTokenUseCase
       const token = await this.tokenRepo.findByTypeAndUser('password-reset-token', user._id);
 
       if (token) await token.deleteOne();
+
       const resetToken = crypto.randomBytes(32).toString('hex');
       const expiresAt = new Date();
 
       expiresAt.setDate(expiresAt.getDate() + 7);
 
-      this.tokenRepo.create({
+      await this.tokenRepo.create({
         user: user._id,
         token: resetToken,
         expiresAt,

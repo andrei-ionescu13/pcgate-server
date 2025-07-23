@@ -1,5 +1,4 @@
 import { AppError } from '../../../AppError';
-import { ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET } from '../../../constants';
 import { Either, Result, left, right } from '../../../Result';
 import { AuthService } from '../../../services/authService';
 import { UseCase } from '../../../use-case';
@@ -54,10 +53,9 @@ export class GetNewAccesTokenUseCase implements UseCase<GetNewAccesTokenRequestD
       }
 
       const user = await this.userRepo.getUser(userId);
-      console.log(user);
       const accessToken = this.authService.generateAccessToken(user);
 
-      return right(Result.ok<any>(accessToken));
+      return right(Result.ok<any>({ accessToken }));
     } catch (error) {
       console.log(error);
       return left(new AppError.UnexpectedError(error));

@@ -3,4 +3,5 @@ export interface SearchArticlesRequestDto {
   category?: string;
   page?: number;
   limit?: number;
+  tag?: string;
 }

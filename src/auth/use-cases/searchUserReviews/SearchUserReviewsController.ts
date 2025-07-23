@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { BaseController } from '../../../BaseController';
 import { DecodedRequest } from '../../../DecodedRequest';
 import { SearchUserReviewsRequestDto } from './SearchUserReviewsRequestDto';
@@ -34,7 +34,6 @@ export class SearchUserReviewsController extends BaseController {
         }
       }
       const value = result.value.getValue();
-      console.log(value);
       return this.ok(res, value);
     } catch (error) {
       console.log(error);

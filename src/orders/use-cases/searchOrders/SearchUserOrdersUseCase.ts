@@ -1,7 +1,7 @@
 import { AppError } from '../../../AppError';
+import { UserRepo } from '../../../auth/UserRepo';
 import { Either, Result, left, right } from '../../../Result';
 import { UseCase } from '../../../use-case';
-import { UserRepo } from '../../../auth/UserRepo';
 import { SearchUserOrdersRequestDto } from './SearchUserOrdersRequestDto';
 
 const LIMIT = 12;
@@ -13,6 +13,7 @@ export class SearchUserOrdersUseCase implements UseCase<SearchUserOrdersRequestD
 
   execute = async (request: SearchUserOrdersRequestDto): Promise<Response> => {
     const { userId, ...query }: any = request;
+
     query.limit = LIMIT;
 
     try {

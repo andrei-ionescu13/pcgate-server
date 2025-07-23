@@ -15,7 +15,7 @@ export class RemoveProductFromCartController extends BaseController {
     const dto: RemoveProductFromCartRequestDto = {
       itemId: req.body.itemId,
       userId: req.user,
-      currency: req.cookies.preferredCurrency,
+      currency: req.cookies.currency,
     };
 
     try {

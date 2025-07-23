@@ -59,4 +59,4 @@ export const PromoCodeSchema = new Schema<Promocode>({
   },
 });
 
-export const PromoCodeModel = mongoose.model<Promocode>('PromoCode', PromoCodeSchema);
+export const PromoCodeModel = mongoose.model<Promocode>('Coupon', PromoCodeSchema);
