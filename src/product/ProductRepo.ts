@@ -43,6 +43,7 @@ interface SearchProductsQuery {
   platforms?: string[];
   features?: string[];
   developers?: string[];
+  publishers?: string[];
   price_min?: number;
   price_max?: number;
   page?: number;
@@ -204,6 +205,7 @@ export class ProductRepo implements ProductRepoI {
       page,
       developers,
       features,
+      publishers,
     } = query;
     limit = getLimit(limit);
 
@@ -238,60 +240,90 @@ export class ProductRepo implements ProductRepoI {
     const orQuery: any[] = [];
 
     if (os?.length) {
-      orQuery.push(
-        ...os.map((x) => ({
+      orQuery.push({
+        $and: os.map((x) => ({
           'os.name': {
             $regex: x,
             $options: 'i',
           },
         })),
-      );
+      });
     }
 
     if (genres?.length) {
-      orQuery.push(
-        ...genres.map((x) => ({
+      orQuery.push({
+        $and: genres.map((x) => ({
           'genres.name': {
             $regex: x,
             $options: 'i',
           },
         })),
-      );
+      });
     }
 
     if (developers?.length) {
-      orQuery.push(
-        ...developers.map((x) => ({
+      orQuery.push({
+        $and: developers.map((x) => ({
           'developers.name': {
             $regex: x,
             $options: 'i',
           },
         })),
-      );
+      });
     }
 
     if (features?.length) {
-      orQuery.push(
-        ...features.map((x) => ({
+      orQuery.push({
+        $and: features.map((x) => ({
           'features.name': {
             $regex: x,
             $options: 'i',
           },
         })),
-      );
+      });
     }
 
     if (platforms?.length) {
-      orQuery.push(
-        ...platforms.map((x) => ({
+      orQuery.push({
+        $and: platforms.map((x) => ({
           'platform.name': {
             $regex: x,
             $options: 'i',
           },
         })),
-      );
+      });
     }
 
+    if (publishers?.length) {
+      orQuery.push({
+        $and: publishers.map((x) => ({
+          'publisher.name': {
+            $regex: x,
+            $options: 'i',
+          },
+        })),
+      });
+    }
+
+    console.log({
+      $match: {
+        $and: [
+          ...(keyword
+            ? [
+                {
+                  title: {
+                    $regex: keyword,
+                    $options: 'i',
+                  },
+                },
+              ]
+            : []),
+          !!price_min ? { price: { $gte: price_min } } : {},
+          !!price_max ? { price: { $lte: price_max } } : {},
+          ...orQuery,
+        ],
+      },
+    });
     let result = await this.ProductModel.aggregate([
       {
         $lookup: {
@@ -339,6 +371,14 @@ export class ProductRepo implements ProductRepoI {
           localField: 'publisher',
           foreignField: '_id',
           as: 'publisher',
+        },
+      },
+      {
+        $lookup: {
+          from: 'operatingsystems',
+          localField: 'os',
+          foreignField: '_id',
+          as: 'os',
         },
       },
       {
@@ -446,7 +486,7 @@ export class ProductRepo implements ProductRepoI {
               : []),
             !!price_min ? { price: { $gte: price_min } } : {},
             !!price_max ? { price: { $lte: price_max } } : {},
-            !!orQuery.length ? { $or: orQuery } : {},
+            ...orQuery,
           ],
         },
       },
@@ -462,6 +502,112 @@ export class ProductRepo implements ProductRepoI {
         $facet: {
           products: [{ $skip: page * limit }, { $limit: limit }],
           count: [{ $count: 'count' }],
+          genres: [
+            { $unwind: '$genres' },
+            {
+              $group: {
+                _id: '$genres',
+                count: { $sum: 1 },
+              },
+            },
+            {
+              $project: {
+                slug: '$_id.slug',
+                name: '$_id.name',
+                _id: 0,
+                count: 1,
+              },
+            },
+            { $sort: { count: -1, name: 1 } }, // optional
+          ],
+          os: [
+            { $unwind: '$os' },
+            {
+              $group: {
+                _id: '$os',
+                count: { $sum: 1 },
+              },
+            },
+            {
+              $project: {
+                slug: '$_id.slug',
+                name: '$_id.name',
+                _id: 0,
+                count: 1,
+              },
+            },
+            { $sort: { count: -1, name: 1 } }, // optional
+          ],
+          platforms: [
+            {
+              $group: {
+                _id: '$platform',
+                count: { $sum: 1 },
+              },
+            },
+            {
+              $project: {
+                slug: '$_id.slug',
+                name: '$_id.name',
+                _id: 0,
+                count: 1,
+              },
+            },
+            { $sort: { count: -1, name: 1 } }, // optional
+          ],
+          publishers: [
+            {
+              $group: {
+                _id: '$publisher',
+                count: { $sum: 1 },
+              },
+            },
+            {
+              $project: {
+                slug: '$_id.slug',
+                name: '$_id.name',
+                _id: 0,
+                count: 1,
+              },
+            },
+            { $sort: { count: -1, name: 1 } }, // optional
+          ],
+          features: [
+            { $unwind: '$features' },
+            {
+              $group: {
+                _id: '$features',
+                count: { $sum: 1 },
+              },
+            },
+            {
+              $project: {
+                slug: '$_id.slug',
+                name: '$_id.name',
+                _id: 0,
+                count: 1,
+              },
+            },
+            { $sort: { count: -1, name: 1 } }, // optional
+          ],
+          developers: [
+            { $unwind: '$developers' },
+            {
+              $group: {
+                _id: '$developers',
+                count: { $sum: 1 },
+              },
+            },
+            {
+              $project: {
+                slug: '$_id.slug',
+                name: '$_id.name',
+                _id: 0,
+                count: 1,
+              },
+            },
+            { $sort: { count: -1, name: 1 } }, // optional
+          ],
         },
       },
       {
@@ -474,28 +620,26 @@ export class ProductRepo implements ProductRepoI {
           count: '$count.count',
         },
       },
+      {
+        $addFields: {
+          filters: {
+            features: '$features',
+            genres: '$genres',
+            operatingSystems: '$os',
+            platforms: '$platforms',
+            publishers: '$publishers',
+            developers: '$developers',
+          },
+        },
+      },
+      {
+        $project: {
+          products: 1,
+          count: 1,
+          filters: 1,
+        },
+      },
     ]);
-
-    // const checkDiscountIsActive = (discount) => {
-    //   if (!discount) return false;
-    //   return discount.startDate.getTime() <= Date.now() && (!discount.endDate || discount.endDate.getTime() > Date.now())
-    // }
-
-    // const applyDiscount = (price, discount) => {
-    //   if (discount.type === "percentage") {
-    //     return price - (discount.value / 100 * price)
-    //   }
-
-    //   return price - discount.value;
-    // }
-
-    // products = products.map((product) => {
-    //   return ({
-    //     ...product,
-    //     price: checkDiscountIsActive(product?.discount) ? applyDiscount(product.price, product.discount) : product.price,
-    //     originalPrice: checkDiscountIsActive(product?.discount) ? product.price : product.originalPrice
-    //   })
-    // })
 
     return result[0];
   };

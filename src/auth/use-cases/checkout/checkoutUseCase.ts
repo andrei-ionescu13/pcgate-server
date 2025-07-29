@@ -1,16 +1,16 @@
-import { userDb } from "../..";
-import { AppError } from "../../../AppError";
-import { API_URL, CLIENT_URL, STRIPE_SECRET_KEY } from "../../../constants";
-import { CurrencyRepo } from "../../../currency/CurrencyRepo";
-import { ForbiddenError } from "../../../errors";
-import { ExchangeRatesRepo } from "../../../exchange_rates/ExchangeRatesRepo";
-import { KeyRepo } from "../../../key/KeyRepo";
-import { OrderRepo } from "../../../orders/OrderRepo";
-import { Either, Result, left, right } from "../../../Result";
-import { CartService } from "../../../services/cartService";
-import { UseCase } from "../../../use-case";
-import { UserRepo } from "../../UserRepo";
-import { CheckoutRequestDto } from "./checkoutRequestDto";
+import { userDb } from '../..';
+import { AppError } from '../../../AppError';
+import { CLIENT_URL, STRIPE_SECRET_KEY } from '../../../constants';
+import { CurrencyRepo } from '../../../currency/CurrencyRepo';
+import { ForbiddenError } from '../../../errors';
+import { ExchangeRatesRepo } from '../../../exchange_rates/ExchangeRatesRepo';
+import { KeyRepo } from '../../../key/KeyRepo';
+import { OrderRepo } from '../../../orders/OrderRepo';
+import { Either, Result, left, right } from '../../../Result';
+import { CartService } from '../../../services/cartService';
+import { UseCase } from '../../../use-case';
+import { UserRepo } from '../../UserRepo';
+import { CheckoutRequestDto } from './checkoutRequestDto';
 
 const stripe = require('stripe')(STRIPE_SECRET_KEY);
 
@@ -24,7 +24,7 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
     private exchangeRatesRepo: ExchangeRatesRepo,
     private currencyRepo: CurrencyRepo,
     private cartService: CartService,
-  ) { }
+  ) {}
 
   execute = async (request: CheckoutRequestDto): Promise<Response> => {
     const { userId, currency: currencyCode } = request;
@@ -42,6 +42,7 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
       cart = await this.cartService.updateCartProducts(cart);
 
       if (cart.hasPriceChanged || cart.hasQuantityChanged || cart.hasUnavailable) {
+        //todo change this show an error message to user on client
         throw new ForbiddenError('');
       }
 
@@ -56,7 +57,7 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
       const orderProps = {
         ...cart,
         lineItems: cart.items,
-        orderNumber: (new Date()).getTime(),
+        orderNumber: new Date().getTime(),
         email: user.email,
         customer: user._id,
         currency: currency.code,
@@ -68,6 +69,7 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
           orderProps.lineItems[index].quantity,
         );
         orderProps.lineItems[index].keys = keys.map((key) => key._id);
+
         await Promise.all(
           keys.map((key) => this.keyRepo.updateKey(key._id, { availability: 'unavailable' })),
         );
@@ -76,19 +78,19 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
       delete orderProps._id;
       delete orderProps.items;
 
-      const promises: Promise<any>[] = [];
+      // const promises: Promise<any>[] = [];
 
-      orderProps.lineItems.forEach((item) =>
-        item.keys.forEach((key) => {
-          const libraryItem = {
-            product: item.product,
-            key,
-          };
-          promises.push(this.userRepo.addUserLibraryItem(user._id, libraryItem));
-        }),
-      );
+      // orderProps.lineItems.forEach((item) =>
+      //   item.keys.forEach((key) => {
+      //     const libraryItem = {
+      //       product: item.product,
+      //       key,
+      //     };
+      //     promises.push(this.userRepo.addUserLibraryItem(user._id, libraryItem));
+      //   }),
+      // );
 
-      await Promise.all(promises);
+      // await Promise.all(promises);
 
       cart = {
         ...cart,
@@ -103,30 +105,31 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
       const stripeLineItems = orderProps.lineItems.map((item) => ({
         price_data: {
           currency: orderProps.currency,
-          unit_amount: item.finalPrice * 100,
+          unit_amount: (item.finalPrice * 100).toFixed(),
           product_data: {
-            name: item.product.title
+            name: item.product.title,
           },
         },
         quantity: item.quantity,
-      }))
+      }));
 
       const session = await stripe.checkout.sessions.create({
         line_items: stripeLineItems,
         mode: 'payment',
-        success_url: CLIENT_URL,
+        success_url: `${CLIENT_URL}/checkout/{CHECKOUT_SESSION_ID}`,
         cancel_url: CLIENT_URL,
       });
 
       orderProps.stripeId = session.id;
+
       const order = await this.orderRepo.createOrder(orderProps);
       await userDb.updateUser(user._id, { cart });
       await userDb.addOrder(user._id, order._id);
 
-      return right(Result.ok(session.url))
+      return right(Result.ok(session.url));
     } catch (error) {
       console.log(error);
       return left(new AppError.UnexpectedError(error));
     }
-  }
+  };
 }

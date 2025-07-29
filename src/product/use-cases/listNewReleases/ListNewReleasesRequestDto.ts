@@ -1,1 +1,3 @@
-export interface ListNewReleasesRequestDto {}
+export interface ListNewReleasesRequestDto {
+  currency?: string;
+}

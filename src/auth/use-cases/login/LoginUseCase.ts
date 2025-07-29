@@ -1,5 +1,5 @@
+import bcrypt from 'bcrypt';
 import { AppError } from '../../../AppError';
-import { REFRESH_TOKEN_SECRET, ACCESS_TOKEN_SECRET } from '../../../constants';
 import { Either, Result, left, right } from '../../../Result';
 import { AuthService } from '../../../services/authService';
 import { UseCase } from '../../../use-case';
@@ -7,7 +7,6 @@ import { UseCaseError } from '../../../UseCaseError';
 import { TokenRepo } from '../../TokenRepo';
 import { UserRepo } from '../../UserRepo';
 import { LoginRequestDto } from './LoginRequestDto';
-import bcrypt from 'bcrypt';
 
 namespace LoginErrors {
   export class WrongCredentialsError extends Result<UseCaseError> {

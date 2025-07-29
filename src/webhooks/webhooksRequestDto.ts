@@ -1,5 +1,5 @@
 export interface WebhooksRequestDto {
   event: any;
-  sig: string;
+  signature: string;
   body: any;
 }

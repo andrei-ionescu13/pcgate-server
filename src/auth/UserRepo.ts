@@ -256,35 +256,29 @@ export class UserRepo {
       { $unwind: '$orders' },
       { $replaceRoot: { newRoot: '$orders' } },
       { $match: { _id: new ObjectId(orderId) } },
-      // {
-      //   $set: {
-      //     'lineItems.keys': {
-      //       $map: {
-      //         input: '$lineItems',
-      //         as: 'asd',
-      //         in: {
-      //           $mergeObjects: [
-      //             "$$asd",
-      //             {
-      //               'keys_temp': {
-      //                 $filter: {
-      //                   input: "$keys_temp",
-      //                   as: "keys_temp",
-      //                   cond: {
-      //                     $eq: [
-      //                       "$$asd.keys",
-      //                       "$$keys_temp"
-      //                     ]
-      //                   }
-      //                 }
-      //               }
-      //             }
-      //           ]
-      //         }
-      //       }
-      //     }
-      //   }
-      // }
+    ]);
+
+    return result?.[0];
+  };
+
+  getUserOrderByStripeId = async (id, stripeId) => {
+    const result = await this.userModel.aggregate([
+      {
+        $match: {
+          _id: new ObjectId(id),
+        },
+      },
+      {
+        $lookup: {
+          from: 'orders',
+          localField: 'orders',
+          foreignField: '_id',
+          as: 'orders',
+        },
+      },
+      { $unwind: '$orders' },
+      { $replaceRoot: { newRoot: '$orders' } },
+      { $match: { stripeId: stripeId } },
     ]);
 
     return result?.[0];

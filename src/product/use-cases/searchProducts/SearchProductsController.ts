@@ -2,7 +2,6 @@ import { Request, Response } from 'express';
 import { BaseController } from '../../../BaseController';
 import { SearchProductsRequestDto } from './SearchProductsRequestDto';
 import { SearchProductsUseCase } from './SearchProductsUseCase';
-import querystring from 'querystring';
 
 export class SearchProductsController extends BaseController {
   constructor(private useCase: SearchProductsUseCase) {
@@ -24,8 +23,10 @@ export class SearchProductsController extends BaseController {
       price_max: query?.price_max ? Number.parseFloat(query.price_max as string) : undefined,
       price_min: query?.price_min ? Number.parseFloat(query.price_min as string) : undefined,
       sortBy: query?.sortBy as string,
+      publishers: query?.publishers ? (query.publishers as string).split(',') : [],
       currency: req.cookies.currency,
     };
+
     try {
       const result = await this.useCase.execute(dto);
 

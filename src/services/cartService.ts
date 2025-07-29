@@ -102,6 +102,7 @@ export class CartService {
     updatedCart.hasPriceChanged = false;
     updatedCart.hasQuantityChanged = false;
     updatedCart.hasUnavailable = false;
+
     const productRepo = new ProductRepo(ProductModel);
 
     for (let index = 0; index < updatedCart.items.length; index++) {

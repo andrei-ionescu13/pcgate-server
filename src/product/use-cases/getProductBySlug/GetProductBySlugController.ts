@@ -11,7 +11,10 @@ export class GetProductBySlugController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const dto: GetProductBySlugRequestDto = { slug: req.params.slug };
+    const dto: GetProductBySlugRequestDto = {
+      slug: req.params.slug,
+      currency: req.cookies.currency,
+    };
 
     try {
       const result = await this.useCase.execute(dto);

@@ -3,6 +3,7 @@ export interface SearchProductsRequestDto {
   limit?: number;
   os?: string[];
   genres?: string[];
+  publishers?: string[];
   sortBy?: string;
   platforms?: string[];
   features?: string[];

@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../BaseController';
+import { ListNewReleasesRequestDto } from './ListNewReleasesRequestDto';
 import { ListNewReleasesUseCase } from './ListNewReleasesUseCase';
 
 export class ListNewReleasesController extends BaseController {
@@ -8,9 +9,13 @@ export class ListNewReleasesController extends BaseController {
     this.useCase = useCase;
   }
 
-  executeImpl = async (_: Request, res: Response) => {
+  executeImpl = async (req: Request, res: Response) => {
+    const dto: ListNewReleasesRequestDto = {
+      currency: req.cookies.currency,
+    };
+
     try {
-      const result = await this.useCase.execute();
+      const result = await this.useCase.execute(dto);
 
       if (result.isLeft()) {
         const error = result.value.getErrorValue();

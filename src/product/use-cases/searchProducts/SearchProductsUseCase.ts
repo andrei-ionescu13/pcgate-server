@@ -24,7 +24,7 @@ export class SearchProductsUseCase implements UseCase<SearchProductsRequestDto, 
     private operatingSystemRepo: OperatingSystemRepo,
     private platformRepo: PlatformRepo,
     private publisherRepo: PublisherRepo,
-  ) { }
+  ) {}
 
   execute = async (request: SearchProductsRequestDto): Promise<Response> => {
     try {
@@ -32,32 +32,14 @@ export class SearchProductsUseCase implements UseCase<SearchProductsRequestDto, 
       query.limit ||= LIMIT;
       query.limit = query.limit > LIMIT ? LIMIT : query.limit;
 
-      const promiseResult = await Promise.all([
-        this.productRepo.searchProducts(query),
-        this.developerRepo.listDevelopers(),
-        this.featureRepo.listFeatures(),
-        this.genreRepo.listGenres(),
-        this.operatingSystemRepo.listOperatingSystems(),
-        this.platformRepo.listPlatforms(),
-        this.publisherRepo.listPublishers(),
-      ]);
+      const result = await this.productRepo.searchProducts(query);
 
-      const filters = {
-        developers: promiseResult[1],
-        features: promiseResult[2],
-        genres: promiseResult[3],
-        operatingSystems: promiseResult[4],
-        platforms: promiseResult[5],
-        publishers: promiseResult[6],
-      };
-
-      const productsWithCurrency = await convertPrice(promiseResult[0].products, currency)
+      const productsWithCurrency = await convertPrice(result.products, currency);
 
       return right(
         Result.ok<any>({
+          ...result,
           products: productsWithCurrency,
-          productCount: promiseResult[0].count,
-          filters,
         }),
       );
     } catch (error) {

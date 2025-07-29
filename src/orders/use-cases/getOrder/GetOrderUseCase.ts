@@ -21,7 +21,7 @@ export class GetOrderUseCase implements UseCase<GetOrderRequestDto, Response> {
         return left(new AppError.NotFound('User not found'));
       }
 
-      const order = await this.userRepo.getUserOrder(user._id, orderId);
+      const order = await this.userRepo.getUserOrderByStripeId(user._id, orderId);
 
       const orderFound = !!order;
 

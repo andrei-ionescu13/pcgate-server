@@ -31,16 +31,6 @@ const getProductBySlug = async (slug, currency) => {
   return product;
 };
 
-// const searchProducts = async (query) => {
-//   const products = await productDb.searchProducts(query);
-//   const count = await productDb.getProductsCount(query);
-
-//   return {
-//     products,
-//     count
-//   };
-// };
-
 const listProductReviews = (slug) => productDb.listProductReviews(slug);
 
 const searchProductReviews = async (id) => {

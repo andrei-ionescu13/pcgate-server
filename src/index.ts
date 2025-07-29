@@ -1,6 +1,6 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import express from 'express';
+import express, { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { articleCategoryRoutes } from './article-category/index';
 import { articleTagRoutes } from './article-tag/index';
@@ -25,9 +25,10 @@ import dotenv from 'dotenv';
 import { dealsRoutes } from './deals';
 import { operatingSystemRoutes } from './operating-system';
 import { promoCodeRoutes } from './promo-code/index';
+import { webhooksController } from './webhooks';
 dotenv.config();
 
-const port = PORT || 3001;
+const port = PORT || 5000;
 const app = express();
 
 const run = async () => {
@@ -36,14 +37,19 @@ const run = async () => {
     process.exit();
   }
   app.use(cookieParser());
-  app.use(express.json());
   app.use(
     cors({
-      origin: '*',
+      origin: 'http://localhost:3000', // your frontend origin
       credentials: true,
     }),
   );
   await mongoose.connect(MONGO_URI);
+
+  app.post('/webhooks', express.raw({ type: 'application/json' }), (req: Request, res: Response) =>
+    webhooksController.execute(req, res),
+  );
+
+  app.use(express.json());
 
   app.use('/auth', authRoutes);
   app.use('/deals', dealsRoutes);

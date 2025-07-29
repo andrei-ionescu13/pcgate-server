@@ -6,7 +6,7 @@ interface CustomSchema {
   query?: Record<string, any>;
 }
 
-const validation = (customSchema: CustomSchema): any => { };
+const validation = (customSchema: CustomSchema): any => {};
 
 export abstract class BaseController {
   protected abstract executeImpl(req: express.Request, res: express.Response): Promise<void | any>;
@@ -20,6 +20,7 @@ export abstract class BaseController {
       const result = this.getSchema().safeParse(req);
 
       if (!result.success) {
+        // @ts-ignore
         return this.fail(res, result.error.issues?.[0].message);
       }
 

@@ -1,9 +1,9 @@
 import { AppError } from '../../../AppError';
 import { Either, left, Result, right } from '../../../Result';
 import { UseCase } from '../../../use-case';
-import { UseCaseError } from '../../../UseCaseError';
 import { Product } from '../../model';
 import { ProductRepo } from '../../ProductRepo';
+import { convertPrice } from '../../services';
 import { GetProductBySlugUseErrors } from './GetProductBySlugErrors';
 import { GetProductBySlugRequestDto } from './GetProductBySlugRequestDto';
 
@@ -16,7 +16,7 @@ export class GetProductBySlugUseCase implements UseCase<GetProductBySlugRequestD
   constructor(private productRepo: ProductRepo) {}
 
   execute = async (request: GetProductBySlugRequestDto): Promise<Response> => {
-    const { slug } = request;
+    const { slug, currency } = request;
 
     try {
       const product = await this.productRepo.getProductBySlug(slug);
@@ -26,7 +26,9 @@ export class GetProductBySlugUseCase implements UseCase<GetProductBySlugRequestD
         return left(new GetProductBySlugUseErrors.NotFoundError());
       }
 
-      return right(Result.ok<Product>(product));
+      const productWithConvertedPrice = (await convertPrice([product], currency))[0];
+
+      return right(Result.ok<Product>(productWithConvertedPrice));
     } catch (error) {
       console.log(error);
       return left(new AppError.UnexpectedError(error));

@@ -26,13 +26,12 @@ import { resetPasswordController } from './use-cases/resetPassword';
 import { searchUserLibraryController } from './use-cases/searchUserLibrary';
 import { searchUserPromoCodesController } from './use-cases/searchUserPromoCodes';
 import { searchUserReviewsController } from './use-cases/searchUserReviews';
-import { webhooksController } from './use-cases/webhooks';
+
 const router = express.Router();
 
 router.post('/checkout', verifyToken, (req: Request, res: Response) =>
   checkoutController.execute(req, res),
 );
-router.post('/webhooks', (req: Request, res: Response) => webhooksController.execute(req, res));
 
 router.get('/me', verifyToken, (req: Request, res: Response) =>
   getUserController.execute(req, res),
