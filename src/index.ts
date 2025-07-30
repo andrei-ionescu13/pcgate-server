@@ -22,6 +22,7 @@ import { reviewsRoutes } from './review/index';
 import { MONGO_URI, PORT } from './utils/constants';
 
 import dotenv from 'dotenv';
+import { CLIENT_URL } from './constants';
 import { dealsRoutes } from './deals';
 import { operatingSystemRoutes } from './operating-system';
 import { promoCodeRoutes } from './promo-code/index';
@@ -39,7 +40,7 @@ const run = async () => {
   app.use(cookieParser());
   app.use(
     cors({
-      origin: 'http://localhost:3000', // your frontend origin
+      origin: CLIENT_URL,
       credentials: true,
     }),
   );
