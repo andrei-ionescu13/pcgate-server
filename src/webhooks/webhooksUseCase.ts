@@ -1,6 +1,6 @@
 import { AppError } from '../AppError';
 import { UserRepo } from '../auth/UserRepo';
-import { STRIPE_SECRET_KEY } from '../constants';
+import { STRIPE_SECRET_KEY, STRIPE_SIGNING_SECRET } from '../constants';
 import { KeyRepo } from '../key/KeyRepo';
 import { OrderRepo } from '../orders/OrderRepo';
 import { Either, left, Result, right } from '../Result';
@@ -98,7 +98,7 @@ export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
   };
 
   execute = async (request: WebhooksRequestDto): Promise<Response> => {
-    const endpointSecret = 'whsec_70e80a3f8de29fc0a976a626c7bebd26348bca00d83a79a84fe622dbeedaa768';
+    const endpointSecret = STRIPE_SIGNING_SECRET;
 
     let { body, event, signature } = request;
 
