@@ -101,7 +101,7 @@ export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
     const endpointSecret = STRIPE_SIGNING_SECRET;
 
     let { body, event, signature } = request;
-
+    console.log({ body, event, signature, endpointSecret });
     if (endpointSecret) {
       // Get the signature sent by Stripe
       try {
