@@ -19,10 +19,9 @@ import { platformRoutes } from './platform/index';
 import { productRoutes } from './product/index';
 import { publisherRoutes } from './publisher/index';
 import { reviewsRoutes } from './review/index';
-import { MONGO_URI, PORT } from './utils/constants';
+import { CLIENT_URL, MONGO_URI, PORT } from './utils/constants';
 
 import dotenv from 'dotenv';
-import { CLIENT_URL } from './constants';
 import { dealsRoutes } from './deals';
 import { operatingSystemRoutes } from './operating-system';
 import { promoCodeRoutes } from './promo-code/index';
@@ -82,6 +81,7 @@ const run = async () => {
     }
   });
   app.listen(port, () => {
+    console.log(CLIENT_URL);
     console.log('server started on port ', port);
   });
 };
