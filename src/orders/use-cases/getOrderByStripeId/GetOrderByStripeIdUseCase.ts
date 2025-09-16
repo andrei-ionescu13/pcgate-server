@@ -12,7 +12,7 @@ export class GetOrderByStripeIdUseCase implements UseCase<GetOrderByStripeIdRequ
 
   execute = async (request: GetOrderByStripeIdRequestDto): Promise<Response> => {
     const { userId, stripeId } = request;
-    console.log(userId, stripeId);
+
     try {
       const user = await this.userRepo.getUser(userId);
       const userFound = !!user;

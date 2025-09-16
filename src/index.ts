@@ -81,7 +81,6 @@ const run = async () => {
     }
   });
   app.listen(port, () => {
-    console.log(CLIENT_URL);
     console.log('server started on port ', port);
   });
 };

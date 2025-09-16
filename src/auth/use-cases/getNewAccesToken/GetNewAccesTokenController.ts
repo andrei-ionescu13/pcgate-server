@@ -32,7 +32,12 @@ export class GetNewAccesTokenController extends BaseController {
 
       const accessToken = result.value.getValue();
 
-      res.cookie('accessToken', accessToken, { maxAge: 15 * 60 * 1000, httpOnly: true });
+      res.cookie('accessToken', accessToken, {
+        maxAge: 15 * 60 * 1000,
+        httpOnly: true,
+        secure: true,
+        sameSite: true,
+      });
       return this.ok(res, accessToken);
     } catch (error) {
       console.log(error);

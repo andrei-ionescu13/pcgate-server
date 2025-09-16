@@ -27,8 +27,18 @@ export class LoginWithGoogleController extends BaseController {
 
       const { accessToken, refreshToken } = result.value.getValue();
 
-      res.cookie('accessToken', accessToken, { maxAge: 15 * 60 * 1000, httpOnly: true });
-      res.cookie('refreshToken', refreshToken, { maxAge: 7 * 24 * 60 * 1 * 1000, httpOnly: true });
+      res.cookie('accessToken', accessToken, {
+        maxAge: 15 * 60 * 1000,
+        httpOnly: true,
+        secure: true,
+        sameSite: true,
+      });
+      res.cookie('refreshToken', refreshToken, {
+        maxAge: 7 * 24 * 60 * 1 * 1000,
+        httpOnly: true,
+        secure: true,
+        sameSite: true,
+      });
 
       return this.ok(res, { accessToken, refreshToken });
     } catch (error) {
