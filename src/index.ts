@@ -31,7 +31,7 @@ dotenv.config();
 
 const port = PORT || 5000;
 const app = express();
-
+app.set('trust proxy', 1);
 const run = async () => {
   if (!MONGO_URI) {
     console.error('no mongo uri defined');
