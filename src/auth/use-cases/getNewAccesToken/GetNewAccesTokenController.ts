@@ -36,7 +36,7 @@ export class GetNewAccesTokenController extends BaseController {
         maxAge: 15 * 60 * 1000,
         httpOnly: true,
         secure: true,
-        sameSite: true,
+        sameSite: 'none',
       });
       return this.ok(res, accessToken);
     } catch (error) {

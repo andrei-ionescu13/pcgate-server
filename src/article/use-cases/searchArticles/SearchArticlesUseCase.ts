@@ -16,6 +16,7 @@ export class SearchArticlesUseCase implements UseCase<SearchArticlesRequestDto, 
   execute = async (request: SearchArticlesRequestDto): Promise<Response> => {
     try {
       const result = await this.articleRepo.searchArticles(request);
+      console.log(result);
 
       return right(Result.ok(result));
     } catch (error) {

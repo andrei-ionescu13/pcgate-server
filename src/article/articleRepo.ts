@@ -17,6 +17,7 @@ export interface IArticleRepo extends Repo {
   getArticlesCount: (query: any) => Promise<number>;
   listArticleCategories: () => Promise<string[]>;
   listPopularTags: () => Promise<string[]>;
+  listArticles: () => Promise<Article[]>;
 }
 
 export class ArticleRepo implements IArticleRepo {
@@ -119,5 +120,9 @@ export class ArticleRepo implements IArticleRepo {
 
   listPinnedArticles = () => {
     return this.articleModel.find({});
+  };
+
+  listArticles = () => {
+    return this.articleModel.find({}).lean();
   };
 }

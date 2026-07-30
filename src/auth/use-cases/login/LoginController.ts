@@ -34,13 +34,13 @@ export class LoginController extends BaseController {
         maxAge: 15 * 60 * 1000,
         httpOnly: true,
         secure: true,
-        sameSite: true,
+        sameSite: 'none',
       });
       res.cookie('refreshToken', refreshToken, {
         maxAge: 7 * 24 * 60 * 1 * 1000,
         httpOnly: true,
         secure: true,
-        sameSite: true,
+        sameSite: 'none',
       });
 
       return this.ok(res, { accessToken, refreshToken });
