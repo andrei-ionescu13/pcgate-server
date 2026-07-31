@@ -3,6 +3,8 @@ import { BaseController } from '../../../BaseController';
 import { GetNewAccesTokenRequestDto } from './GetNewAccesTokenRequestDto';
 import { GetNewAccesTokenErrors, GetNewAccesTokenUseCase } from './GetNewAccesTokenUseCase';
 
+const isProd = process.env.NODE_ENV === 'production';
+
 export class GetNewAccesTokenController extends BaseController {
   constructor(private useCase: GetNewAccesTokenUseCase) {
     super();
@@ -35,8 +37,9 @@ export class GetNewAccesTokenController extends BaseController {
       res.cookie('accessToken', accessToken, {
         maxAge: 15 * 60 * 1000,
         httpOnly: true,
-        secure: true,
-        sameSite: 'none',
+        secure: isProd,
+        sameSite: isProd ? 'lax' : 'none',
+        ...(isProd && { domain: 'everally.pro' }),
       });
       return this.ok(res, accessToken);
     } catch (error) {
