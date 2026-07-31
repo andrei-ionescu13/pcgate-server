@@ -3,7 +3,7 @@ import { BaseController } from '../../../BaseController';
 import { LoginWithGoogleRequestDto } from './loginWithGoogleRequestDto';
 import { LoginWithGoogleUseCase } from './loginWithGoogleUseCase';
 
-const isProd = process.env.NODE_ENV === 'production';
+const isProd = process.env.RAILWAY_ENVIRONMENT_NAME === 'production';
 
 export class LoginWithGoogleController extends BaseController {
   constructor(private useCase: LoginWithGoogleUseCase) {

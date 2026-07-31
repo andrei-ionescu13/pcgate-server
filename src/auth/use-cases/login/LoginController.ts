@@ -3,7 +3,7 @@ import { BaseController } from '../../../BaseController';
 import { LoginRequestDto } from './LoginRequestDto';
 import { LoginUseCase } from './LoginUseCase';
 
-const isProd = process.env.NODE_ENV === 'production';
+const isProd = process.env.RAILWAY_ENVIRONMENT_NAME === 'production';
 
 export class LoginController extends BaseController {
   constructor(private useCase: LoginUseCase) {
@@ -31,7 +31,7 @@ export class LoginController extends BaseController {
       }
 
       const { accessToken, refreshToken } = result.value.getValue();
-      console.log(process.env.NODE_ENV);
+
       res.cookie('accessToken', accessToken, {
         maxAge: 15 * 60 * 1000,
         httpOnly: true,

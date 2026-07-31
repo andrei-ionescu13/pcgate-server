@@ -3,7 +3,7 @@ import { BaseController } from '../../../BaseController';
 import { GetNewAccesTokenRequestDto } from './GetNewAccesTokenRequestDto';
 import { GetNewAccesTokenErrors, GetNewAccesTokenUseCase } from './GetNewAccesTokenUseCase';
 
-const isProd = process.env.NODE_ENV === 'production';
+const isProd = process.env.RAILWAY_ENVIRONMENT_NAME === 'production';
 
 export class GetNewAccesTokenController extends BaseController {
   constructor(private useCase: GetNewAccesTokenUseCase) {
