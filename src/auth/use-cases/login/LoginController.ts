@@ -31,7 +31,7 @@ export class LoginController extends BaseController {
       }
 
       const { accessToken, refreshToken } = result.value.getValue();
-
+      console.log(process.env.NODE_ENV);
       res.cookie('accessToken', accessToken, {
         maxAge: 15 * 60 * 1000,
         httpOnly: true,
