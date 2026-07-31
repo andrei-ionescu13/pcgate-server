@@ -37,7 +37,7 @@ export class GetNewAccesTokenController extends BaseController {
       res.cookie('accessToken', accessToken, {
         maxAge: 15 * 60 * 1000,
         httpOnly: true,
-        secure: isProd,
+        secure: true,
         sameSite: isProd ? 'lax' : 'none',
         ...(isProd && { domain: 'everally.pro' }),
       });

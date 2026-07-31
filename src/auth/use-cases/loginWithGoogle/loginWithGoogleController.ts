@@ -32,14 +32,14 @@ export class LoginWithGoogleController extends BaseController {
       res.cookie('accessToken', accessToken, {
         maxAge: 15 * 60 * 1000,
         httpOnly: true,
-        secure: isProd,
+        secure: true,
         sameSite: isProd ? 'lax' : 'none',
         ...(isProd && { domain: 'everally.pro' }),
       });
       res.cookie('refreshToken', refreshToken, {
         maxAge: 7 * 24 * 60 * 1 * 1000,
         httpOnly: true,
-        secure: isProd,
+        secure: true,
         sameSite: isProd ? 'lax' : 'none',
         ...(isProd && { domain: 'everally.pro' }),
       });
