@@ -1,5 +1,8 @@
 import cloudinary, { UploadApiResponse } from 'cloudinary';
 import streamifier from 'streamifier';
+import { Asset } from './asset';
+import { Result } from './Result';
+import { DomainValidationError } from './modules/blog/article/domain/status';
 
 cloudinary.v2.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -12,16 +15,33 @@ export const uploader = {
   uploadFile: (
     file,
     folder: string | undefined = undefined,
-  ): Promise<UploadApiResponse | undefined> =>
+  ): Promise<Result<Asset, DomainValidationError>> =>
     new Promise((resolve, reject) => {
       const cld_upload_stream = cloudinary.v2.uploader.upload_stream(
         { folder },
         (error, result) => {
           if (error) {
-            reject(error);
+            reject(Result.fail(error));
           }
 
-          resolve(result);
+          const assetOrError = Asset.create({
+            publicId: result.public_id,
+            createdAt: result.created_at,
+            secureUrl: result.secure_url,
+            originalFilename: result.original_filename,
+            resourceType: result.resource_type,
+            format: result.format,
+            height: result.height,
+            url: result.url,
+            width: result.width,
+          });
+
+          if (assetOrError.isErr()) {
+            resolve(Result.fail(new DomainValidationError(assetOrError.error.message)));
+          }
+
+          const asset = assetOrError.value;
+          resolve(Result.ok(asset));
         },
       );
 

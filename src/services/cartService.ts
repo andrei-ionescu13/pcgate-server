@@ -1,5 +1,6 @@
-import { ProductModel } from '../product/model';
-import { ProductRepo } from '../product/ProductRepo';
+import { ProductModel } from '../modules/product/model';
+import { ProductRepo } from '../modules/product/ProductRepo';
+import { Cart } from '../user/domain/cart';
 
 const checkObjectIdIncludes = (arr, item) => {
   let included = false;
@@ -23,21 +24,21 @@ const checkHowManyItemsWithSameProductId = (array, item) =>
     return acc;
   }, 0);
 
-const getPriceAfterPromoCode = (price, promoCode) => {
-  if (promoCode.type === 'percentage') {
-    return price - (promoCode.value / 100) * price;
+const getPriceAftercoupon = (price, coupon) => {
+  if (coupon.type === 'percentage') {
+    return price - (coupon.value / 100) * price;
   }
 
-  return price - promoCode.value;
+  return price - coupon.value;
 };
 
-const applySelectedProductsPromoCode = (items, promoCodeUsed) => {
+const applySelectedProductscoupon = (items, coupon) => {
   const tempItems = [...items];
   tempItems.forEach((item) => {
     if (
-      !item.promoCodeIsApplied &&
+      !item.couponIsApplied &&
       checkObjectIdIncludes(
-        promoCodeUsed.products.map((product) => product._id),
+        coupon.products.map((product) => product._id),
         item.productId,
       ) &&
       checkHowManyItemsWithSameProductId(tempItems, item) < 2
@@ -49,11 +50,11 @@ const applySelectedProductsPromoCode = (items, promoCodeUsed) => {
         ...item,
         maxQuantity: 1,
         quantity: 1,
-        finalLinePrice: getPriceAfterPromoCode(item.product.price, promoCodeUsed),
-        finalPrice: getPriceAfterPromoCode(item.product.price, promoCodeUsed),
+        finalLinePrice: getPriceAftercoupon(item.product.price, coupon),
+        finalPrice: getPriceAftercoupon(item.product.price, coupon),
         originalPrice: item.product.initialPrice,
         originalLinePrice: item.product.initialPrice,
-        promoCodeIsApplied: true,
+        couponIsApplied: true,
       };
       delete newItem._id;
 
@@ -64,11 +65,11 @@ const applySelectedProductsPromoCode = (items, promoCodeUsed) => {
   return tempItems.filter((item) => item.quantity > 0);
 };
 
-const removeSelectedProductsPromoCode = (items) => {
+const removeSelectedProductscoupon = (items) => {
   let tempItems = [...items];
 
   tempItems.forEach((item) => {
-    if (item.promoCodeIsApplied) {
+    if (item.couponIsApplied) {
       if (checkHowManyItemsWithSameProductId(items, item) < 2) {
         const newItem = {
           ...item,
@@ -78,13 +79,13 @@ const removeSelectedProductsPromoCode = (items) => {
           finalPrice: item.product.price,
           originalPrice: item.product.initialPrice,
           originalLinePrice: item.product.initialPrice,
-          promoCodeIsApplied: false,
+          couponIsApplied: false,
         };
         delete newItem._id;
         tempItems.push(newItem);
       } else {
         const item2 = tempItems.find(
-          (_item) => _item.productId.equals(item.productId) && !_item.promoCodeIsApplied,
+          (_item) => _item.productId.equals(item.productId) && !_item.couponIsApplied,
         );
         item2.quantity += 1;
         item2.maxQuantity += 1;
@@ -97,8 +98,8 @@ const removeSelectedProductsPromoCode = (items) => {
 };
 
 export class CartService {
-  updateCartProducts = async (cart) => {
-    const updatedCart = { ...cart };
+  updateCartProducts = async (cart: Cart) => {
+    const updatedCart = cart;
     updatedCart.hasPriceChanged = false;
     updatedCart.hasQuantityChanged = false;
     updatedCart.hasUnavailable = false;
@@ -143,60 +144,8 @@ export class CartService {
     return updatedCart;
   };
 
-  calculateCart = (cart, apply = true) => {
+  calculateCart = (cart): Cart => {
     const updatedCart = { ...cart };
-
-    // if (!updatedCart.promoCodeUsed) {
-    //   updatedCart.items = removeSelectedProductsPromoCode(updatedCart.items);
-    // }
-
-    // if (updatedCart.promoCodeUsed?.productSelection === 'selected') {
-    //   if (apply) {
-    //     updatedCart.items = applySelectedProductsPromoCode(
-    //       updatedCart.items,
-    //       updatedCart.promoCodeUsed,
-    //     );
-    //   }
-
-    //   let hasProductWithPromoCodeApplied = false;
-
-    //   for (let index = 0; index < updatedCart.items.length; index++) {
-    //     if (updatedCart.items[index].promoCodeIsApplied) {
-    //       hasProductWithPromoCodeApplied = true;
-    //       break;
-    //     }
-    //   }
-
-    //   if (!hasProductWithPromoCodeApplied) {
-    //     updatedCart.promoCodeUsed = null;
-    //   }
-    // }
-    // const applyProductDiscount = (product) => {
-    //   const discount = product.discount;
-
-    //   if (!discount) {
-    //     return product;
-    //   }
-
-    //   if (discount.type === 'amount') {
-    //     return {
-    //       ...product,
-    //       originalPrice: product.price,
-    //       price: product.price - discount.value,
-    //     };
-    //   }
-
-    //   return {
-    //     ...product,
-    //     originalPrice: product.price,
-    //     price: product.price - discount.value / (product.price * 1000),
-    //   };
-    // };
-
-    // updatedCart.items = updatedCart.items.map((item) => ({
-    //   ...item,
-    //   product: applyProductDiscount(item.product),
-    // }));
     updatedCart.items = updatedCart.items.map((item) => ({
       ...item,
       finalPrice: item.product.price,
@@ -220,11 +169,8 @@ export class CartService {
       return acc;
     }, 0);
 
-    if (updatedCart.promoCodeUsed?.productSelection === 'general') {
-      updatedCart.totalPrice = getPriceAfterPromoCode(
-        updatedCart.totalPrice,
-        updatedCart.promoCodeUsed,
-      );
+    if (updatedCart.coupon?.productSelection === 'general') {
+      updatedCart.totalPrice = getPriceAftercoupon(updatedCart.totalPrice, updatedCart.coupon);
     }
 
     updatedCart.totalDiscount = updatedCart.originalTotalPrice - updatedCart.totalPrice;

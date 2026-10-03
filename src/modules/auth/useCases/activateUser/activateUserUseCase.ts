@@ -1,0 +1,48 @@
+import { UseCaseErrors } from '../../../../AppError';
+import { UserCommandsRepoI } from '../../../../user/repo/user/commands';
+import { Result } from '../../../../Result';
+import { UseCase } from '../../../../use-case';
+import { UseCaseError } from '../../../../UseCaseError';
+import { TokenCommandsRepoI } from '../../repo/token/commands';
+import { TokenQueriesRepoI } from '../../repo/token/queries';
+import { ActivateUserRequestDto } from './activateUserRequestDto';
+
+export namespace ActivateUserErrors {
+  export class InvalidTokenError extends UseCaseError {
+    constructor() {
+      super('Invalid or expired activation token');
+    }
+  }
+}
+
+type Response = Result<undefined, UseCaseErrors.DomainValidation | UseCaseErrors.UnexpectedError>;
+
+export class ActivateUserUseCase implements UseCase<ActivateUserRequestDto, Response> {
+  constructor(
+    private userCommandsRepo: UserCommandsRepoI,
+    private tokenCommandsRepo: TokenCommandsRepoI,
+    private tokenQueriesRepo: TokenQueriesRepoI,
+  ) {}
+
+  execute = async (request: ActivateUserRequestDto): Promise<Response> => {
+    const { userId, token } = request;
+
+    try {
+      const activationToken = await this.tokenQueriesRepo.findByTokenAndUser(token, userId);
+      if (!activationToken) {
+        return Result.fail(new ActivateUserErrors.InvalidTokenError());
+      }
+
+      const user = await this.userCommandsRepo.getUser(userId);
+      user.activate();
+
+      await this.userCommandsRepo.save(user);
+      await this.tokenCommandsRepo.deleteToken(activationToken._id);
+
+      return Result.ok();
+    } catch (error) {
+      console.log(error);
+      return Result.fail(new UseCaseErrors.UnexpectedError(error));
+    }
+  };
+}

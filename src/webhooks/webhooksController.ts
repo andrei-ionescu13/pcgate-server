@@ -24,7 +24,7 @@ export class WebhooksController extends BaseController {
       //   const error = result.value;
 
       //   switch (error.constructor) {
-      //     case AppError.NotFound:
+      //     case UseCaseErrors.NotFound:
       //       return this.notFound(res, error.getErrorValue().message);
 
       //     case WebhooksErrors.OrderCompleted:

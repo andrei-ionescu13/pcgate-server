@@ -1,0 +1,22 @@
+import { UseCaseErrors } from '../../../../AppError';
+import { Result } from '../../../../Result';
+import { UseCase } from '../../../../use-case';
+import { DealDto } from '../../dealMapper';
+import { DealQueriesRepoI } from '../../repo/queries';
+import { ListDealsRequestDto } from './listDealsRequestDto';
+
+type Response = Result<DealDto[], UseCaseErrors.UnexpectedError>;
+
+export class ListDealsUseCase implements UseCase<ListDealsRequestDto, Response> {
+  constructor(private dealQueriesRepo: DealQueriesRepoI) {}
+
+  execute = async (request: ListDealsRequestDto): Promise<Response> => {
+    try {
+      const products = await this.dealQueriesRepo.listDeals();
+      return Result.ok(products);
+    } catch (error) {
+      console.log(error);
+      return Result.fail(new UseCaseErrors.UnexpectedError(error));
+    }
+  };
+}

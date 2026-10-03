@@ -1,9 +1,9 @@
-import { UserModel } from '../auth/model';
-import { UserRepo } from '../auth/UserRepo';
+import { UserModel } from '../user/model';
+import { UserRepo } from '../user/UserRepo';
 import { KeyModel } from '../key';
 import { KeyRepo } from '../key/KeyRepo';
-import { OrderModel } from '../orders/model';
-import { OrderRepo } from '../orders/OrderRepo';
+import { OrderModel } from '../modules/orders/model';
+import { OrderRepo } from '../modules/orders/OrderRepo';
 import { WebhooksController } from './webhooksController';
 import { WebhooksUseCase } from './webhooksUseCase';
 

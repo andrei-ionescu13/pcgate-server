@@ -1,0 +1,42 @@
+import { Response } from 'express';
+import { DeleteReviewRequestDto } from './deleteReviewRequestDto';
+import { DeleteReviewErrors, DeleteReviewUseCase } from './deleteReviewUseCase';
+import { UseCaseErrors } from '../../../../AppError';
+import { BaseController } from '../../../../BaseController';
+import { DecodedRequest } from '../../../../DecodedRequest';
+
+export class DeleteReviewController extends BaseController {
+  constructor(private useCase: DeleteReviewUseCase) {
+    super();
+    this.useCase = useCase;
+  }
+
+  executeImpl = async (req: DecodedRequest, res: Response) => {
+    const dto: DeleteReviewRequestDto = {
+      id: req.params.id,
+      userId: req.user,
+    };
+
+    try {
+      const result = await this.useCase.execute(dto);
+
+      if (result.isErr()) {
+        const error = result.error;
+
+        switch (error.constructor) {
+          case UseCaseErrors.NotFound:
+            return this.notFound(res, error.message);
+          case DeleteReviewErrors.UserIdMismatched:
+            return this.forbidden(res, error.message);
+          default:
+            return this.fail(res, error);
+        }
+      }
+
+      return this.ok(res);
+    } catch (error) {
+      console.log(error);
+      return this.fail(res, error);
+    }
+  };
+}

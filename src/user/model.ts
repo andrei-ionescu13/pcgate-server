@@ -1,0 +1,53 @@
+import { LineItemDoc } from '../modules/orders/model';
+
+export interface LibraryItemDoc {
+  product: any;
+  createdAt: string;
+  key: any;
+}
+
+export interface CartDoc {
+  coupon: string | null;
+  currency: string;
+  discounts: string[];
+  itemCount: number;
+  items: LineItemDoc[];
+  originalTotalPrice: number;
+  totalDiscount: number;
+  totalPrice: number;
+}
+
+type AuthProvider = 'credentials' | 'google';
+
+export interface UserDoc {
+  _id: string;
+  authProvider: AuthProvider;
+  avatar: any;
+  cart: CartDoc;
+  library: LibraryItemDoc[];
+  email: string;
+  password: string;
+  createdAt: string;
+  status: any;
+  previousStatus: any;
+  updatedAt: string;
+  orders: string[];
+  activeOrders: string[];
+  ordersCount: number;
+  totalSpend: number;
+  reviews: string[];
+  coupons: string[];
+  couponsUsed: string[];
+  wishlist: string[];
+}
+
+type Type = 'refresh-token' | 'activation-token' | 'password-reset-token';
+
+export interface TokenDoc {
+  _id: string;
+  user: any;
+  value: string;
+  expiresAt: Date;
+  createdAt: Date;
+  type: Type;
+}

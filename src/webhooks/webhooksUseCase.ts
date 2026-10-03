@@ -1,8 +1,8 @@
 import { AppError } from '../AppError';
-import { UserRepo } from '../auth/UserRepo';
+import { UserRepo } from '../user/UserRepo';
 import { STRIPE_SECRET_KEY, STRIPE_SIGNING_SECRET } from '../constants';
 import { KeyRepo } from '../key/KeyRepo';
-import { OrderRepo } from '../orders/OrderRepo';
+import { OrderRepo } from '../modules/orders/OrderRepo';
 import { Either, left, Result, right } from '../Result';
 import { UseCase } from '../use-case';
 import { UseCaseError } from '../UseCaseError';
@@ -17,7 +17,7 @@ export namespace WebhooksErrors {
   }
 }
 
-type Response = Either<AppError.UnexpectedError | WebhooksErrors.OrderCompleted, Result<any>>;
+type Response = Either<UseCaseErrors.UnexpectedError | WebhooksErrors.OrderCompleted, Result<any>>;
 
 export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
   constructor(private userRepo: UserRepo, private orderRepo: OrderRepo, private keyRepo: KeyRepo) {}
@@ -26,7 +26,7 @@ export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
     const order = await this.orderRepo.getOrderByStripeId(sessionId);
 
     if (!order) {
-      return left(new AppError.NotFound('Order not found'));
+      return left(new UseCaseErrors.NotFound('Order not found'));
     }
 
     if (order.status !== 'open') {
@@ -36,7 +36,7 @@ export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
     const user = await this.userRepo.getUser(order.customer);
 
     if (!user) {
-      return left(new AppError.NotFound('User not found'));
+      return left(new UseCaseErrors.NotFound('User not found'));
     }
 
     const promises: Promise<any>[] = [];
@@ -66,7 +66,7 @@ export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
     const order = await this.orderRepo.getOrderByStripeId(sessionId);
 
     if (!order) {
-      return left(new AppError.NotFound('Order not found'));
+      return left(new UseCaseErrors.NotFound('Order not found'));
     }
 
     if (order.status !== 'open') {
@@ -76,7 +76,7 @@ export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
     const user = await this.userRepo.getUser(order.customer);
 
     if (!user) {
-      return left(new AppError.NotFound('User not found'));
+      return left(new UseCaseErrors.NotFound('User not found'));
     }
 
     const promises: any = [];
@@ -137,7 +137,7 @@ export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
       }
     } catch (error) {
       console.log(error);
-      return left(new AppError.UnexpectedError(error));
+      return left(new UseCaseErrors.UnexpectedError(error));
     }
   };
 }

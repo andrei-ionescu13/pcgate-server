@@ -1,0 +1,127 @@
+import { Article } from './domain/article';
+import { Markdown } from './domain/markdown';
+import { ArticleDoc } from './model';
+import { MappingValidationError, Status } from './domain/status';
+import { Title } from './domain/title';
+import { Description } from './domain/description';
+import { Meta } from '../../../Meta';
+import { Asset } from '../../../Asset';
+import { AssetMapper } from '../../../assetMapper';
+
+export interface ArticleDto {
+  title: string;
+  description: string;
+  slug: string;
+  status: 'draft' | 'published' | 'archived';
+  category: {
+    name: string;
+    slug: string;
+    createdAt: Date;
+    updatedAt: Date | null;
+    _id: string;
+  };
+  markdown: string;
+  cover: {
+    public_id: string;
+    width: number;
+    height: number;
+    format: string;
+    resourceType?: 'image' | 'video' | 'raw' | 'auto';
+    createdAt: string;
+    url: string;
+    secureUrl: string;
+    originalFilename: string;
+  };
+  meta: string;
+  createdAt: string;
+  updatedAt: string;
+  tags: {
+    name: string;
+    slug: string;
+    createdAt: Date;
+    updatedAt: Date | null;
+    _id: string;
+  }[];
+  _id: string;
+}
+
+export class ArticleMapper {
+  static toDomain(doc: ArticleDoc): Article {
+    const meta = Meta.reconstitute({
+      title: doc.meta.title,
+      description: doc.meta.description,
+      keywords: doc.meta.keywords,
+    });
+    const title = Title.reconstitute(doc.title);
+    const description = Description.reconstitute(doc.description);
+    const markdown = Markdown.reconstitute(doc.markdown);
+    const status = Status.reconstitute(doc.status);
+    const cover = Asset.reconstitute({
+      publicId: doc.cover.public_id,
+      width: doc.cover.width,
+      height: doc.cover.height,
+      format: doc.cover.format,
+      resourceType: doc.cover.resource_type,
+      createdAt: doc.cover.created_at,
+      url: doc.cover.url,
+      secureUrl: doc.cover.secure_url,
+      originalFilename: doc.cover.original_filename,
+      _id: doc.cover._id,
+    });
+
+    const article = Article.reconstitute({
+      _id: doc._id,
+      title,
+      createdAt: doc.createdAt,
+      description,
+      slug: doc.slug,
+      markdown,
+      updatedAt: doc.updatedAt,
+      status,
+      category: doc.category,
+      meta,
+      tags: doc.tags,
+      cover,
+    });
+
+    return article;
+  }
+
+  static toDto(entity: any): ArticleDto {
+    return {
+      title: entity.title,
+      description: entity.description,
+      slug: entity.slug,
+      status: entity.status,
+      category: entity.category,
+      markdown: entity.markdown,
+      cover: entity.cover,
+      meta: entity.meta,
+      createdAt: entity.createdAt,
+      updatedAt: entity.updatedAt,
+      tags: entity.tags,
+      _id: entity._id,
+    };
+  }
+
+  static toDtoList(entities: any[]): ArticleDto[] {
+    return entities.map((entity) => ArticleMapper.toDto(entity));
+  }
+
+  static toPersistence(article: Article): ArticleDoc {
+    return {
+      title: article.title.value,
+      description: article.description.value,
+      slug: article.slug,
+      status: article.status.value,
+      category: article.category,
+      markdown: article.markdown.value,
+      cover: AssetMapper.topersistence(article.cover),
+      meta: article.meta,
+      createdAt: article.createdAt,
+      updatedAt: article.updatedAt,
+      tags: article.tags,
+      _id: article._id,
+    };
+  }
+}

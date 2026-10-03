@@ -1,0 +1,21 @@
+import { UseCaseErrors } from '../../../../AppError';
+import { Result } from '../../../../Result';
+import { UseCase } from '../../../../use-case';
+import { PublisherDto } from '../../publisherMapper';
+import { PublisherQueriesRepo } from '../../repo/queries';
+
+type Response = Result<PublisherDto[], UseCaseErrors.UnexpectedError>;
+
+export class ListPublishersUseCase implements UseCase<undefined, Response> {
+  constructor(private publisherQueriesRepo: PublisherQueriesRepo) {}
+
+  execute = async (): Promise<Response> => {
+    try {
+      const publishers = await this.publisherQueriesRepo.listPublishers();
+      return Result.ok(publishers);
+    } catch (error) {
+      console.log(error);
+      return Result.fail(new UseCaseErrors.UnexpectedError(error));
+    }
+  };
+}

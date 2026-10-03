@@ -1,0 +1,23 @@
+import { UseCaseErrors } from '../../../AppError';
+import { Result } from '../../../Result';
+import { UseCase } from '../../../use-case';
+import { DeveloperDto } from '../../developerMapper';
+import { DeveloperQueriesRepoI } from '../../repo/queries';
+import { ListDevelopersRequestDto } from './listDevelopersRequestDto';
+
+type Response = Result<DeveloperDto[], UseCaseErrors.UnexpectedError>;
+
+export class ListDevelopersUseCase implements UseCase<ListDevelopersRequestDto, Response> {
+  constructor(private developerRepo: DeveloperQueriesRepoI) {}
+
+  execute = async (): Promise<Response> => {
+    try {
+      const developers = await this.developerRepo.listDevelopers();
+
+      return Result.ok(developers);
+    } catch (error) {
+      console.log(error);
+      return Result.fail(new UseCaseErrors.UnexpectedError(error));
+    }
+  };
+}

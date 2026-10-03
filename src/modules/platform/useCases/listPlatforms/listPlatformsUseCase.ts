@@ -1,0 +1,21 @@
+import { UseCaseErrors } from '../../../AppError';
+import { Result } from '../../../Result';
+import { UseCase } from '../../../use-case';
+import { PlatformDto } from '../../platformMapper';
+import { PlatformQueriesRepoI } from '../../repo/queries';
+
+type Response = Result<PlatformDto[], UseCaseErrors.UnexpectedError>;
+
+export class ListPlatformsUseCase implements UseCase<undefined, Response> {
+  constructor(private PlatformQueriesRepo: PlatformQueriesRepoI) {}
+
+  execute = async (): Promise<Response> => {
+    try {
+      const platforms = await this.PlatformQueriesRepo.listPlatforms();
+      return Result.ok(platforms);
+    } catch (error) {
+      console.log(error);
+      return Result.fail(new UseCaseErrors.UnexpectedError(error));
+    }
+  };
+}

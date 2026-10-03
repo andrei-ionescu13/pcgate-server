@@ -1,15 +1,17 @@
-export class Result<T> {
-  public isSuccess: boolean;
-  public isFailure: boolean;
-  private error: T | string | null;
-  private _value: T | null;
+export class Result<T, U extends Error> {
+  public readonly isSuccess: boolean;
+  public readonly isFailure: boolean;
 
-  public constructor(isSuccess: boolean, error: T | string | null, value: T | null = null) {
+  public readonly error: U | undefined;
+  public readonly _value: T | undefined;
+
+  private constructor(isSuccess: boolean, error?: U, value?: T) {
     if (isSuccess && error) {
       throw new Error('InvalidOperation: A result cannot be successful and contain an error');
     }
+
     if (!isSuccess && !error) {
-      throw new Error('InvalidOperation: A failing result needs to contain an error message');
+      throw new Error('InvalidOperation: A failing result needs to contain an error');
     }
 
     this.isSuccess = isSuccess;
@@ -20,80 +22,35 @@ export class Result<T> {
     Object.freeze(this);
   }
 
-  public getValue(): T {
-    if (!this.isSuccess) {
-      console.log(this.error);
-      throw new Error("Can't get the value of an error result. Use 'errorValue' instead.");
-    }
-
-    return this._value as T;
+  public isOk(): this is Result<T, never> {
+    return this.isSuccess;
   }
 
-  public getErrorValue(): T {
-    return this.error as T;
+  public isErr(): this is Result<never, U> {
+    return this.isFailure;
   }
 
-  public static ok<U>(value?: U): Result<U> {
-    return new Result<U>(true, null, value);
+  public static ok<T, U extends Error>(value?: T): Result<T, U> {
+    return new Result<T, U>(true, undefined, value);
   }
 
-  public static fail<U>(error: string): Result<U> {
-    return new Result<U>(false, error);
+  public static fail<T, U extends Error>(error: U): Result<T, U> {
+    return new Result<T, U>(false, error);
   }
 
-  public static combine(results: Result<any>[]): Result<any> {
+  public static combine<U extends Error>(results: Result<any, U>[]): Result<any, U> {
     for (let result of results) {
-      if (result.isFailure) return result;
+      if (result.isErr()) return result;
     }
-    return Result.ok();
+
+    return Result.ok<any, any>();
+  }
+
+  public get value(): T {
+    if (!this.isSuccess || this._value === undefined) {
+      throw new Error("Can't retrieve the value from a failed result.");
+    }
+
+    return this._value;
   }
 }
-
-export type Either<L, A> = Left<L, A> | Right<L, A>;
-
-export class Left<L, A> {
-  readonly value: L;
-
-  constructor(value: L) {
-    this.value = value;
-  }
-
-  isLeft(): this is Left<L, A> {
-    return true;
-  }
-
-  isRight(): this is Right<L, A> {
-    return false;
-  }
-}
-
-export class Right<L, A> {
-  readonly value: A;
-
-  constructor(value: A) {
-    this.value = value;
-  }
-
-  isLeft(): this is Left<L, A> {
-    return false;
-  }
-
-  isRight(): this is Right<L, A> {
-    return true;
-  }
-}
-
-export const left = <L, A>(l: L): Left<L, A> => {
-  return new Left(l);
-};
-
-export const right = <L, A>(a: A): Right<L, A> => {
-  return new Right<L, A>(a);
-};
-// export const left = <L, A>(l: L): Either<L, A> => {
-//   return new Left(l);
-// };
-
-// export const right = <L, A>(a: A): Either<L, A> => {
-//   return new Right<L, A>(a);
-// };

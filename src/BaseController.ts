@@ -6,24 +6,11 @@ interface CustomSchema {
   query?: Record<string, any>;
 }
 
-const validation = (customSchema: CustomSchema): any => {};
-
 export abstract class BaseController {
   protected abstract executeImpl(req: express.Request, res: express.Response): Promise<void | any>;
 
-  public getSchema = (): ZodObject<any> => {
-    return z.object({});
-  };
-
   public async execute(req: express.Request, res: express.Response): Promise<void | any> {
     try {
-      const result = this.getSchema().safeParse(req);
-
-      if (!result.success) {
-        // @ts-ignore
-        return this.fail(res, result.error.issues?.[0].message);
-      }
-
       await this.executeImpl(req, res);
     } catch (err) {
       console.log(`[BaseController]: Uncaught controller error`);

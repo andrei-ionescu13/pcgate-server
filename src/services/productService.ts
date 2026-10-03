@@ -1,9 +1,14 @@
-//@ts-nocheck
-import { Product } from '../product/model';
+import { DomainValidationError } from '../modules/blog/article/domain/status';
+import { ProductRating } from '../modules/product/domain/productRating';
+import { Product } from '../modules/product/model';
+import { ProductDto } from '../modules/product/productMapper';
+import { Review } from '../modules/review/domain/review';
+import { ReviewRating } from '../modules/review/domain/reviewRating';
+import { Result } from '../Result';
 
 export interface ProductServiceI {
-  convertPrice: (exchangeRates: any, products: Product[], currency: string) => Product[];
-  calculateRating: (reviews: any) => any;
+  convertPrice: (exchangeRates: any, products: ProductDto[], currency: string) => ProductDto[];
+  calculateRating: (reviews: Review[]) => Result<ProductRating, DomainValidationError>;
 }
 
 export class ProductService implements ProductServiceI {
@@ -17,31 +22,37 @@ export class ProductService implements ProductServiceI {
     }));
   };
 
-  calculateRating = (reviews: any) => {
-    const rating: any = {
-      distribution: {
-        1: 0,
-        2: 0,
-        3: 0,
-        4: 0,
-        5: 0,
-      },
-      average: 0,
+  calculateRating = (reviews: Review[]): Result<ProductRating, DomainValidationError> => {
+    const distribution = {
+      1: 0,
+      2: 0,
+      3: 0,
+      4: 0,
+      5: 0,
     };
+    let average = '0';
 
-    const publishedReviews = reviews.filter((review) => review.status === 'published');
+    const publishedReviews = reviews.filter((review) => review.status.value === 'published');
 
     publishedReviews.forEach((review) => {
-      rating.distribution[review.rating] += 1;
+      distribution[review.rating.value] += 1;
     });
 
-    rating.average = publishedReviews.length
-      ? Number.parseFloat(
-          publishedReviews.reduce((acc, review) => acc + review.rating, 0) /
-            publishedReviews.length,
-        ).toFixed(2)
-      : 0;
+    average = (
+      publishedReviews.reduce((acc, review) => acc + review.rating.value, 0) /
+      publishedReviews.length
+    ).toFixed(2);
 
-    return rating;
+    const ratingOrError = ProductRating.create({
+      average: Number.parseFloat(average),
+      distribution,
+    });
+
+    if (ratingOrError.isErr()) {
+      return Result.fail(new DomainValidationError(ratingOrError.error.message));
+    }
+
+    const rating = ratingOrError.value;
+    return Result.ok(rating);
   };
 }
