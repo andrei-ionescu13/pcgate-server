@@ -1,7 +1,7 @@
+import { Mongo } from '../../../../mongo';
 import { DeveloperQueriesRepo } from '../../repo/queries';
 import { ListDevelopersController } from './listDevelopersController';
 import { ListDevelopersUseCase } from './listDevelopersUseCase';
-import { Mongo } from '../../../mongo';
 
 const developerQueriesRepo = new DeveloperQueriesRepo(Mongo.getCollection('developers'));
 const listDevelopersUseCase = new ListDevelopersUseCase(developerQueriesRepo);

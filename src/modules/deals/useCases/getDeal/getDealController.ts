@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
-import { BaseController } from '../../../../BaseController';
+import { BaseController } from '../../../../baseController';
 import { GetDealRequestDto } from './getDealRequestDto';
 import { GetDealUseCase } from './getDealUseCase';
-import { UseCaseErrors } from '../../../../AppError';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 
 export class GetDealController extends BaseController {
   constructor(private useCase: GetDealUseCase) {

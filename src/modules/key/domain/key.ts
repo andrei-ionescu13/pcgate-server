@@ -3,9 +3,9 @@ import { v7 as uuid7 } from 'uuid';
 import { KeyAvailability } from './keyAvailability';
 import { KeyStatus } from './keyStatus';
 import { KeyValue } from './keyValue';
-import { DomainValidationError } from '../../modules/blog/article/domain/status';
-import { Result } from '../../Result';
-import { zodDomainValidationError } from '../../zodErrors';
+import { Result } from '../../../result';
+import { zodDomainValidationError } from '../../../zodErrors';
+import { DomainValidationError } from '../../blog/article/domain/status';
 
 interface KeyProps {
   product: string;
@@ -50,6 +50,14 @@ export class Key {
 
   public updateStatus(status: KeyStatus) {
     this.props.status = status;
+  }
+
+  public setToUnavalable() {
+    this.props.availability = new KeyAvailability({ value: 'unavailable' });
+  }
+
+  public setToAvalable() {
+    this.props.availability = new KeyAvailability({ value: 'available' });
   }
 
   public updateAvailabilityToUnavailable(): Result<undefined, DomainValidationError> {

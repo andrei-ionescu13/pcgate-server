@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
-import { BaseController } from '../../../../BaseController';
-import { DecodedRequest } from '../../../../DecodedRequest';
+import { BaseController } from '../../../../baseController';
+import { DecodedRequest } from '../../../../decodedRequest';
 import { ListProductReviewsRequestDto } from './ListProductReviewsRequestDto';
 import { ListProductReviewsUseCase } from './ListProductReviewsUseCase';
 

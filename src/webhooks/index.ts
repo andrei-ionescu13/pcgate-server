@@ -1,15 +1,13 @@
-import { UserModel } from '../user/model';
-import { UserRepo } from '../user/UserRepo';
-import { KeyModel } from '../key';
-import { KeyRepo } from '../key/KeyRepo';
-import { OrderModel } from '../modules/orders/model';
-import { OrderRepo } from '../modules/orders/OrderRepo';
+import { KeyCommandsRepo } from '../modules/key/repo/commands';
+import { OrderCommandsRepo } from '../modules/orders/repo/commands';
+import { UserCommandsRepo } from '../modules/user/repo/user/commands';
+import { Mongo } from '../mongo';
 import { WebhooksController } from './webhooksController';
 import { WebhooksUseCase } from './webhooksUseCase';
 
-const userRepo = new UserRepo(UserModel);
-const orderRepo = new OrderRepo(OrderModel);
-const keyRepo = new KeyRepo(KeyModel);
+const userRepo = new UserCommandsRepo(Mongo.getCollection('users'));
+const orderRepo = new OrderCommandsRepo(Mongo.getCollection('orders'));
+const keyRepo = new KeyCommandsRepo(Mongo.getCollection('keys'));
 
 const webhooksUseCase = new WebhooksUseCase(userRepo, orderRepo, keyRepo);
 export const webhooksController = new WebhooksController(webhooksUseCase);

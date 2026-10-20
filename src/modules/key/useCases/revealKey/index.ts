@@ -1,11 +1,10 @@
-import { KeyModel } from '../..';
-import { UserModel } from '../../../auth/model';
-import { UserRepo } from '../../../auth/UserRepo';
+import { Mongo } from '../../../../mongo';
+import { UserCommandsRepo } from '../../../user/repo/user/commands';
 import { KeyCommandsRepo } from '../../repo/commands';
-import { RevealKeyController } from './RevealKeyController';
+import { RevealKeyController } from './revealKeyController';
 import { RevealKeyUseCase } from './revealKeyUseCase';
 
-const userRepo = new UserRepo(UserModel);
-const keyCommandsRepo = new KeyCommandsRepo(KeyModel);
+const userRepo = new UserCommandsRepo(Mongo.getCollection('users'));
+const keyCommandsRepo = new KeyCommandsRepo(Mongo.getCollection('keys'));
 const revealKeyUseCase = new RevealKeyUseCase(userRepo, keyCommandsRepo);
 export const revealKeyController = new RevealKeyController(revealKeyUseCase);

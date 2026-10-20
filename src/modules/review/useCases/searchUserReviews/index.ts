@@ -1,5 +1,5 @@
 import { Mongo } from '../../../../mongo';
-import { UserQueriesRepo } from '../../../../user/repo/user/queries';
+import { UserQueriesRepo } from '../../../user/repo/user/queries';
 import { ReviewQueriesRepo } from '../../repo/queries';
 import { SearchUserReviewsController } from './SearchUserReviewsController';
 import { SearchUserReviewsUseCase } from './SearchUserReviewsUseCase';

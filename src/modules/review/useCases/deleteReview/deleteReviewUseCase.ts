@@ -1,10 +1,10 @@
-import { UseCaseErrors } from '../../../../AppError';
-import { Result } from '../../../../Result';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { Result } from '../../../../result';
 import { ProductService } from '../../../../services/productService';
 import { UseCase } from '../../../../use-case';
-import { UseCaseError } from '../../../../UseCaseError';
-import { UserCommandsRepoI } from '../../../../user/repo/user/commands';
-import { UserRepo } from '../../../../user/UserRepo';
+import { UseCaseError } from '../../../../useCaseError';
+import { UserCommandsRepoI } from '../../../user/repo/user/commands';
+import { UserRepo } from '../../../user/UserRepo';
 import { ProductRepo } from '../../../product/ProductRepo';
 import { ProductCommandsRepoI } from '../../../product/repo/commands';
 import { ReviewCommandsRepoI } from '../../repo/commands';

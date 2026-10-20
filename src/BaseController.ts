@@ -1,10 +1,4 @@
 import * as express from 'express';
-import { z, ZodObject } from 'zod';
-
-interface CustomSchema {
-  body?: Record<string, any>;
-  query?: Record<string, any>;
-}
 
 export abstract class BaseController {
   protected abstract executeImpl(req: express.Request, res: express.Response): Promise<void | any>;

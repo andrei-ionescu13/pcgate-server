@@ -1,8 +1,8 @@
-import { UseCaseErrors } from '../../../../AppError';
-import { UserCommandsRepoI } from '../../../../user/repo/user/commands';
-import { Result } from '../../../../Result';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { UserCommandsRepoI } from '../../../user/repo/user/commands';
+import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
-import { UseCaseError } from '../../../../UseCaseError';
+import { UseCaseError } from '../../../../useCaseError';
 import { TokenCommandsRepoI } from '../../repo/token/commands';
 import { TokenQueriesRepoI } from '../../repo/token/queries';
 import { ActivateUserRequestDto } from './activateUserRequestDto';

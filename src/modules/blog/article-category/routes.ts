@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express';
-import { listArticleCategoriesController } from './use-cases/listArticleCategories';
-const router = express.Router();
+import { listArticleCategoriesController } from './useCases/listArticleCategories';
+export const articleCategoryRoutes = express.Router();
 
-router.get('/', (req: Request, res: Response) => listArticleCategoriesController.execute(req, res));
-
-export default router;
+articleCategoryRoutes.get('/', (req: Request, res: Response) =>
+  listArticleCategoriesController.execute(req, res),
+);

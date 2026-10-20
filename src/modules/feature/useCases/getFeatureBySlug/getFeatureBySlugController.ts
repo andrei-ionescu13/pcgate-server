@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
-import { BaseController } from '../../../BaseController';
 import { GetFeatureBySlugRequestDto } from './getFeatureBySlugRequestDto';
 import { GetFeatureBySlugUseCase } from './getFeatureBySlugUseCase';
-import { UseCaseErrors } from '../../../AppError';
+import { BaseController } from '../../../../baseController';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 
 export class GetFeatureBySlugController extends BaseController {
   constructor(private useCase: GetFeatureBySlugUseCase) {

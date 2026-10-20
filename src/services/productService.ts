@@ -4,7 +4,7 @@ import { Product } from '../modules/product/model';
 import { ProductDto } from '../modules/product/productMapper';
 import { Review } from '../modules/review/domain/review';
 import { ReviewRating } from '../modules/review/domain/reviewRating';
-import { Result } from '../Result';
+import { Result } from '../result';
 
 export interface ProductServiceI {
   convertPrice: (exchangeRates: any, products: ProductDto[], currency: string) => ProductDto[];

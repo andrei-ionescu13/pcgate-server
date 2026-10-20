@@ -1,4 +1,4 @@
-import { Mongo } from '../../../mongo';
+import { Mongo } from '../../../../mongo';
 import { DeveloperQueriesRepo } from '../../repo/queries';
 import { GetDeveloperBySlugController } from './getDeveloperBySlugController';
 import { GetDeveloperBySlugUseCase } from './getDeveloperBySlugUseCase';

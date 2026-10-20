@@ -1,8 +1,8 @@
-import { UseCaseErrors } from '../../../../AppError';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 import { NotFoundError } from '../../../../errors';
-import { Result } from '../../../../Result';
+import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
-import { UseCaseError } from '../../../../UseCaseError';
+import { UseCaseError } from '../../../../useCaseError';
 import { CollectionDto } from '../../collectionMapper';
 import { CollectionQueriesRepoI } from '../../repo/queries';
 import { GetCollectionRequestDto } from './GetCollectionRequestDto';

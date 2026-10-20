@@ -1,8 +1,6 @@
 import express from 'express';
 import type { Request, Response } from 'express';
-import { listLanguagesController } from './use-cases/listLanguages';
-const router = express.Router();
+import { listLanguagesController } from './useCases/listLanguages';
+export const languageRoutes = express.Router();
 
-router.get('/', (req: Request, res: Response) => listLanguagesController.execute(req, res));
-
-export default router;
+languageRoutes.get('/', (req: Request, res: Response) => listLanguagesController.execute(req, res));

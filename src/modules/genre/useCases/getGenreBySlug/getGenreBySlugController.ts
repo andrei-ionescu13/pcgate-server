@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
 import { GetGenreBySlugRequestDto } from './getGenreBySlugRequestDto';
 import { GetGenreBySlugUseCase } from './getGenreBySlugUseCase';
-import { UseCaseErrors } from '../../../../AppError';
-import { BaseController } from '../../../../BaseController';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { BaseController } from '../../../../baseController';
 
 export class GetGenreBySlugController extends BaseController {
   constructor(private useCase: GetGenreBySlugUseCase) {

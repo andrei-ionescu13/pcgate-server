@@ -1,33 +1,27 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { Request, Response } from 'express';
-import { articleCategoryRoutes } from './article-category/index';
-import { articleTagRoutes } from './article-tag/index';
-import { articlesRoutes } from './article/index';
-import { authRoutes } from './user/index';
-import { collectionsRoutes } from './modules/collection/index';
-import { currencyRoutes } from './modules/currency/index';
-import { developerRoutes } from './developer/index';
-import { discountRoutes } from './modules/discount/index';
-import { featureRoutes } from './feature/index';
-import { genreRoutes } from './genre/index';
-import { keysRoutes } from './key/index';
-import { languageRoutes } from './language/index';
-import { orderRoutes } from './modules/orders/index';
-import { platformRoutes } from './platform/index';
-import { productRoutes } from './modules/product/index';
-import { publisherRoutes } from './modules/publisher/index';
-import { reviewsRoutes } from './review/index';
-import { CLIENT_URL, MONGO_URI, PORT } from './utils/constants';
-
-import dotenv from 'dotenv';
-import { dealsRoutes } from './modules/deals';
-import { operatingSystemRoutes } from './modules/operating-system';
-import { couponRoutes } from './promo-code/index';
 import { webhooksController } from './webhooks';
 import { Mongo } from './mongo';
-
-dotenv.config();
+import { CLIENT_URL, PORT } from './constants';
+import { publisherRoutes } from './modules/publisher/routes';
+import { authRoutes } from './modules/auth/routes';
+import { collectionRoutes } from './modules/collection/routes';
+import { couponRoutes } from './modules/coupon/routes';
+import { orderRoutes } from './modules/orders/routes';
+import { platformRoutes } from './modules/platform/routes';
+import { keyRoutes } from './modules/key/routes';
+import { languageRoutes } from './modules/language/routes';
+import { productRoutes } from './modules/product/routes';
+import { reviewRoutes } from './modules/review/routes';
+import { operatingSystemRoutes } from './modules/operatingSystem/routes';
+import { articleRoutes } from './modules/blog/article/routes';
+import { articleCategoryRoutes } from './modules/blog/article-category/routes';
+import { articleTagRoutes } from './modules/blog/article-tag/routes';
+import { genreRoutes } from './modules/genre/routes';
+import { featureRoutes } from './modules/feature/routes';
+import { currencyRoutes } from './modules/currency/routes';
+import { developerRoutes } from './modules/developer/routes';
 
 const port = PORT || 5000;
 const app = express();
@@ -55,10 +49,9 @@ const run = async () => {
   app.use(express.json());
 
   app.use('/auth', authRoutes);
-  app.use('/deals', dealsRoutes);
-  app.use('/keys', keysRoutes);
+  app.use('/keys', keyRoutes);
   app.use('/operating-systems', operatingSystemRoutes);
-  app.use('/articles', articlesRoutes);
+  app.use('/articles', articleRoutes);
   app.use('/article-categories', articleCategoryRoutes);
   app.use('/article-tags', articleTagRoutes);
   app.use('/developers', developerRoutes);
@@ -68,10 +61,9 @@ const run = async () => {
   app.use('/genres', genreRoutes);
   app.use('/publishers', publisherRoutes);
   app.use('/products', productRoutes);
-  app.use('/reviews', reviewsRoutes);
-  app.use('/collections', collectionsRoutes);
+  app.use('/reviews', reviewRoutes);
+  app.use('/collections', collectionRoutes);
   app.use('/platforms', platformRoutes);
-  app.use('/discounts', discountRoutes);
   app.use('/orders', orderRoutes);
   app.use('/orders', orderRoutes);
   app.use('/promo-codes', couponRoutes);

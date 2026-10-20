@@ -5,8 +5,10 @@ import { Key } from '../domain/key';
 
 export interface KeyCommandsRepoI {
   save: (key: Key) => Promise<void>;
+  saveMultiple: (keys: Key[]) => Promise<void>;
   getKey: (id: string) => Promise<Key | null>;
   getRandomKeysForProduct: (productId: string, count: number) => Promise<Key[]>;
+  listKeys(ids: string[]): Promise<Key[]>;
 }
 
 export class KeyCommandsRepo implements KeyCommandsRepoI {
@@ -41,4 +43,26 @@ export class KeyCommandsRepo implements KeyCommandsRepoI {
     const persistence = KeyMapper.topersistence(key);
     await this.collection.updateOne({ _id: key._id }, { $set: persistence }, { upsert: true });
   };
+
+  async saveMultiple(keys: Key[]) {
+    const operations = keys.map((key) => {
+      const persistence = KeyMapper.topersistence(key);
+      const { _id, ...updateFields } = persistence;
+
+      return {
+        updateOne: {
+          filter: { _id: key._id },
+          update: { $set: updateFields },
+          upsert: true,
+        },
+      };
+    });
+
+    await this.collection.bulkWrite(operations);
+  }
+
+  async listKeys(ids: string[]) {
+    const docs = await this.collection.find({ _id: { $in: ids } }).toArray();
+    return KeyMapper.toDomainList(docs);
+  }
 }

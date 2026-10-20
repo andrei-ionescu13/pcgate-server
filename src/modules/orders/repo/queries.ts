@@ -1,12 +1,13 @@
 import { Collection, ObjectId } from 'mongodb';
 import { OrderDto, OrderMapper } from '../orderMapper';
-import { LineItemDto, LineItemMapper } from '../lineItemMapper';
-import { LineItemDoc, OrderDoc } from '../model';
+import { CartLineItemDto, CartLineItemMapper } from '../../user/cartLineItemMapper';
+import { OrderLineItemDoc, OrderDoc } from '../model';
 import { ReviewMapper } from '../../review/reviewMapper';
 
 export class OrderQueriesRepoI {
   getOrderByOrderNumber: (orderNumber: string) => Promise<OrderDto | null>;
-  getOrderItems: (orderNumber: string) => Promise<LineItemDto[]>;
+  getOrderByIdAndUser: (id: string, userId: string) => Promise<OrderDto | null>;
+  getOrderItems: (orderNumber: string) => Promise<CartLineItemDto[]>;
   searchUserOrders: (userId: string, query: any) => Promise<{ orders: OrderDto[]; count: number }>;
 }
 
@@ -15,6 +16,31 @@ export class OrderQueriesRepo implements OrderQueriesRepoI {
 
   async getOrderByOrderNumber(orderNumber: string) {
     const doc = await this.collection.findOne({ orderNumber });
+    if (!doc) return null;
+
+    return OrderMapper.toDto(doc);
+  }
+
+  async getOrderByIdAndUser(id: string, userId: string) {
+    const doc = await this.collection
+      .aggregate<OrderDoc>([
+        {
+          $match: {
+            _id: id,
+            user: userId,
+          },
+        },
+        {
+          $lookup: {
+            from: 'keys',
+            localField: 'keys',
+            foreignField: '_id',
+            as: 'keys',
+          },
+        },
+      ])
+      .next();
+
     if (!doc) return null;
 
     return OrderMapper.toDto(doc);
@@ -44,8 +70,8 @@ export class OrderQueriesRepo implements OrderQueriesRepoI {
       },
     ];
 
-    const docs = await this.collection.aggregate<LineItemDoc>(pipeline).toArray();
-    return LineItemMapper.toDtoList(docs);
+    const docs = await this.collection.aggregate<OrderLineItemDoc>(pipeline).toArray();
+    return CartLineItemMapper.toDtoList(docs);
   }
 
   async searchUserOrders(userId: string, query: any) {

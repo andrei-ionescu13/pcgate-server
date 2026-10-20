@@ -1,8 +1,8 @@
 import z from 'zod';
-import { Asset } from '../../Asset';
-import { DomainValidationError } from '../../modules/blog/article/domain/status';
-import { Result } from '../../Result';
-import { zodDomainValidationError } from '../../zodErrors';
+import { Asset } from '../../../asset';
+import { Result } from '../../../result';
+import { zodDomainValidationError } from '../../../zodErrors';
+import { DomainValidationError } from '../../blog/article/domain/status';
 
 interface DeveloperProps {
   name: string;

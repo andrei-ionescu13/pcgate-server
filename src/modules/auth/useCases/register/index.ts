@@ -1,5 +1,5 @@
-import { UserCommandsRepo } from '../../../../user/repo/user/commands';
-import { UserQueriesRepo } from '../../../../user/repo/user/queries';
+import { UserCommandsRepo } from '../../../user/repo/user/commands';
+import { UserQueriesRepo } from '../../../user/repo/user/queries';
 import { Mongo } from '../../../../mongo';
 import { NodemailerEmailService } from '../../../../services/emailService';
 import { TokenCommandsRepo } from '../../repo/token/commands';

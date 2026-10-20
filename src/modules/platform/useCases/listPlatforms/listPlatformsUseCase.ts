@@ -1,6 +1,6 @@
-import { UseCaseErrors } from '../../../AppError';
-import { Result } from '../../../Result';
-import { UseCase } from '../../../use-case';
+import { Result } from '../../../../result';
+import { UseCase } from '../../../../use-case';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 import { PlatformDto } from '../../platformMapper';
 import { PlatformQueriesRepoI } from '../../repo/queries';
 

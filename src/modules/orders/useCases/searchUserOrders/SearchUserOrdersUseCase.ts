@@ -1,10 +1,10 @@
-import { UseCaseErrors } from '../../../../AppError';
-import { UserRepo } from '../../../../user/UserRepo';
-import { Result } from '../../../../Result';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { UserRepo } from '../../../user/UserRepo';
+import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
 import { OrderDto } from '../../orderMapper';
 import { SearchUserOrdersRequestDto } from './SearchUserOrdersRequestDto';
-import { UserQueriesRepoI } from '../../../../user/repo/user/queries';
+import { UserQueriesRepoI } from '../../../user/repo/user/queries';
 import { OrderQueriesRepoI } from '../../repo/queries';
 
 const LIMIT = 12;

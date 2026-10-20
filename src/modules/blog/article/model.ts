@@ -1,4 +1,4 @@
-import { AssetDoc } from '../../../Asset';
+import { AssetDoc } from '../../../asset';
 import { MetaDoc } from '../../../Meta';
 
 type Status = 'draft' | 'published' | 'archived';

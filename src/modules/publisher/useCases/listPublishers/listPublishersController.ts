@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { BaseController } from '../../../../BaseController';
+import { BaseController } from '../../../../baseController';
 import { ListPublishersUseCase } from './listPublishersUseCase';
 
 export class ListPublishersController extends BaseController {

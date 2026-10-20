@@ -1,14 +1,14 @@
-import { UseCaseErrors } from '../../../../AppError';
-import { Result } from '../../../../Result';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
 import { CurrencyDto } from '../../currencyMapper';
-import { CurrencyQeuriesRepoI } from '../../repo/queries';
+import { CurrencyQueriesRepoI } from '../../repo/queries';
 import { ListCurenciesRequestDto } from './listCurenciesRequestDto';
 
 type Response = Result<CurrencyDto[], UseCaseErrors.UnexpectedError>;
 
 export class ListCurenciesUseCase implements UseCase<ListCurenciesRequestDto, Response> {
-  constructor(private currencyQeuriesRepo: CurrencyQeuriesRepoI) {}
+  constructor(private currencyQeuriesRepo: CurrencyQueriesRepoI) {}
 
   execute = async (): Promise<Response> => {
     try {

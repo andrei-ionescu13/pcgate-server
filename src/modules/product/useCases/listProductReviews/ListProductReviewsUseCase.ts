@@ -1,6 +1,6 @@
-import { UseCaseErrors } from '../../../../AppError';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 import { ReviewDto } from '../../../review/reviewMapper';
-import { Result } from '../../../../Result';
+import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
 import { ProductRepo } from '../../ProductRepo';
 import { ProductQueriesRepoI } from '../../repo/queries';

@@ -38,12 +38,16 @@ export class Result<T, U extends Error> {
     return new Result<T, U>(false, error);
   }
 
-  public static combine<U extends Error>(results: Result<any, U>[]): Result<any, U> {
-    for (let result of results) {
-      if (result.isErr()) return result;
+  public static combine<T extends unknown[], U extends Error>(results: {
+    [K in keyof T]: Result<T[K], U>;
+  }): Result<T, U> {
+    for (const result of results) {
+      if (result.isErr()) {
+        return Result.fail(result.error);
+      }
     }
 
-    return Result.ok<any, any>();
+    return Result.ok(results.map((result) => result.value) as unknown as T);
   }
 
   public get value(): T {
@@ -52,5 +56,9 @@ export class Result<T, U extends Error> {
     }
 
     return this._value;
+  }
+
+  public static getValues<T, U extends Error>(results: Result<T, U>[]): T[] {
+    return results.map((result) => result.value);
   }
 }

@@ -11,7 +11,7 @@ interface KeyAvailabilityProps {
 }
 
 export class KeyAvailability extends ValueObject<KeyAvailabilityProps> {
-  private constructor(props: KeyAvailabilityProps) {
+  constructor(props: KeyAvailabilityProps) {
     super(props);
   }
 

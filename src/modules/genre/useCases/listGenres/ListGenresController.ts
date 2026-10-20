@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { ListGenresRequestDto } from './ListGenresRequestDto';
 import { ListGenresUseCase } from './ListGenresUseCase';
-import { BaseController } from '../../../../BaseController';
+import { BaseController } from '../../../../baseController';
 
 export class ListGenresController extends BaseController {
   constructor(private useCase: ListGenresUseCase) {

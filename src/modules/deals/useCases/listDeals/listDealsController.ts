@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { BaseController } from '../../../../BaseController';
+import { BaseController } from '../../../../baseController';
 import { ListDealsRequestDto } from './listDealsRequestDto';
 import { ListDealsUseCase } from './listDealsUseCase';
 

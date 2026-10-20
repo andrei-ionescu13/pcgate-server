@@ -1,8 +1,8 @@
 import * as z from 'zod';
-import { DomainValidationError } from '../../modules/blog/article/domain/status';
-import { Result } from '../../Result';
-import { ValueObject } from '../../valueObject';
-import { zodDomainValidationError } from '../../zodErrors';
+import { Result } from '../../../result';
+import { ValueObject } from '../../../valueObject';
+import { zodDomainValidationError } from '../../../zodErrors';
+import { DomainValidationError } from '../../blog/article/domain/status';
 
 type KeyStatusValue = 'secret' | 'revealed' | 'reported';
 

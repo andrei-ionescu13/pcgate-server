@@ -2,16 +2,16 @@ import express, { Request, Response } from 'express';
 import { verifyToken } from '../../middleware/verify-token';
 import { addReviewController } from './useCases/addReview';
 import { deleteReviewController } from './useCases/deleteReview';
+import { searchUserReviewsController } from './useCases/searchUserReviews';
 
-const router = express.Router();
+export const reviewRoutes = express.Router();
 
-// router.get('/', reviewController.searchReviews);
-// router.get('/:slug', reviewController.getReview);
-router.post('/', verifyToken, (req: Request, res: Response) =>
+reviewRoutes.get('/', (req: Request, res: Response) =>
+  searchUserReviewsController.execute(req, res),
+);
+reviewRoutes.post('/', verifyToken, (req: Request, res: Response) =>
   addReviewController.execute(req, res),
 );
-router.delete('/:id', verifyToken, (req: Request, res: Response) =>
+reviewRoutes.delete('/:id', verifyToken, (req: Request, res: Response) =>
   deleteReviewController.execute(req, res),
 );
-
-export default router;

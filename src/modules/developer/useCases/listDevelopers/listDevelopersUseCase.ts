@@ -1,6 +1,6 @@
-import { UseCaseErrors } from '../../../AppError';
-import { Result } from '../../../Result';
-import { UseCase } from '../../../use-case';
+import { Result } from '../../../../result';
+import { UseCase } from '../../../../use-case';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 import { DeveloperDto } from '../../developerMapper';
 import { DeveloperQueriesRepoI } from '../../repo/queries';
 import { ListDevelopersRequestDto } from './listDevelopersRequestDto';

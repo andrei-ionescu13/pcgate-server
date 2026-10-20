@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import { v7 as uuid7 } from 'uuid';
-import { Result } from '../../../Result';
+import { Result } from '../../../result';
 import { zodDomainValidationError } from '../../../zodErrors';
 
 type TokenPropsType = 'refresh-token' | 'activation-token' | 'password-reset-token';

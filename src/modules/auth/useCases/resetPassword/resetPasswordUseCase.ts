@@ -1,11 +1,11 @@
 import bcrypt from 'bcrypt';
 import { ResetPasswordRequestDto } from './resetPasswordRequestDto';
-import { UseCaseErrors } from '../../../../AppError';
-import { UserCommandsRepoI } from '../../../../user/repo/user/commands';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { UserCommandsRepoI } from '../../../user/repo/user/commands';
 import { TokenCommandsRepoI } from '../../repo/token/commands';
 import { TokenQueriesRepoI } from '../../repo/token/queries';
-import { UseCaseError } from '../../../../UseCaseError';
-import { Result } from '../../../../Result';
+import { UseCaseError } from '../../../../useCaseError';
+import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
 
 export namespace ResetPasswordErrors {

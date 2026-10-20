@@ -1,7 +1,7 @@
-import { Mongo } from '../../../mongo';
+import { Mongo } from '../../../../mongo';
 import { PlatformQueriesRepo } from '../../repo/queries';
-import { ListPlatformsController } from './ListPlatformsController';
-import { ListPlatformsUseCase } from './ListPlatformsUseCase';
+import { ListPlatformsController } from './listPlatformsController';
+import { ListPlatformsUseCase } from './listPlatformsUseCase';
 
 const platformQueriesRepo = new PlatformQueriesRepo(Mongo.getCollection('platforms'));
 const listPlatformsUseCase = new ListPlatformsUseCase(platformQueriesRepo);

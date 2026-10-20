@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { GetNewAccesTokenRequestDto } from './getNewAccesTokenRequestDto';
 import { GetNewAccesTokenErrors, GetNewAccesTokenUseCase } from './getNewAccesTokenUseCase';
-import { BaseController } from '../../../../BaseController';
+import { BaseController } from '../../../../baseController';
 
 const isProd = process.env.RAILWAY_ENVIRONMENT_NAME === 'production';
 

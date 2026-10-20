@@ -1,4 +1,3 @@
-//@ts-nocheck
 import { ReviewRepo } from './ReviewRepo';
 import { ReviewModel } from './model';
 export { reviewController } from './controller';

@@ -3,7 +3,7 @@ import { DiscountTitle } from './discountTitle';
 import { DiscountType } from './discountType';
 import { DiscountValue } from './discountValue';
 import { v7 as uuid7 } from 'uuid';
-import { Result } from '../../../Result';
+import { Result } from '../../../result';
 import { DomainValidationError } from '../../blog/article/domain/status';
 import { zodDomainValidationError } from '../../../zodErrors';
 

@@ -1,8 +1,8 @@
-import { UseCaseErrors } from '../../../../AppError';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
 import { Product } from '../../../product/model';
 import { ProductDto } from '../../../product/productMapper';
-import { Result } from '../../../../Result';
+import { Result } from '../../../../result';
 import { ProductServiceI } from '../../../../services/productService';
 import { UseCase } from '../../../../use-case';
 import { DealQueriesRepoI } from '../../repo/queries';

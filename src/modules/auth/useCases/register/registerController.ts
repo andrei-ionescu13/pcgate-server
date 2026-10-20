@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { BaseController } from '../../../../BaseController';
+import { BaseController } from '../../../../baseController';
 import { RegisterErrors, RegisterUseCase } from './registerUseCase';
 import { RegisterRequestDto } from './registerRequestDto';
 

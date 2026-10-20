@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { ActivateUserRequestDto } from './activateUserRequestDto';
 import { ActivateUserUseCase } from './activateUserUseCase';
-import { BaseController } from '../../../../BaseController';
+import { BaseController } from '../../../../baseController';
 import { CLIENT_URL } from '../../../../constants';
 
 export class ActivateUserController extends BaseController {

@@ -1,4 +1,4 @@
-import { Result } from '../../../Result';
+import { Result } from '../../../result';
 import { ValueObject } from '../../../valueObject';
 import * as z from 'zod';
 import { zodDomainValidationError } from '../../../zodErrors';
@@ -13,7 +13,7 @@ export class Price extends ValueObject<{ value: PriceValue }> {
   }
 
   static create(value: PriceValue): Result<Price, DomainValidationError> {
-    const schema = z.number().positive();
+    const schema = z.number().nonnegative();
 
     const validation = schema.safeParse(value);
     if (validation.error) return Result.fail(zodDomainValidationError(validation.error));

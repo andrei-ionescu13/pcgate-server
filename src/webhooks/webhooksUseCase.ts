@@ -1,113 +1,125 @@
-import { AppError } from '../AppError';
-import { UserRepo } from '../user/UserRepo';
+import { UseCaseErrors } from '../useCaseErrors';
 import { STRIPE_SECRET_KEY, STRIPE_SIGNING_SECRET } from '../constants';
-import { KeyRepo } from '../key/KeyRepo';
-import { OrderRepo } from '../modules/orders/OrderRepo';
-import { Either, left, Result, right } from '../Result';
 import { UseCase } from '../use-case';
-import { UseCaseError } from '../UseCaseError';
 import { WebhooksRequestDto } from './webhooksRequestDto';
+import { OrderCommandsRepoI } from '../modules/orders/repo/commands';
+import { UserCommandsRepoI } from '../modules/user/repo/user/commands';
+import { KeyCommandsRepoI } from '../modules/key/repo/commands';
+import { LibraryItem } from '../modules/user/domain/libraryItem';
+import { Result } from '../result';
+import { UseCaseError } from '../useCaseError';
 const stripe = require('stripe')(STRIPE_SECRET_KEY);
 
 export namespace WebhooksErrors {
-  export class OrderCompleted extends Result<UseCaseError> {
+  export class OrderCompleted extends UseCaseError {
     constructor() {
-      super(false, { message: `'Can't change an archived/canceled order` } as UseCaseError);
+      super(`Can't change an archived/canceled order`);
+    }
+  }
+
+  export class WebhookSignature extends UseCaseError {
+    constructor(message: string) {
+      super(message);
     }
   }
 }
 
-type Response = Either<UseCaseErrors.UnexpectedError | WebhooksErrors.OrderCompleted, Result<any>>;
+type Response = Result<any, UseCaseErrors.UnexpectedError | WebhooksErrors.OrderCompleted>;
 
 export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
-  constructor(private userRepo: UserRepo, private orderRepo: OrderRepo, private keyRepo: KeyRepo) {}
+  constructor(
+    private userCommandsRepo: UserCommandsRepoI,
+    private orderCommandsRepo: OrderCommandsRepoI,
+    private keyCommandsRepo: KeyCommandsRepoI,
+  ) {}
 
-  fulfillOrder = async (sessionId): Promise<Response> => {
-    const order = await this.orderRepo.getOrderByStripeId(sessionId);
-
+  fulfillOrder = async (sessionId: string): Promise<Response> => {
+    const order = await this.orderCommandsRepo.getOrderByStripeId(sessionId);
     if (!order) {
-      return left(new UseCaseErrors.NotFound('Order not found'));
+      return Result.fail(new UseCaseErrors.NotFound('Order not found'));
     }
 
-    if (order.status !== 'open') {
-      return left(new WebhooksErrors.OrderCompleted());
+    if (order.status.value !== 'open') {
+      return Result.fail(new WebhooksErrors.OrderCompleted());
     }
 
-    const user = await this.userRepo.getUser(order.customer);
-
+    const user = await this.userCommandsRepo.getUser(order.customer);
     if (!user) {
-      return left(new UseCaseErrors.NotFound('User not found'));
+      return Result.fail(new UseCaseErrors.NotFound('User not found'));
     }
 
-    const promises: Promise<any>[] = [];
-
-    order.lineItems.forEach((item) =>
-      item.keys.forEach((key) => {
-        const libraryItem = {
-          product: item.product,
-          key,
-        };
-        promises.push(this.userRepo.addUserLibraryItem(user._id, libraryItem));
-      }),
+    const libraryItemsResult = Result.combine(
+      order.lineItems
+        .map((item) =>
+          item.keys.map((key) => {
+            return LibraryItem.create({
+              product: item.product,
+              key,
+            });
+          }),
+        )
+        .flat(),
     );
 
-    await Promise.all(promises);
+    if (libraryItemsResult.isErr()) {
+      return Result.fail(new UseCaseErrors.DomainValidation(libraryItemsResult.error.message));
+    }
 
-    await this.orderRepo.updateOrder(order._id, {
-      paymentStatus: 'paid',
-      fulfillmentStatus: 'fulfilled',
-      status: 'archived',
-    });
+    const libraryItems = libraryItemsResult.value;
+    libraryItems.forEach((item) => user.addLibraryItem(item));
 
-    return right(Result.ok({ status: 'ok' }));
+    const completionResult = order.complete();
+    if (completionResult.isErr()) {
+      return Result.fail(new UseCaseErrors.DomainValidation(completionResult.error.message));
+    }
+
+    await Promise.all([this.userCommandsRepo.save(user), this.orderCommandsRepo.save(order)]);
+    return Result.ok(order._id);
   };
 
-  cancelOrder = async (sessionId): Promise<Response> => {
-    const order = await this.orderRepo.getOrderByStripeId(sessionId);
-
+  cancelOrder = async (sessionId: string): Promise<Response> => {
+    const order = await this.orderCommandsRepo.getOrderByStripeId(sessionId);
     if (!order) {
-      return left(new UseCaseErrors.NotFound('Order not found'));
+      return Result.fail(new UseCaseErrors.NotFound('Order not found'));
     }
 
-    if (order.status !== 'open') {
-      return left(new WebhooksErrors.OrderCompleted());
+    if (order.status.value !== 'open') {
+      return Result.fail(new WebhooksErrors.OrderCompleted());
     }
 
-    const user = await this.userRepo.getUser(order.customer);
-
+    const user = await this.userCommandsRepo.getUser(order.customer);
     if (!user) {
-      return left(new UseCaseErrors.NotFound('User not found'));
+      return Result.fail(new UseCaseErrors.NotFound('User not found'));
     }
 
-    const promises: any = [];
+    const keyIds = order.lineItems.map((item) => item.keys).flat();
+    const keys = await this.keyCommandsRepo.listKeys(keyIds);
 
-    order.lineItems.forEach((item) => {
-      item.keys.forEach((key) => {
-        promises.push(this.keyRepo.updateKey(key._id, { availability: 'available' }));
-      });
-    });
+    keys.forEach((key) => key.setToAvalable());
 
-    await Promise.all(promises);
-    await this.orderRepo.updateOrder(order._id, {
-      paymentStatus: 'expired',
-      fulfillmentStatus: 'unfulfilled',
-      status: 'canceled',
-    });
+    const cancelationResult = order.cancel();
+    if (cancelationResult.isErr()) {
+      return Result.fail(new UseCaseErrors.DomainValidation(cancelationResult.error.message));
+    }
 
-    return right(Result.ok({ status: 'ok' }));
+    await Promise.all([
+      this.keyCommandsRepo.saveMultiple(keys),
+      this.orderCommandsRepo.save(order),
+    ]);
+
+    return Result.ok(order._id);
   };
 
   execute = async (request: WebhooksRequestDto): Promise<Response> => {
-    const endpointSecret = STRIPE_SIGNING_SECRET;
+    let { event, signature } = request;
 
-    let { body, event, signature } = request;
-    console.log({ body, event, signature, endpointSecret });
-    if (endpointSecret) {
+    if (STRIPE_SIGNING_SECRET) {
       // Get the signature sent by Stripe
       try {
-        event = stripe.webhooks.constructEvent(request.body, signature, endpointSecret);
+        event = stripe.webhooks.constructEvent(request.body, signature, STRIPE_SIGNING_SECRET);
       } catch (err) {
-        console.log(`⚠️  Webhook signature verification failed.`, err.message);
+        console.log(err.message);
+        return Result.fail(new WebhooksErrors.WebhookSignature(err.message));
       }
     }
 
@@ -116,7 +128,6 @@ export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
         case 'checkout.session.completed': {
           const session = event.data.object;
           const checkoutSessionId = session.id;
-
           return this.fulfillOrder(checkoutSessionId);
         }
 
@@ -133,11 +144,11 @@ export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
         }
 
         default:
-          return right(Result.ok({ status: 'ok' }));
+          return Result.ok('event not implemented');
       }
     } catch (error) {
       console.log(error);
-      return left(new UseCaseErrors.UnexpectedError(error));
+      return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };
 }

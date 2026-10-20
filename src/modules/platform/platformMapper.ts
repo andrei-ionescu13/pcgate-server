@@ -1,4 +1,4 @@
-import { AssetDto, AssetMapper } from '../assetMapper';
+import { AssetDto, AssetMapper } from '../../assetMapper';
 
 export interface PlatformDto {
   _id: string;

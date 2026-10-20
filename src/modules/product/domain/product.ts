@@ -11,8 +11,9 @@ import { ProductStatus } from './productStatus';
 import { ProductTitle } from './productTitle';
 import { Asset } from '../../../asset';
 import { Meta } from '../../../meta';
-import { Result } from '../../../Result';
+import { Result } from '../../../result';
 import { Discount } from '../../discount/domain/discount';
+import { Price } from '../../orders/domain/price';
 
 interface ProductProps {
   _id: string;
@@ -89,6 +90,10 @@ export class Product {
       return Result.fail(new DomainValidationError('Discount is not active'));
     }
 
+    if (!discount.products.includes(this.props._id)) {
+      return Result.fail(new DomainValidationError('Discount not appliable for this product'));
+    }
+
     let updatedPriceOrError: Result<ProductPrice, DomainValidationError>;
 
     if (discount.type.value === 'amount') {
@@ -115,6 +120,16 @@ export class Product {
 
     return Result.ok();
   }
+
+  // public convertPrice(exchangeRates: Record<string, number>, currency = 'USD') {
+  //   const rate = exchangeRates[currency];
+  //   this.props.originalPrice = new Price({
+  //     value: this.props.originalPrice.value * rate,
+  //   });
+  //   this.props.price = new Price({
+  //     value: this.props.price.value * rate,
+  //   });
+  // }
 
   get _id() {
     return this.props._id;
@@ -226,5 +241,9 @@ export class Product {
 
   get meta() {
     return this.props.meta;
+  }
+
+  get isUnavailable() {
+    return this.props.keys.length === 0;
   }
 }

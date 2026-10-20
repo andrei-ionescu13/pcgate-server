@@ -1,10 +1,8 @@
-import { UseCaseErrors } from '../../../../AppError';
-import { Result } from '../../../../Result';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
 import { ProductDto } from '../../productMapper';
-import { ProductRepo } from '../../ProductRepo';
 import { ProductQueriesRepoI } from '../../repo/queries';
-import { convertPrice } from '../../services';
 import { ListNewReleasesRequestDto } from './listNewReleasesRequestDto';
 
 type Response = Result<ProductDto[], UseCaseErrors.UnexpectedError>;

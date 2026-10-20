@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
-import { BaseController } from '../../../BaseController';
-import { ListDevelopersRequestDto } from './listDevelopersRequestDto';
 import { ListDevelopersUseCase } from './listDevelopersUseCase';
+import { BaseController } from '../../../../baseController';
 
 export class ListDevelopersController extends BaseController {
   constructor(private useCase: ListDevelopersUseCase) {
@@ -13,8 +12,8 @@ export class ListDevelopersController extends BaseController {
     try {
       const result = await this.useCase.execute();
 
-      if (result.isLeft()) {
-        const error = result.value;
+      if (result.isErr()) {
+        const error = result.error;
 
         switch (error.constructor) {
           default:
@@ -22,8 +21,7 @@ export class ListDevelopersController extends BaseController {
         }
       }
 
-      const developers = result.value.getValue();
-
+      const developers = result.value;
       return this.ok(res, developers);
     } catch (error) {
       console.log(error);

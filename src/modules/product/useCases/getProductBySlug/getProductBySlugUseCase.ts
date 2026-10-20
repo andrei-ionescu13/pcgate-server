@@ -1,14 +1,13 @@
-import { UseCaseErrors } from '../../../../AppError';
-import { Result } from '../../../../Result';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
 import { DiscountCommandsRepoI } from '../../../discount/repo/commands';
 import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
-import { ProductDto } from '../../productMapper';
-import { ProductRepo } from '../../ProductRepo';
+import { ProductDto, ProductMapper } from '../../productMapper';
 import { ProductCommandsRepoI } from '../../repo/commands';
 import { ProductQueriesRepoI } from '../../repo/queries';
-import { convertPrice } from '../../services';
 import { GetProductBySlugRequestDto } from './getProductBySlugRequestDto';
+import { ProductPricesConverter } from '../../../../productPricesConverter';
 
 type Response = Result<ProductDto | null, UseCaseErrors.NotFound | UseCaseErrors.UnexpectedError>;
 
@@ -36,8 +35,12 @@ export class GetProductBySlugUseCase implements UseCase<GetProductBySlugRequestD
         }
       }
 
-      const productWithConvertedPrice = (await convertPrice([product], currency))[0];
-      return Result.ok(productWithConvertedPrice);
+      const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
+      if (!exchangeRate) {
+        return Result.fail(new UseCaseErrors.NotFound('Exchange rate not found'));
+      }
+
+      return Result.ok(ProductPricesConverter.convert(product, exchangeRate.value));
     } catch (error) {
       console.log(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));

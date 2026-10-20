@@ -1,7 +1,7 @@
 import { Response } from 'express';
-import { UseCaseErrors } from '../../../../AppError';
-import { BaseController } from '../../../../BaseController';
-import { DecodedRequest } from '../../../../DecodedRequest';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { BaseController } from '../../../../baseController';
+import { DecodedRequest } from '../../../../decodedRequest';
 import { SearchUserOrdersRequestDto } from './SearchUserOrdersRequestDto';
 import { SearchUserOrdersUseCase } from './SearchUserOrdersUseCase';
 

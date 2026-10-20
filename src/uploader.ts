@@ -1,7 +1,7 @@
 import cloudinary, { UploadApiResponse } from 'cloudinary';
 import streamifier from 'streamifier';
 import { Asset } from './asset';
-import { Result } from './Result';
+import { Result } from './result';
 import { DomainValidationError } from './modules/blog/article/domain/status';
 
 cloudinary.v2.config({

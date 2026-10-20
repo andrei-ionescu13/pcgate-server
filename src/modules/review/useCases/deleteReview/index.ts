@@ -1,6 +1,6 @@
 import { Mongo } from '../../../../mongo';
 import { ProductService } from '../../../../services/productService';
-import { UserCommandsRepo } from '../../../../user/repo/user/commands';
+import { UserCommandsRepo } from '../../../user/repo/user/commands';
 import { ProductCommandsRepo } from '../../../product/repo/commands';
 import { ReviewCommandsRepo } from '../../repo/commands';
 import { ReviewQueriesRepo } from '../../repo/queries';

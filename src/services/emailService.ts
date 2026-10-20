@@ -1,11 +1,5 @@
 import nodemailer from 'nodemailer';
-import {
-  GOOGLE_ACCESS_TOKEN,
-  GOOGLE_CLIENT_ID,
-  GOOGLE_CLIENT_SECRET,
-  GOOGLE_REFRESH_TOKEN,
-  GOOGLE_USER,
-} from '../utils/constants';
+import { GOOGLE_USER } from '../constants';
 
 export interface EmailService {
   sendEmail: (email: string, subject: string, text: string) => Promise<any>;

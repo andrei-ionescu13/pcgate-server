@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
-import { BaseController } from '../../../BaseController';
 import { ListPlatformsUseCase } from './listPlatformsUseCase';
+import { BaseController } from '../../../../baseController';
 
 export class ListPlatformsController extends BaseController {
   constructor(private useCase: ListPlatformsUseCase) {

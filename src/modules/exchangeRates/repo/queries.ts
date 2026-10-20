@@ -1,15 +1,24 @@
 import { Collection } from 'mongodb';
-import { ExchangeRatesDoc } from '..';
+import { ExchangeRatesDoc } from '../model';
+import { ExchangeRateDto, ExchangeRateMapper } from '../exchangeRateMapper';
 
 export interface ExchangeRatesQueriesRepoI {
-  listAll: () => Promise<ExchangeRatesDoc>;
+  getExchangeRate: (currency: string) => Promise<ExchangeRateDto | null>;
+  listAll: () => Promise<ExchangeRateDto[]>;
 }
 
 export class ExchangeRatesQueriesRepo implements ExchangeRatesQueriesRepoI {
   constructor(private collection: Collection<ExchangeRatesDoc>) {}
 
-  listAll = async () => {
-    const doc = (await this.collection.find({}).toArray())[0];
-    return doc;
-  };
+  async getExchangeRate(currency: string) {
+    const doc = await this.collection.findOne({ currency });
+    if (!doc) return null;
+
+    return ExchangeRateMapper.toDto(doc);
+  }
+
+  async listAll() {
+    const docs = await this.collection.find({}).toArray();
+    return ExchangeRateMapper.toDtoList(docs);
+  }
 }

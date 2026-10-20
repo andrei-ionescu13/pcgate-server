@@ -1,5 +1,5 @@
 import { Mongo } from '../../../../mongo';
-import { UserQueriesRepo } from '../../../../user/repo/user/queries';
+import { UserQueriesRepo } from '../../../user/repo/user/queries';
 import { OrderQueriesRepo, OrderQueriesRepoI } from '../../repo/queries';
 import { SearchUserOrdersController } from './SearchUserOrdersController';
 import { SearchUserOrdersUseCase } from './SearchUserOrdersUseCase';

@@ -1,28 +1,40 @@
-import { UseCase } from '../../../use-case';
-import { UserRepo } from '../../../auth/UserRepo';
 import { RevealKeyRequestDto } from './revealKeyRequestDto';
-import { Result } from '../../../Result';
-import { UseCaseErrors } from '../../../AppError';
 import { KeyCommandsRepoI } from '../../repo/commands';
 import { KeyStatus } from '../../domain/keyStatus';
+import { Result } from '../../../../result';
+import { UseCase } from '../../../../use-case';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { UserCommandsRepoI } from '../../../user/repo/user/commands';
+import { UseCaseError } from '../../../../useCaseError';
+
+export namespace RevealKeyErrors {
+  export class UserHasNoKeyError extends UseCaseError {
+    constructor() {
+      super('User does not have key');
+    }
+  }
+}
 
 type Response = Result<string, UseCaseErrors.UnexpectedError | UseCaseErrors.NotFound>;
 
 export class RevealKeyUseCase implements UseCase<RevealKeyRequestDto, Response> {
-  constructor(private userRepo: UserRepo, private keyCommandsRepo: KeyCommandsRepoI) {}
+  constructor(
+    private userCommandsRepo: UserCommandsRepoI,
+    private keyCommandsRepo: KeyCommandsRepoI,
+  ) {}
 
   execute = async (request: RevealKeyRequestDto): Promise<Response> => {
     const { userId, keyId } = request;
 
     try {
-      const user = await this.userRepo.getUser(userId);
+      const user = await this.userCommandsRepo.getUser(userId);
       if (!user) {
         return Result.fail(new UseCaseErrors.NotFound('User not found'));
       }
 
-      const order = await this.userRepo.getUserOrderByKey(user._id, keyId);
-      if (!order) {
-        return Result.fail(new UseCaseErrors.NotFound('Order not found'));
+      const hasKey = user.checkLibraryHasKey(keyId);
+      if (!hasKey) {
+        return Result.fail(new RevealKeyErrors.UserHasNoKeyError());
       }
 
       const key = await this.keyCommandsRepo.getKey(keyId);

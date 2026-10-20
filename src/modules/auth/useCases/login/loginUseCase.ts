@@ -1,11 +1,11 @@
-import { UseCaseErrors } from '../../../../AppError';
-import { UserCommandsRepoI } from '../../../../user/repo/user/commands';
-import { TokenRepo } from '../../../../user/TokenRepo';
-import { UserRepo } from '../../../../user/UserRepo';
-import { Result } from '../../../../Result';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { UserCommandsRepoI } from '../../../user/repo/user/commands';
+import { TokenRepo } from '../../../user/TokenRepo';
+import { UserRepo } from '../../../user/UserRepo';
+import { Result } from '../../../../result';
 import { AuthService } from '../../../../services/authService';
 import { UseCase } from '../../../../use-case';
-import { UseCaseError } from '../../../../UseCaseError';
+import { UseCaseError } from '../../../../useCaseError';
 import { Token } from '../../domain/token';
 import { TokenCommandsRepoI } from '../../repo/token/commands';
 import { LoginRequestDto } from './loginRequestDto';

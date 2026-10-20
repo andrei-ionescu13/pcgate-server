@@ -1,5 +1,5 @@
-import { UseCaseErrors } from '../../../../AppError';
-import { Result } from '../../../../Result';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
 import { PublisherDto } from '../../publisherMapper';
 import { PublisherQueriesRepo } from '../../repo/queries';

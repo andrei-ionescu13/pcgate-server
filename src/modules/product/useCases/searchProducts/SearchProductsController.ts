@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { BaseController } from '../../../../BaseController';
+import { BaseController } from '../../../../baseController';
 import { toArray } from '../../../../utils/to-array';
 import { SearchProductsRequestDto } from './SearchProductsRequestDto';
 import { SearchProductsUseCase } from './SearchProductsUseCase';

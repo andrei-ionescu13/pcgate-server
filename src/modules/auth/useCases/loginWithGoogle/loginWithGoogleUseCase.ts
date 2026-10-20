@@ -2,15 +2,15 @@ import { GoogleAuth } from 'google-auth-library';
 import { LoginWithGoogleRequestDto } from './loginWithGoogleRequestDto';
 import fetch from 'node-fetch';
 import crypto from 'crypto';
-import { Result } from '../../../../Result';
-import { UseCaseErrors } from '../../../../AppError';
+import { Result } from '../../../../result';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 import { UseCase } from '../../../../use-case';
 import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } from '../../../../constants';
 import { AuthService } from '../../../../services/authService';
 import { TokenCommandsRepoI } from '../../repo/token/commands';
-import { UserCommandsRepoI } from '../../../../user/repo/user/commands';
-import { User } from '../../../../user/domain/user';
-import { UserStatus } from '../../../../user/domain/userStatus';
+import { UserCommandsRepoI } from '../../../user/repo/user/commands';
+import { User } from '../../../user/domain/user';
+import { UserStatus } from '../../../user/domain/userStatus';
 import { Token } from '../../domain/token';
 
 type Response = Result<

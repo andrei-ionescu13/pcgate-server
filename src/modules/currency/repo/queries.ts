@@ -2,12 +2,12 @@ import { Collection } from 'mongodb';
 import { CurrencyDoc } from '../model';
 import { CurrencyDto, CurrencyMapper } from '../currencyMapper';
 
-export interface CurrencyQeuriesRepoI {
+export interface CurrencyQueriesRepoI {
   getByCode: (code: string) => Promise<CurrencyDto | null>;
   listCurrencies: () => Promise<CurrencyDto[]>;
 }
 
-export class CurrencyQeuriesRepo implements CurrencyQeuriesRepoI {
+export class CurrencyQueriesRepo implements CurrencyQueriesRepoI {
   constructor(private collection: Collection<CurrencyDoc>) {}
 
   async getByCode(code: string) {

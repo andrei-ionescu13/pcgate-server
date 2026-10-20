@@ -1,5 +1,5 @@
-import { Asset } from '../Asset';
-import { AssetDto, Assetpersistence, AssetMapper } from '../assetMapper';
+import { Asset } from '../../asset';
+import { AssetDto, Assetpersistence, AssetMapper } from '../../assetMapper';
 import { Developer } from './domain/developer';
 import { DeveloperDoc } from './model';
 
@@ -10,15 +10,6 @@ export interface DeveloperDto {
   createdAt: Date;
   updatedAt: Date | null;
   logo: AssetDto;
-}
-
-interface Developerpersistence {
-  _id: string;
-  name: string;
-  slug: string;
-  createdAt: Date;
-  updatedAt: Date | null;
-  logo: Assetpersistence;
 }
 
 export class DeveloperMapper {
@@ -63,7 +54,7 @@ export class DeveloperMapper {
     return entities.map((entity) => this.toDto(entity));
   }
 
-  static topersistence(entity: Developer): Developerpersistence {
+  static topersistence(entity: Developer): DeveloperDoc {
     return {
       _id: entity._id,
       name: entity.name,

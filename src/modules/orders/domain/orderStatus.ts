@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import { DomainValidationError } from '../../blog/article/domain/status';
-import { Result } from '../../../Result';
+import { Result } from '../../../result';
 import { ValueObject } from '../../../valueObject';
 import { zodDomainValidationError } from '../../../zodErrors';
 
@@ -11,7 +11,7 @@ export class OrderStatus extends ValueObject<{ value: OrderStatusValue }> {
     super(props);
   }
 
-  static create(value: OrderStatusValue): Result<OrderStatus, DomainValidationError> {
+  static create(value: OrderStatusValue = 'open'): Result<OrderStatus, DomainValidationError> {
     const schema = z.enum(['open', 'archived', 'canceled']);
 
     const validation = schema.safeParse(value);

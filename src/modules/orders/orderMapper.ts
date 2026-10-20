@@ -1,10 +1,12 @@
 import { MappingValidationError } from '../blog/article/domain/status';
-import { LineItemDto, LineItemMapper } from './lineItemMapper';
+import { CartLineItemDto, CartLineItemMapper } from '../user/cartLineItemMapper';
 import { OrderDoc } from './model';
 import { Order } from './domain/order';
 import { OrderFulfillmentStatus } from './domain/orderFulfillmentStatus';
 import { OrderPaymentStatus } from './domain/orderPaymentStatus';
 import { OrderStatus } from './domain/orderStatus';
+import { Price } from './domain/price';
+import { OrderLineItemDto, OrderLineItemMapper } from './OrderLineItemMapper';
 
 type Status = 'open' | 'archived' | 'canceled';
 type PaymentStatus = 'authorized' | 'paid' | 'pending' | 'refunded' | 'expired';
@@ -14,15 +16,14 @@ export interface OrderDto {
   _id: string;
   status: Status;
   orderNumber: string;
-  email: string;
   paymentStatus: PaymentStatus;
   fulfillmentStatus: FulfillmentStatus;
   customer: string;
   createdAt: Date;
   itemCount: number;
   totalPrice: number;
-  totalDiscounts: number;
-  lineItems: LineItemDto[];
+  totalDiscount: number;
+  lineItems: OrderLineItemDto[];
 }
 
 export class OrderMapper {
@@ -30,21 +31,25 @@ export class OrderMapper {
     const status = OrderStatus.reconstitute(doc.status);
     const paymentStatus = OrderPaymentStatus.reconstitute(doc.paymentStatus);
     const fulfillmentStatus = OrderFulfillmentStatus.reconstitute(doc.fulfillmentStatus);
-    const lineItems = LineItemMapper.toDomainList(doc.lineItems);
+    const lineItems = OrderLineItemMapper.toDomainList(doc.lineItems);
+    const totalPrice = Price.reconstitute(doc.totalPrice);
+    const totalDiscount = Price.reconstitute(doc.totalDiscount);
+
     const order = Order.reconstitute({
       _id: doc._id,
       status: status,
       orderNumber: doc.orderNumber,
-      email: doc.email,
       paymentStatus: paymentStatus,
       fulfillmentStatus: fulfillmentStatus,
       customer: doc.customer,
       createdAt: doc.createdAt,
       itemCount: doc.itemCount,
-      totalPrice: doc.totalPrice,
-      totalDiscounts: doc.totalDiscounts,
+      totalPrice,
+      totalDiscount,
       updatedAt: doc.updatedAt,
       lineItems: lineItems,
+      currency: doc.currency,
+      stripeId: doc.stripeId,
     });
 
     return order;
@@ -55,19 +60,37 @@ export class OrderMapper {
       _id: doc._id,
       status: doc.status,
       orderNumber: doc.orderNumber,
-      email: doc.email,
       paymentStatus: doc.paymentStatus,
       fulfillmentStatus: doc.fulfillmentStatus,
       customer: doc.customer,
       createdAt: doc.createdAt,
       itemCount: doc.itemCount,
       totalPrice: doc.totalPrice,
-      totalDiscounts: doc.totalDiscounts,
-      lineItems: LineItemMapper.toDtoList(doc.lineItems),
+      totalDiscount: doc.totalDiscount,
+      lineItems: OrderLineItemMapper.toDtoList(doc.lineItems),
     };
   }
 
   static toDtoList(docs: OrderDoc[]): OrderDto[] {
     return docs.map((doc) => OrderMapper.toDto(doc));
+  }
+
+  static toPersistence(entity: Order): OrderDoc {
+    return {
+      _id: entity._id,
+      status: entity.status.value,
+      orderNumber: entity.orderNumber,
+      paymentStatus: entity.paymentStatus.value,
+      fulfillmentStatus: entity.fulfillmentStatus.value,
+      customer: entity.customer,
+      createdAt: entity.createdAt,
+      itemCount: entity.itemCount,
+      totalPrice: entity.totalPrice.value,
+      totalDiscount: entity.totalDiscount.value,
+      lineItems: OrderLineItemMapper.toPersistenceList(entity.lineItems),
+      updatedAt: entity.updatedAt,
+      currency: entity.currency,
+      stripeId: entity.stripeId,
+    };
   }
 }

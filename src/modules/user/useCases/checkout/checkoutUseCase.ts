@@ -1,0 +1,226 @@
+import { userDb } from '../..';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { CLIENT_URL, STRIPE_SECRET_KEY } from '../../../../constants';
+import { ForbiddenError } from '../../../../errors';
+import { DomainValidationError } from '../../../blog/article/domain/status';
+import { CouponCommandsRepoI } from '../../../coupon/repo/commands';
+import { CurrencyQueriesRepoI } from '../../../currency/repo/queries';
+import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
+import { Key } from '../../../key/domain/key';
+import { KeyCommandsRepoI } from '../../../key/repo/commands';
+import { CreateOrderProps, Order, OrderProps } from '../../../orders/domain/order';
+import { OrderFulfillmentStatus } from '../../../orders/domain/orderFulfillmentStatus';
+import { OrderLineItem } from '../../../orders/domain/orderLineItem';
+import { OrderPaymentStatus } from '../../../orders/domain/orderPaymentStatus';
+import { OrderStatus } from '../../../orders/domain/orderStatus';
+import { OrderRepo } from '../../../orders/OrderRepo';
+import { OrderCommandsRepoI } from '../../../orders/repo/commands';
+import { ProductCommandsRepoI } from '../../../product/repo/commands';
+import { Result } from '../../../../result';
+import { UseCase } from '../../../../use-case';
+import { UseCaseError } from '../../../../useCaseError';
+import { Cart } from '../../domain/cart';
+import { CartLineItem } from '../../domain/cartLineItem';
+import { User } from '../../domain/user';
+import { UserCommandsRepoI } from '../../repo/user/commands';
+import { CheckoutRequestDto } from './checkoutRequestDto';
+
+export namespace CheckoutErrors {
+  export class CardHasInvalidProducts extends UseCaseError {
+    constructor() {
+      super('Cart has invalid products');
+    }
+  }
+}
+
+const stripe = require('stripe')(STRIPE_SECRET_KEY);
+
+type Response = Result<any, UseCaseErrors.UnexpectedError>;
+
+export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
+  constructor(
+    private userCommandsRepo: UserCommandsRepoI,
+    private productCommandsRepo: ProductCommandsRepoI,
+    private couponCommandsRepo: CouponCommandsRepoI,
+    private orderCommandsRepo: OrderCommandsRepoI,
+    private keyCommandsRepo: KeyCommandsRepoI,
+    private exchangeRatesQueriesRepo: ExchangeRatesQueriesRepoI,
+    private currencyQeuriesRepo: CurrencyQueriesRepoI,
+  ) {}
+
+  async retrieveKeys(
+    items: CartLineItem[],
+  ): Promise<Result<Record<string, string[]>, UseCaseErrors.DomainValidation>> {
+    const productKeysMap: Record<string, string[]> = {};
+    let allKeys: Key[] = [];
+
+    for (const item of items) {
+      const keys = await this.keyCommandsRepo.getRandomKeysForProduct(
+        item.product,
+        item.quantity.value,
+      );
+
+      productKeysMap[item.product] = keys.map((key) => key._id);
+      allKeys = [...allKeys, ...keys];
+    }
+
+    for (const key of allKeys) {
+      key.setToUnavalable();
+    }
+
+    await this.keyCommandsRepo.saveMultiple(allKeys);
+
+    return Result.ok(productKeysMap);
+  }
+
+  async createOrder({
+    cart,
+    productKeysMap,
+    user,
+    currencyCode,
+    stripeId,
+  }: {
+    cart: Cart;
+    productKeysMap: Record<string, string[]>;
+    user: User;
+    currencyCode: string;
+    stripeId: string;
+  }): Promise<Result<Order, DomainValidationError>> {
+    const orderLineItemsOrError = Result.combine(
+      cart.items.map((cartItem) =>
+        OrderLineItem.create({
+          discount: cartItem.discount,
+          keys: productKeysMap[cartItem.product],
+          linePrice: cartItem.linePrice,
+          originalLinePrice: cartItem.originalLinePrice,
+          originalPrice: cartItem.originalPrice,
+          price: cartItem.price,
+          product: cartItem.product,
+          quantity: cartItem.quantity,
+        }),
+      ),
+    );
+
+    if (orderLineItemsOrError.error) {
+      return Result.fail(new UseCaseErrors.DomainValidation(orderLineItemsOrError.error.message));
+    }
+
+    const orderLineItems = orderLineItemsOrError.value;
+    const fulfillmentStatusOrError = OrderFulfillmentStatus.create();
+    const paymentStatusOrError = OrderPaymentStatus.create();
+    const statusOrError = OrderStatus.create();
+    const combinedResult = Result.combine([
+      fulfillmentStatusOrError,
+      paymentStatusOrError,
+      statusOrError,
+    ]);
+
+    if (combinedResult.isErr()) {
+      return Result.fail(new UseCaseErrors.DomainValidation(combinedResult.error.message));
+    }
+
+    const [fulfillmentStatus, paymentStatus, status] = combinedResult.value;
+
+    const orderProps: CreateOrderProps = {
+      lineItems: orderLineItems,
+      orderNumber: new Date().getTime().toString(),
+      customer: user._id,
+      currency: currencyCode,
+      itemCount: cart.itemCount,
+      fulfillmentStatus,
+      paymentStatus,
+      status,
+      totalDiscount: cart.totalDiscount,
+      totalPrice: cart.totalPrice,
+      stripeId,
+    };
+
+    return Order.create(orderProps);
+  }
+
+  execute = async (request: CheckoutRequestDto): Promise<Response> => {
+    const { userId, currency: currencyCode } = request;
+
+    try {
+      const user = await this.userCommandsRepo.getUser(userId);
+      if (!user) {
+        return Result.fail(new UseCaseErrors.NotFound('User not found'));
+      }
+
+      let cart = user.cart;
+      const products = await this.productCommandsRepo.listProductsByIds(
+        cart.items.map((item) => item.product),
+      );
+      cart.syncProducts(products);
+
+      if (cart.hasUnavailable) {
+        return Result.fail(new CheckoutErrors.CardHasInvalidProducts());
+      }
+
+      if (cart.coupon) {
+        const coupon = await this.couponCommandsRepo.getCoupon(cart.coupon);
+        cart.applyCoupon(coupon, user);
+      }
+
+      const exchangeRates = await this.exchangeRatesQueriesRepo.listAll();
+      const currency = await this.currencyQeuriesRepo.getByCode(currencyCode);
+
+      if (!currency) {
+        return Result.fail(new UseCaseErrors.NotFound('Currency not found'));
+      }
+
+      cart.convertPrices(exchangeRates, currency.code);
+
+      const retrieveKeysResult = await this.retrieveKeys(cart.items);
+      if (retrieveKeysResult.isErr()) {
+        return Result.fail(new UseCaseErrors.DomainValidation(retrieveKeysResult.error.message));
+      }
+
+      const productKeysMap = retrieveKeysResult.value;
+
+      const stripeLineItems = cart.items.map((item) => ({
+        price_data: {
+          currency: currency.code,
+          unit_amount: (item.finalPrice.value * 100).toFixed(),
+          product_data: {
+            name: products.find((product) => product._id === item.product).title,
+          },
+        },
+        quantity: item.quantity,
+      }));
+
+      const session = await stripe.checkout.sessions.create({
+        line_items: stripeLineItems,
+        mode: 'payment',
+        success_url: `${CLIENT_URL}/checkout/{CHECKOUT_SESSION_ID}`,
+        cancel_url: CLIENT_URL,
+      });
+
+      const createOrderResult = await this.createOrder({
+        cart,
+        currencyCode: currency.code,
+        productKeysMap,
+        user,
+        stripeId: session.id,
+      });
+      if (createOrderResult.isErr()) {
+        return Result.fail(new UseCaseErrors.DomainValidation(createOrderResult.error.message));
+      }
+
+      cart.reset();
+      const order = createOrderResult.value;
+      const addOrderResult = user.addOrder(order._id);
+      if (addOrderResult.isErr()) {
+        return Result.fail(new UseCaseErrors.DomainValidation(addOrderResult.error.message));
+      }
+
+      await this.orderCommandsRepo.save(order);
+      await this.userCommandsRepo.save(user);
+
+      return Result.ok(session.url);
+    } catch (error) {
+      console.log(error);
+      return Result.fail(new UseCaseErrors.UnexpectedError(error));
+    }
+  };
+}

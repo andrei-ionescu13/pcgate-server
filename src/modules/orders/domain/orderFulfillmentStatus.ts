@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import { DomainValidationError } from '../../blog/article/domain/status';
-import { Result } from '../../../Result';
+import { Result } from '../../../result';
 import { ValueObject } from '../../../valueObject';
 import { zodDomainValidationError } from '../../../zodErrors';
 
@@ -12,7 +12,7 @@ export class OrderFulfillmentStatus extends ValueObject<{ value: OrderFulfillmen
   }
 
   static create(
-    value: OrderFulfillmentStatusValue,
+    value: OrderFulfillmentStatusValue = 'unfulfilled',
   ): Result<OrderFulfillmentStatus, DomainValidationError> {
     const schema = z.enum(['fulfilled', 'unfulfilled', 'partially fulfilled']);
 

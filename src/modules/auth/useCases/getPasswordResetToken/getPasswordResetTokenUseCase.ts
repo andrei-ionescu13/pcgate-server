@@ -1,12 +1,12 @@
 import crypto from 'crypto';
 import { GetPasswordResetTokenRequestDto } from './getPasswordResetTokenRequestDto';
-import { Result } from '../../../../Result';
-import { UseCaseErrors } from '../../../../AppError';
+import { Result } from '../../../../result';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 import { UseCase } from '../../../../use-case';
 import { EmailService } from '../../../../services/emailService';
 import { TokenCommandsRepoI } from '../../repo/token/commands';
 import { TokenQueriesRepoI } from '../../repo/token/queries';
-import { UserQueriesRepoI } from '../../../../user/repo/user/queries';
+import { UserQueriesRepoI } from '../../../user/repo/user/queries';
 import { CLIENT_URL } from '../../../../constants';
 import { Token } from '../../domain/token';
 

@@ -1,11 +1,11 @@
 import * as z from 'zod';
 import { v7 as uuid7 } from 'uuid';
-import { DomainValidationError } from '../../modules/blog/article/domain/status';
-import { Result } from '../../Result';
-import { zodDomainValidationError } from '../../zodErrors';
 import { ReviewContent } from './reviewContent';
 import { ReviewRating } from './reviewRating';
 import { ReviewStatus } from './reviewStatus';
+import { Result } from '../../../result';
+import { zodDomainValidationError } from '../../../zodErrors';
+import { DomainValidationError } from '../../blog/article/domain/status';
 
 interface ReviewProps {
   user: string;

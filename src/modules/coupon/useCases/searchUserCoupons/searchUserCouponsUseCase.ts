@@ -1,7 +1,7 @@
-import { UseCaseErrors } from '../../../../AppError';
-import { Result } from '../../../../Result';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
-import { UserQueriesRepoI } from '../../../../user/repo/user/queries';
+import { UserQueriesRepoI } from '../../../user/repo/user/queries';
 import { CouponDto } from '../../couponMapper';
 import { CouponQueriesRepoI } from '../../repo/queries';
 import { SearchUsercouponsRequestDto } from './searchUserCouponsRequestDto';

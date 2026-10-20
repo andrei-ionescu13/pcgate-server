@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { ListArticleTagsUseCase } from './listArticleTagsUseCase';
-import { BaseController } from '../../../../../BaseController';
+import { BaseController } from '../../../../../baseController';
 
 export class ListArticleTagsController extends BaseController {
   constructor(private useCase: ListArticleTagsUseCase) {

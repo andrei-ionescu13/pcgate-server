@@ -1,4 +1,4 @@
-import { Result } from '../../../Result';
+import { Result } from '../../../result';
 import { ValueObject } from '../../../valueObject';
 import * as z from 'zod';
 import { zodDomainValidationError } from '../../../zodErrors';

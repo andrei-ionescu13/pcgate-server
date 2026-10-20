@@ -1,4 +1,4 @@
-import { UserCommandsRepo } from '../../../../user/repo/user/commands';
+import { UserCommandsRepo } from '../../../user/repo/user/commands';
 import { Mongo } from '../../../../mongo';
 import { TokenCommandsRepo } from '../../repo/token/commands';
 import { TokenQueriesRepo } from '../../repo/token/queries';

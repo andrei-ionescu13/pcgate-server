@@ -1,5 +1,5 @@
-import { UseCaseErrors } from '../../../../AppError';
-import { Result } from '../../../../Result';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
 import { CollectionDto } from '../../collectionMapper';
 import { CollectionQueriesRepoI } from '../../repo/queries';

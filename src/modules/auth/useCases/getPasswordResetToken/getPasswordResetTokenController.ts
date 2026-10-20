@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { BaseController } from '../../../../BaseController';
+import { BaseController } from '../../../../baseController';
 import { GetPasswordResetTokenRequestDto } from './getPasswordResetTokenRequestDto';
 import { GetPasswordResetTokenUseCase } from './getPasswordResetTokenUseCase';
 

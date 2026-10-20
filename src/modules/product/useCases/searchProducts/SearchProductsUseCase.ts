@@ -1,10 +1,13 @@
 import { UseCase } from '../../../../use-case';
-import { convertPrice } from '../../services';
 import { SearchProductsRequestDto } from './SearchProductsRequestDto';
 import { ProductQueriesRepoI } from '../../repo/queries';
 import { ProductDto } from '../../productMapper';
-import { Result } from '../../../../Result';
-import { UseCaseErrors } from '../../../../AppError';
+import { Result } from '../../../../result';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
+import { ProductPricesConverter } from '../../../../productPricesConverter';
+import { ProductCommandsRepoI } from '../../repo/commands';
+import { DiscountCommandsRepoI } from '../../../discount/repo/commands';
 
 interface SearchProductsFilter {
   name: string;
@@ -31,7 +34,11 @@ type Response = Result<
 >;
 
 export class SearchProductsUseCase implements UseCase<SearchProductsRequestDto, Response> {
-  constructor(private productQueriesRepo: ProductQueriesRepoI) {}
+  constructor(
+    private productCommandsRepo: ProductCommandsRepoI,
+    private discountCommandsRepo: DiscountCommandsRepoI,
+    private exchangeRatesQueriesRepo: ExchangeRatesQueriesRepoI,
+  ) {}
 
   execute = async (request: SearchProductsRequestDto): Promise<Response> => {
     try {
@@ -39,12 +46,25 @@ export class SearchProductsUseCase implements UseCase<SearchProductsRequestDto, 
       query.limit ||= LIMIT;
       query.limit = query.limit > LIMIT ? LIMIT : query.limit;
 
-      const result = await this.productQueriesRepo.searchProducts(query);
-      const productsWithCurrency = await convertPrice(result.products, currency);
+      const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
+      if (!exchangeRate) {
+        return Result.fail(new UseCaseErrors.NotFound('Exchange rate not found'));
+      }
+
+      const result = await this.productCommandsRepo.searchProducts(query);
+      const productIds = result.products.map((product) => product._id);
+      const discounts = await this.discountCommandsRepo.getMultipleActiveDiscountsByProducts(
+        productIds,
+      );
+
+      result.products.forEach((product) => {
+        const discount = discounts.find((discount) => product.discount === discount._id);
+        product.applyDiscount(discount);
+      });
 
       return Result.ok({
         ...result,
-        products: productsWithCurrency,
+        products: ProductPricesConverter.convertList(result.products, exchangeRate.value),
       });
     } catch (error) {
       return Result.fail(new UseCaseErrors.UnexpectedError(error));

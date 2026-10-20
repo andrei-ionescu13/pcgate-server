@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { LoginWithGoogleRequestDto } from './loginWithGoogleRequestDto';
 import { LoginWithGoogleUseCase } from './loginWithGoogleUseCase';
-import { BaseController } from '../../../../BaseController';
+import { BaseController } from '../../../../baseController';
 
 const isProd = process.env.RAILWAY_ENVIRONMENT_NAME === 'production';
 

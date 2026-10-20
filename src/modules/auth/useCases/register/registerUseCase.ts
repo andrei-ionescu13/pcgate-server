@@ -1,17 +1,17 @@
 import { RegisterRequestDto } from './registerRequestDto';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
-import { UseCaseErrors } from '../../../../AppError';
-import { UserCommandsRepoI } from '../../../../user/repo/user/commands';
-import { UserQueriesRepoI } from '../../../../user/repo/user/queries';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { UserCommandsRepoI } from '../../../user/repo/user/commands';
+import { UserQueriesRepoI } from '../../../user/repo/user/queries';
 import { TokenCommandsRepoI } from '../../repo/token/commands';
-import { User } from '../../../../user/domain/user';
-import { UserEmail } from '../../../../user/domain/userEmail';
-import { UserStatus } from '../../../../user/domain/userStatus';
+import { User } from '../../../user/domain/user';
+import { UserEmail } from '../../../user/domain/userEmail';
+import { UserStatus } from '../../../user/domain/userStatus';
 import { Token } from '../../domain/token';
-import { UseCaseError } from '../../../../UseCaseError';
+import { UseCaseError } from '../../../../useCaseError';
 import { API_URL } from '../../../../constants';
-import { Result } from '../../../../Result';
+import { Result } from '../../../../result';
 import { EmailService } from '../../../../services/emailService';
 import { UseCase } from '../../../../use-case';
 

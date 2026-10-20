@@ -1,9 +1,9 @@
 import { Request, Response } from 'express';
 import { SearchUsercouponsRequestDto } from './searchUserCouponsRequestDto';
-import { BaseController } from '../../../../BaseController';
-import { DecodedRequest } from '../../../../DecodedRequest';
+import { BaseController } from '../../../../baseController';
+import { DecodedRequest } from '../../../../decodedRequest';
 import { SearchUsercouponsUseCase } from './searchUserCouponsUseCase';
-import { UseCaseErrors } from '../../../../AppError';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 
 export class SearchUsercouponsController extends BaseController {
   constructor(private useCase: SearchUsercouponsUseCase) {

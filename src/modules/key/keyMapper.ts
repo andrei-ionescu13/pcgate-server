@@ -62,4 +62,19 @@ export class KeyMapper {
       updatedAt: entity.updatedAt,
     };
   }
+
+  static domainToDto(entity: Key): KeyDto {
+    return {
+      _id: entity._id,
+      availability: entity.availability.value,
+      createdAt: entity.createdAt,
+      product: entity.product,
+      status: entity.status.value,
+      value: entity.value.value,
+    };
+  }
+
+  static domainToDtoList(entities: Key[]): KeyDto[] {
+    return entities.map((entity) => this.domainToDto(entity));
+  }
 }

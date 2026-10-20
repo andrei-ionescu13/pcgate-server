@@ -1,9 +1,9 @@
 import { Request, Response } from 'express';
-import { BaseController } from '../../../BaseController';
-import { DecodedRequest } from '../../../DecodedRequest';
-import { UseCaseErrors } from '../../../AppError';
 import { RevealKeyRequestDto } from './revealKeyRequestDto';
-import { RevealKeyUseCase } from './revealKeyUseCase';
+import { RevealKeyErrors, RevealKeyUseCase } from './revealKeyUseCase';
+import { BaseController } from '../../../../baseController';
+import { DecodedRequest } from '../../../../decodedRequest';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 
 export class RevealKeyController extends BaseController {
   constructor(private useCase: RevealKeyUseCase) {
@@ -24,6 +24,9 @@ export class RevealKeyController extends BaseController {
         const error = result.error;
 
         switch (error.constructor) {
+          case RevealKeyErrors.UserHasNoKeyError:
+            return this.forbidden(res, error.message);
+
           case UseCaseErrors.NotFound:
             return this.notFound(res, error.message);
 

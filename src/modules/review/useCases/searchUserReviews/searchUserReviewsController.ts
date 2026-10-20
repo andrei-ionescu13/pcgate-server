@@ -1,9 +1,9 @@
 import { Response } from 'express';
-import { BaseController } from '../../../../BaseController';
-import { DecodedRequest } from '../../../../DecodedRequest';
+import { BaseController } from '../../../../baseController';
+import { DecodedRequest } from '../../../../decodedRequest';
 import { SearchUserReviewsRequestDto } from './SearchUserReviewsRequestDto';
 import { SearchUserReviewsUseCase } from './SearchUserReviewsUseCase';
-import { UseCaseErrors } from '../../../../AppError';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 
 export class SearchUserReviewsController extends BaseController {
   constructor(private useCase: SearchUserReviewsUseCase) {

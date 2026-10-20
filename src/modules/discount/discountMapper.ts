@@ -41,6 +41,10 @@ export class DiscountMapper {
     return discount;
   }
 
+  public static toDomainList(docs: DiscountDoc[]): Discount[] {
+    return docs.map((doc) => this.toDomain(doc));
+  }
+
   static toDto(entity: any): DiscountDto {
     return {
       title: entity.title,

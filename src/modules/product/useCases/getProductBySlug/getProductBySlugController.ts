@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
-import { BaseController } from '../../../../BaseController';
+import { BaseController } from '../../../../baseController';
 import { GetProductBySlugRequestDto } from './getProductBySlugRequestDto';
 import { GetProductBySlugUseCase } from './getProductBySlugUseCase';
-import { UseCaseErrors } from '../../../../AppError';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 
 export class GetProductBySlugController extends BaseController {
   constructor(private useCase: GetProductBySlugUseCase) {

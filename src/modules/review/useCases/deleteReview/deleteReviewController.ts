@@ -1,9 +1,9 @@
 import { Response } from 'express';
 import { DeleteReviewRequestDto } from './deleteReviewRequestDto';
 import { DeleteReviewErrors, DeleteReviewUseCase } from './deleteReviewUseCase';
-import { UseCaseErrors } from '../../../../AppError';
-import { BaseController } from '../../../../BaseController';
-import { DecodedRequest } from '../../../../DecodedRequest';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { BaseController } from '../../../../baseController';
+import { DecodedRequest } from '../../../../decodedRequest';
 
 export class DeleteReviewController extends BaseController {
   constructor(private useCase: DeleteReviewUseCase) {

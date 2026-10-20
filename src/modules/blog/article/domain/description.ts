@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import { DomainValidationError } from './status';
-import { Result } from '../../../../Result';
+import { Result } from '../../../../result';
 import { ValueObject } from '../../../../valueObject';
 import { zodDomainValidationError } from '../../../../zodErrors';
 

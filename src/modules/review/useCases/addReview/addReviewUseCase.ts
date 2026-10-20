@@ -5,14 +5,14 @@ import { ReviewStatus } from '../../domain/reviewStatus';
 import { CreateReviewProps, Review } from '../../domain/review';
 import { ReviewCommandsRepo, ReviewCommandsRepoI } from '../../repo/commands';
 import { ReviewQueriesRepoI } from '../../repo/queries';
-import { UserQueriesRepoI } from '../../../../user/repo/user/queries';
+import { UserQueriesRepoI } from '../../../user/repo/user/queries';
 import { ProductCommandsRepoI } from '../../../product/repo/commands';
 import { Product } from '../../../product/domain/product';
-import { UseCaseErrors } from '../../../../AppError';
-import { Result } from '../../../../Result';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { Result } from '../../../../result';
 import { ProductServiceI } from '../../../../services/productService';
 import { UseCase } from '../../../../use-case';
-import { UseCaseError } from '../../../../UseCaseError';
+import { UseCaseError } from '../../../../useCaseError';
 import { AddReviewRequestDto } from './AddReviewRequestDto';
 
 export namespace AddReviewErrors {
