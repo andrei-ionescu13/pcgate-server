@@ -98,51 +98,39 @@ export class UserQueriesRepo implements UserQueriesRepoI {
     };
   }
 
-  listWishlistProducts = async (id) => {
-    const docs = await this.collection
+  listWishlistProducts = async (id: string) => {
+    const doc = await this.collection
       .aggregate([
         {
-          $match: {
-            _id: id,
-          },
+          $match: { _id: id },
         },
-        { $unwind: '$wishlist' },
-        { $replaceRoot: { newRoot: '$wishlist' } },
         {
           $lookup: {
             from: 'products',
-            localField: 'product',
+            localField: 'wishlist',
             foreignField: '_id',
-            as: 'product',
-          },
-        },
-        {
-          $addFields: {
-            product: {
-              $arrayElemAt: ['$product', 0],
-            },
-          },
-        },
-        { $replaceRoot: { newRoot: '$product' } },
-
-        {
-          $lookup: {
-            from: 'platforms',
-            localField: 'platform',
-            foreignField: '_id',
-            as: 'platform',
-          },
-        },
-        {
-          $addFields: {
-            platform: {
-              $arrayElemAt: ['$platform', 0],
-            },
+            pipeline: [
+              {
+                $lookup: {
+                  from: 'platforms',
+                  localField: 'platform',
+                  foreignField: '_id',
+                  as: 'platform',
+                },
+              },
+              {
+                $unwind: {
+                  path: '$platform',
+                  preserveNullAndEmptyArrays: true,
+                },
+              },
+            ],
+            as: 'wishlist',
           },
         },
       ])
-      .toArray();
+      .next();
 
-    return ProductMapper.toDtoList(docs);
+    return ProductMapper.toDtoList(doc.wishlist);
   };
 }

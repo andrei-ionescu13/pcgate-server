@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
 import { RegisterErrors, RegisterUseCase } from './registerUseCase';
 import { RegisterRequestDto } from './registerRequestDto';
+import { zodRequestValidationError } from '../../../../zodErrors';
+import * as z from 'zod';
 
 export class RegisterController extends BaseController {
   constructor(private useCase: RegisterUseCase) {
@@ -10,11 +12,21 @@ export class RegisterController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const body = req.body;
-    const dto: RegisterRequestDto = {
-      email: body.email,
-      password: body.password,
-    };
+    const schema = z.object({
+      email: z.email(),
+      password: z.string(),
+    });
+
+    const validation = schema.safeParse({
+      email: req.body.email,
+      password: req.body.password,
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto: RegisterRequestDto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);
@@ -31,7 +43,8 @@ export class RegisterController extends BaseController {
         }
       }
 
-      return this.ok(res);
+      const id = result.value;
+      return this.ok(res, id);
     } catch (error) {
       console.log(error);
       return this.fail(res, error);

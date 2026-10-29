@@ -22,6 +22,8 @@ import { genreRoutes } from './modules/genre/routes';
 import { featureRoutes } from './modules/feature/routes';
 import { currencyRoutes } from './modules/currency/routes';
 import { developerRoutes } from './modules/developer/routes';
+import { dealRoutes } from './modules/deals/routes';
+import { userRoutes } from './modules/user/routes';
 
 const port = PORT || 5000;
 const app = express();
@@ -48,6 +50,8 @@ const run = async () => {
 
   app.use(express.json());
 
+  app.use(reviewRoutes);
+  app.use(userRoutes);
   app.use('/auth', authRoutes);
   app.use('/keys', keyRoutes);
   app.use('/operating-systems', operatingSystemRoutes);
@@ -61,14 +65,15 @@ const run = async () => {
   app.use('/genres', genreRoutes);
   app.use('/publishers', publisherRoutes);
   app.use('/products', productRoutes);
-  app.use('/reviews', reviewRoutes);
   app.use('/collections', collectionRoutes);
   app.use('/platforms', platformRoutes);
   app.use('/orders', orderRoutes);
   app.use('/orders', orderRoutes);
   app.use('/promo-codes', couponRoutes);
+  app.use('/deals', dealRoutes);
 
   app.use((error, req, res, next) => {
+    console.log(req);
     if (error) {
       console.log(error.message);
       const { status, message } = error;

@@ -46,22 +46,19 @@ interface CreateUserProps
     | 'reviews'
     | 'wishlist'
     | 'couponsUsed'
+    | 'cart'
+    | 'library'
   > {}
 
 export class User {
   constructor(private readonly props: UserProps) {}
 
   public static create(props: CreateUserProps): Result<User, DomainValidationError> {
+    console.log(props);
     const schema = z.object({
       authProvider: z.enum(['credentials', 'google']),
-      createdAt: z.date(),
-      updatedAt: z.date(),
-      orders: z.array(z.string()),
-      activeOrders: z.array(z.string()),
-      ordersCount: z.number(),
-      totalSpend: z.number(),
-      reviews: z.array(z.string()),
       passwordHash: z.string().nullable(),
+      avatar: z.string(),
     });
 
     const result = schema.safeParse(props);
@@ -70,12 +67,14 @@ export class User {
       return Result.fail(zodDomainValidationError(result.error));
     }
 
+    const id = uuid7();
+
     return Result.ok(
       new User({
         ...props,
         createdAt: new Date(),
         updatedAt: null,
-        _id: uuid7(),
+        _id: id,
         orders: [],
         activeOrders: [],
         coupons: [],
@@ -84,6 +83,8 @@ export class User {
         reviews: [],
         wishlist: [],
         couponsUsed: [],
+        cart: Cart.createDefault(id),
+        library: [],
       }),
     );
   }
@@ -111,7 +112,7 @@ export class User {
       return Result.fail(new DomainValidationError('Review not found'));
     }
 
-    this.props.reviews.slice(index, 1);
+    this.props.reviews.splice(index, 1);
     return Result.ok();
   };
 
@@ -122,7 +123,7 @@ export class User {
       return Result.fail(new DomainValidationError('Product not found'));
     }
 
-    this.props.wishlist.slice(index, 1);
+    this.props.wishlist.splice(index, 1);
     return Result.ok();
   }
 
@@ -168,11 +169,34 @@ export class User {
     return this.props.library.map((item) => item.key).includes(key);
   }
 
+  public activate() {
+    if (this.isActive) {
+      return Result.fail(new DomainValidationError('User already activated'));
+    }
+
+    if (this.isBanned) {
+      return Result.fail(new DomainValidationError('User is banned'));
+    }
+
+    const status = UserStatus.createUnsafe('active');
+    this.props.status = status;
+
+    return Result.ok();
+  }
+
+  get isActive() {
+    return this.status.value === 'active';
+  }
+
+  get isBanned() {
+    return this.status.value === 'banned';
+  }
+
   get email() {
     return this.props.email;
   }
 
-  get password() {
+  get passwordHash() {
     return this.props.passwordHash;
   }
 
@@ -226,5 +250,17 @@ export class User {
 
   get couponsUsed() {
     return this.props.couponsUsed;
+  }
+
+  get authProvider() {
+    return this.props.authProvider;
+  }
+
+  get library() {
+    return this.props.library;
+  }
+
+  get wishlist() {
+    return this.props.wishlist;
   }
 }

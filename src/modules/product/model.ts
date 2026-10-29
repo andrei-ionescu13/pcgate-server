@@ -1,13 +1,19 @@
 import { AssetDoc } from '../../asset';
 import { MetaDoc } from '../../meta';
+import { DeveloperDoc } from '../developer/model';
+import { FeatureDoc } from '../feature/model';
+import { GenreDoc } from '../genre/model';
+import { OperatingSystemDoc } from '../operatingSystem/model';
+import { PlatformDoc } from '../platform/model';
+import { PublisherDoc } from '../publisher/model';
 
 type Status = 'draft' | 'published' | 'archived';
 
 export interface ProductDoc {
   _id: string;
   cover: AssetDoc;
+  allImages: AssetDoc[];
   images: AssetDoc[];
-  selectedImages: AssetDoc[];
   videos: string[];
   status: Status;
   title: string;
@@ -40,4 +46,18 @@ export interface ProductDoc {
   };
   reviews: string[];
   discount: string | null;
+}
+
+export interface ProductFullPopulatedDoc
+  extends Omit<ProductDoc, 'genres' | 'publisher' | 'platform' | 'developers' | 'os' | 'features'> {
+  genres: GenreDoc[];
+  publisher: PublisherDoc;
+  platform: PlatformDoc;
+  developers: DeveloperDoc[];
+  os: OperatingSystemDoc[];
+  features: FeatureDoc[];
+}
+
+export interface ProductPopulatedDoc extends Omit<ProductDoc, 'platform'> {
+  platform: PlatformDoc;
 }

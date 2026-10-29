@@ -3,17 +3,21 @@ import { CartLineItem } from './domain/cartLineItem';
 import { Price } from '../orders/domain/price';
 import { CartLineItemDto, CartLineItemMapper } from './cartLineItemMapper';
 import { Cart } from './domain/cart';
-import { CartDoc } from './model';
+import { CartDoc, CartPopulatedDoc } from './model';
+import { Product } from '../product/domain/product';
+import { ProductDto } from '../product/productMapper';
 
 export interface CartDto {
   coupon: string | null;
-  currency: string;
   discounts: string[];
   itemCount: number;
   items: CartLineItemDto[];
   originalTotalPrice: number;
   totalDiscount: number;
   totalPrice: number;
+  hasPriceChanged?: boolean;
+  hasQuantityChanged?: boolean;
+  hasUnavailable?: boolean;
 }
 
 export class CartMapper {
@@ -25,7 +29,6 @@ export class CartMapper {
     const lineItems = CartLineItemMapper.toDomainList(doc.items);
     const cart = Cart.reconstitute({
       coupon: doc.coupon,
-      currency: doc.currency,
       discounts: doc.discounts,
       itemCount: doc.itemCount,
       items: lineItems,
@@ -38,10 +41,9 @@ export class CartMapper {
     return cart;
   }
 
-  public static toDto(doc: CartDoc): CartDto {
+  public static toDto(doc: CartPopulatedDoc): CartDto {
     return {
       coupon: doc.coupon,
-      currency: doc.currency,
       discounts: doc.discounts,
       itemCount: doc.itemCount,
       items: CartLineItemMapper.toDtoList(doc.items),
@@ -51,13 +53,27 @@ export class CartMapper {
     };
   }
 
-  public static domainToDto(entity: Cart): CartDto {
+  public static domainToDto(entity: Cart, products: ProductDto[]): CartDto {
     return {
       coupon: entity.coupon,
-      currency: entity.currency,
       discounts: entity.discounts,
       itemCount: entity.itemCount,
-      items: CartLineItemMapper.domainToDtoList(entity.items),
+      items: CartLineItemMapper.domainToDtoList(entity.items, products),
+      originalTotalPrice: entity.originalTotalPrice.value,
+      totalDiscount: entity.totalDiscount.value,
+      totalPrice: entity.totalPrice.value,
+      hasPriceChanged: entity.hasPriceChanged,
+      hasQuantityChanged: entity.hasQuantityChanged,
+      hasUnavailable: entity.hasUnavailable,
+    };
+  }
+
+  static toPersistence(entity: Cart): CartDoc {
+    return {
+      coupon: entity.coupon,
+      discounts: entity.discounts,
+      itemCount: entity.itemCount,
+      items: CartLineItemMapper.toPersistenceList(entity.items),
       originalTotalPrice: entity.originalTotalPrice.value,
       totalDiscount: entity.totalDiscount.value,
       totalPrice: entity.totalPrice.value,

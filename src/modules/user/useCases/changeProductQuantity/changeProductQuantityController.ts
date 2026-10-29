@@ -7,6 +7,8 @@ import {
   ChangeProductQuantityErrors,
   ChangeProductQuantityUseCase,
 } from './changeProductQuantityUseCase';
+import * as z from 'zod';
+import { zodRequestValidationError } from '../../../../zodErrors';
 
 export class ChangeProductQuantityController extends BaseController {
   constructor(private useCase: ChangeProductQuantityUseCase) {
@@ -15,14 +17,25 @@ export class ChangeProductQuantityController extends BaseController {
   }
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
-    const body = req.body;
-    const dto: ChangeProductQuantityRequestDto = {
+    const schema = z.object({
+      userId: z.uuidv7(),
+      currency: z.string().length(3),
+      productId: z.uuidv7(),
+      quantity: z.coerce.number(),
+    });
+
+    const validation = schema.safeParse({
       userId: req.user,
       currency: req.cookies?.currency,
-      productId: body.productId,
-      quantity: Number.parseInt(body?.quantity),
-    };
+      productId: req.body.productId,
+      quantity: Number.parseInt(req.body?.quantity),
+    });
 
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto: ChangeProductQuantityRequestDto = validation.data;
     try {
       const result = await this.useCase.execute(dto);
 

@@ -6,6 +6,9 @@ import {
   RemoveProductFromWishlistErrors,
   RemoveProductFromWishlistUseCase,
 } from './removeProductFromWishlistUseCase';
+import * as z from 'zod';
+import { zodRequestValidationError } from '../../../../zodErrors';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 
 export class RemoveProductFromWishlistController extends BaseController {
   constructor(private useCase: RemoveProductFromWishlistUseCase) {
@@ -14,26 +17,34 @@ export class RemoveProductFromWishlistController extends BaseController {
   }
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
-    const dto: RemoveProductFromWishlistRequestDto = {
+    const schema = z.object({
+      productId: z.uuidv7(),
+      userId: z.uuidv7(),
+    });
+
+    const validation = schema.safeParse({
       productId: req.body.productId,
       userId: req.user,
-    };
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto: RemoveProductFromWishlistRequestDto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);
 
-      if (result.isLeft()) {
-        const error = result.value;
+      if (result.isErr()) {
+        const error = result.error;
 
         switch (error.constructor) {
-          case RemoveProductFromWishlistErrors.UserNotFound:
-            return this.notFound(res, error.getValue().message);
-
-          case RemoveProductFromWishlistErrors.ProductNotFound:
-            return this.notFound(res, error.getValue().message);
+          case UseCaseErrors.NotFound:
+            return this.notFound(res, error.message);
 
           case RemoveProductFromWishlistErrors.ProductNotWishlisted:
-            return this.forbidden(res, error.getValue().message);
+            return this.forbidden(res, error.message);
 
           default:
             return this.fail(res, error);

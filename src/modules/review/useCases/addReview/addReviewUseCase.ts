@@ -1,4 +1,3 @@
-import { ProductRepo } from '../../../product/ProductRepo';
 import { ReviewContent } from '../../domain/reviewContent';
 import { ReviewRating } from '../../domain/reviewRating';
 import { ReviewStatus } from '../../domain/reviewStatus';
@@ -77,7 +76,7 @@ export class AddReviewUseCase implements UseCase<AddReviewRequestDto, Response> 
         product: request.productId,
         rating: ratingOrError.value,
         status: statusOrError.value,
-        user: request.productId,
+        user: request.userId,
       };
 
       const reviewOrError = Review.create(props);

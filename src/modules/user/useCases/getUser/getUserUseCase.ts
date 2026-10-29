@@ -3,7 +3,6 @@ import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
 import { UserQueriesRepoI } from '../../repo/user/queries';
 import { UserDto } from '../../userMapper';
-import { UserRepo } from '../../UserRepo';
 import { GetUserRequestDto } from './getUserRequestDto';
 
 type Response = Result<UserDto, UseCaseErrors.UnexpectedError>;

@@ -1,5 +1,5 @@
 export interface ListDealProductsBySlugRequestDto {
   slug: string;
-  page: number;
+  page?: number;
   currency?: string;
 }

@@ -1,9 +1,11 @@
 import { Response } from 'express';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
+import { UseCaseErrors } from '../../../../useCaseErrors';
+import { zodRequestValidationError } from '../../../../zodErrors';
+import * as z from 'zod';
 import { SearchUserReviewsRequestDto } from './SearchUserReviewsRequestDto';
 import { SearchUserReviewsUseCase } from './SearchUserReviewsUseCase';
-import { UseCaseErrors } from '../../../../useCaseErrors';
 
 export class SearchUserReviewsController extends BaseController {
   constructor(private useCase: SearchUserReviewsUseCase) {
@@ -13,12 +15,25 @@ export class SearchUserReviewsController extends BaseController {
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
     const query = req.query;
-    const dto: SearchUserReviewsRequestDto = {
-      keyword: query.keyword as string,
-      limit: query?.limit ? Number.parseInt(query.limit as string) : undefined,
-      page: query?.page ? Number.parseInt(query.page as string) : undefined,
+    const schema = z.object({
+      userId: z.uuidv7(),
+      keyword: z.string().optional(),
+      page: z.coerce.number().optional(),
+      limit: z.coerce.number().optional(),
+    });
+
+    const validation = schema.safeParse({
+      keyword: query.keyword,
+      limit: query.limit,
+      page: query.page,
       userId: req.user,
-    };
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto: SearchUserReviewsRequestDto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

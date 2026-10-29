@@ -3,7 +3,7 @@ import { getDealController } from './useCases/getDeal';
 import { listDealsController } from './useCases/listDeals';
 import { listDealProductsBySlugController } from './useCases/listCollectionProductsBySlug';
 
-const dealRoutes = express.Router();
+export const dealRoutes = express.Router();
 
 dealRoutes.get('/:slug', (req: Request, res: Response) => getDealController.execute(req, res));
 dealRoutes.get('/:slug/products', (req: Request, res: Response) =>

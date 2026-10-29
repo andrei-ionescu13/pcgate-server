@@ -1,4 +1,3 @@
-import { ProductRepo } from '../../../product/ProductRepo';
 import { ProductQueriesRepo } from '../../../product/repo/queries';
 import { Mongo } from '../../../../mongo';
 import { UserCommandsRepo } from '../../repo/user/commands';

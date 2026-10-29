@@ -1,5 +1,5 @@
 import { Collection } from 'mongodb';
-import { ReviewDoc } from '../model';
+import { ProductReviewDoc, ReviewDoc } from '../model';
 import { ReviewDto, ReviewMapper } from '../reviewMapper';
 
 export interface ReviewQueriesRepoI {
@@ -10,13 +10,17 @@ export interface ReviewQueriesRepoI {
     userId: string,
     query: any,
   ) => Promise<{ reviews: ReviewDto[]; count: number }>;
+  searchProductReviews: (
+    userId: string,
+    query: any,
+  ) => Promise<{ reviews: ProductReviewDoc[]; count: number }>;
 }
 
 export class ReviewQueriesRepo implements ReviewQueriesRepoI {
   constructor(private collection: Collection<ReviewDoc>) {}
 
   async getReview(id: string) {
-    const doc = this.collection.find({ _id: id });
+    const doc = await this.collection.findOne({ _id: id });
     if (!doc) return null;
 
     return ReviewMapper.toDto(doc);
@@ -98,6 +102,55 @@ export class ReviewQueriesRepo implements ReviewQueriesRepoI {
 
     return {
       reviews: ReviewMapper.toDtoList(result.reviews),
+      count: result.count,
+    };
+  }
+
+  async searchProductReviews(productId: string, query: any) {
+    const { page = 1, limit } = query;
+
+    const [result] = await this.collection
+      .aggregate([
+        {
+          $match: {
+            product: productId,
+            status: 'published',
+          },
+        },
+        {
+          $facet: {
+            reviews: [
+              { $skip: (page - 1) * limit },
+              { $limit: limit },
+              {
+                $lookup: {
+                  from: 'users',
+                  localField: 'user',
+                  foreignField: '_id',
+                  as: 'user',
+                },
+              },
+              {
+                $unwind: '$user',
+              },
+            ],
+            count: [
+              {
+                $count: 'count',
+              },
+            ],
+          },
+        },
+        {
+          $addFields: {
+            count: { $ifNull: [{ $arrayElemAt: ['$count.count', 0] }, 0] },
+          },
+        },
+      ])
+      .toArray();
+
+    return {
+      reviews: ReviewMapper.toProductReviewDtoList(result.reviews),
       count: result.count,
     };
   }

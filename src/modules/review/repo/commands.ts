@@ -13,7 +13,7 @@ export class ReviewCommandsRepo implements ReviewCommandsRepoI {
   constructor(private collection: Collection<ReviewDoc>) {}
 
   async save(review: Review) {
-    const persistence = ReviewMapper.topersistence(review);
+    const persistence = ReviewMapper.toPersistence(review);
     await this.collection.findOneAndUpdate(
       {
         _id: review._id,

@@ -25,16 +25,14 @@ export class Review {
 
   public static create(props: CreateReviewProps): Result<Review, DomainValidationError> {
     const schema = z.object({
-      userName: z.string(),
-      _id: z.string(),
       user: z.string(),
       product: z.string(),
-      createdAt: z.date(),
     });
 
     const result = schema.safeParse(props);
 
     if (result.error) {
+      console.log(result.error);
       return Result.fail(zodDomainValidationError(result.error));
     }
 

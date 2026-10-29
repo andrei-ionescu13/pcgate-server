@@ -11,7 +11,7 @@ export class ListNewReleasesController extends BaseController {
 
   executeImpl = async (req: Request, res: Response) => {
     const dto: ListNewReleasesRequestDto = {
-      currency: req.cookies.currency,
+      currency: req.cookies.currency || 'USD',
     };
 
     try {

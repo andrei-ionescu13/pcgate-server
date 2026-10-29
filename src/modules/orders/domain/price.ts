@@ -3,7 +3,6 @@ import { ValueObject } from '../../../valueObject';
 import * as z from 'zod';
 import { zodDomainValidationError } from '../../../zodErrors';
 import { DomainValidationError } from '../../blog/article/domain/status';
-import { OrderFulfillmentStatus } from './orderFulfillmentStatus';
 
 type PriceValue = number;
 
@@ -19,6 +18,10 @@ export class Price extends ValueObject<{ value: PriceValue }> {
     if (validation.error) return Result.fail(zodDomainValidationError(validation.error));
 
     return Result.ok(new Price({ value }));
+  }
+
+  static createUnsafe(value: PriceValue): Price {
+    return new Price({ value });
   }
 
   static reconstitute(value: PriceValue): Price {

@@ -1,11 +1,9 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
-import { ProductRepo } from '../../../product/ProductRepo';
 import { ProductQueriesRepoI } from '../../../product/repo/queries';
 import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
 import { UseCaseError } from '../../../../useCaseError';
 import { UserCommandsRepo, UserCommandsRepoI } from '../../repo/user/commands';
-import { UserRepo } from '../../UserRepo';
 import { RemoveProductFromWishlistRequestDto } from './removeProductFromWishlistRequestDto';
 
 export namespace RemoveProductFromWishlistErrors {
@@ -41,7 +39,7 @@ export class RemoveProductFromWishlistUseCase
       }
 
       const removeResult = user.removeProductFromWishlist(product._id);
-      if (removeResult.isErr) {
+      if (removeResult.isErr()) {
         return Result.fail(new RemoveProductFromWishlistErrors.ProductNotWishlisted());
       }
 

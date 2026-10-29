@@ -1,9 +1,11 @@
-import { Request, Response } from 'express';
-import { AppError } from '../../../../useCaseErrors';
+import { Response } from 'express';
+import { UseCaseErrors } from '../../../../useCaseErrors';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
 import { AddProductToCartRequestDto } from './addProductToCartRequestDto';
 import { AddProductToCartErrors, AddProductToCartUseCase } from './addProductToCartUseCase';
+import { zodRequestValidationError } from '../../../../zodErrors';
+import * as z from 'zod';
 
 export class AddProductToCartController extends BaseController {
   constructor(private useCase: AddProductToCartUseCase) {
@@ -12,32 +14,43 @@ export class AddProductToCartController extends BaseController {
   }
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
-    const dto: AddProductToCartRequestDto = {
+    const schema = z.object({
+      userId: z.uuidv7(),
+      productId: z.uuidv7(),
+      currency: z.string().length(3).optional().default('USD'),
+    });
+
+    const validation = schema.safeParse({
       userId: req.user,
       productId: req.body.productId,
-      currency: req.cookies.currency || 'USD',
-    };
+      currency: req.cookies.currency,
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto: AddProductToCartRequestDto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);
 
-      if (result.isLeft()) {
-        const error = result.value;
+      if (result.isErr()) {
+        const error = result.error;
 
         switch (error.constructor) {
           case UseCaseErrors.NotFound:
-            return this.notFound(res, error.getErrorValue().message);
+            return this.notFound(res, error.message);
 
           case AddProductToCartErrors.ProductNotAvailableError:
-            return this.forbidden(res, error.getErrorValue().message);
+            return this.forbidden(res, error.message);
 
           default:
             return this.fail(res, error);
         }
       }
 
-      const cart = result.value.getValue();
-
+      const cart = result.value;
       return this.ok(res, cart);
     } catch (error) {
       console.log(error);

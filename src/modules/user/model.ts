@@ -1,7 +1,17 @@
+import { KeyDoc } from '../key/model';
+import { ProductDoc, ProductPopulatedDoc } from '../product/model';
+
 export interface LibraryItemDoc {
   product: string;
-  createdAt: string;
+  createdAt: Date;
   key: string;
+  _id: string;
+}
+
+export interface LibraryPupulatedFullDoc {
+  product: ProductPopulatedDoc;
+  createdAt: Date;
+  key: KeyDoc;
   _id: string;
 }
 
@@ -17,15 +27,22 @@ export interface CartLineItemDoc {
   coupon: string;
 }
 
+export interface CartLineItemPopulatedDoc extends Omit<CartLineItemDoc, 'product'> {
+  product: ProductPopulatedDoc;
+}
+
 export interface CartDoc {
   coupon: string | null;
-  currency: string;
   discounts: string[];
   itemCount: number;
   items: CartLineItemDoc[];
   originalTotalPrice: number;
   totalDiscount: number;
   totalPrice: number;
+}
+
+export interface CartPopulatedDoc extends Omit<CartDoc, 'items'> {
+  items: CartLineItemPopulatedDoc[];
 }
 
 type AuthProvider = 'credentials' | 'google';
@@ -37,11 +54,10 @@ export interface UserDoc {
   cart: CartDoc;
   library: LibraryItemDoc[];
   email: string;
-  password: string;
-  createdAt: string;
+  passwordHash: string;
+  createdAt: Date;
   status: any;
-  previousStatus: any;
-  updatedAt: string;
+  updatedAt: Date;
   orders: string[];
   activeOrders: string[];
   ordersCount: number;

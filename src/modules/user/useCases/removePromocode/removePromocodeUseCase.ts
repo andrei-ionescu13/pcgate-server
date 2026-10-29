@@ -1,16 +1,18 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Result } from '../../../../result';
-import { CartService } from '../../../services/cartService';
 import { UseCase } from '../../../../use-case';
 import { CartDto } from '../../cartMappper';
 import { UserCommandsRepoI } from '../../repo/user/commands';
-import { UserRepo } from '../../UserRepo';
 import { RemovecouponRequestDto } from './RemovePromocodeRequestDto';
+import { ProductCommandsRepo } from '../../../product/repo/commands';
 
 type Response = Result<any, UseCaseErrors.UnexpectedError | UseCaseErrors.NotFound>;
 
 export class RemovecouponUseCase implements UseCase<RemovecouponRequestDto, Response> {
-  constructor(private userCommandsRepo: UserCommandsRepoI, private cartService: CartService) {}
+  constructor(
+    private userCommandsRepo: UserCommandsRepoI,
+    private productCommandsRepo: ProductCommandsRepo,
+  ) {}
 
   execute = async (request: RemovecouponRequestDto): Promise<Response> => {
     const { userId } = request;
@@ -22,9 +24,10 @@ export class RemovecouponUseCase implements UseCase<RemovecouponRequestDto, Resp
       }
 
       let cart = user.cart;
-      cart.removeCoupon();
-      cart = await this.cartService.updateCartProducts(cart);
-      cart = this.cartService.calculateCart(cart);
+      const products = await this.productCommandsRepo.listProductsByIds(
+        cart.items.map((item) => item.product),
+      );
+      cart.removeCoupon(products);
 
       await this.userCommandsRepo.save(user);
       return Result.ok(cart);

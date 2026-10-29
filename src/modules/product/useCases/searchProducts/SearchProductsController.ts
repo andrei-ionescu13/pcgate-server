@@ -1,8 +1,10 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
-import { toArray } from '../../../../utils/to-array';
+import { toArray } from '../../../../utils/toArray';
 import { SearchProductsRequestDto } from './SearchProductsRequestDto';
 import { SearchProductsUseCase } from './SearchProductsUseCase';
+import { zodRequestValidationError } from '../../../../zodErrors';
+import * as z from 'zod';
 
 export class SearchProductsController extends BaseController {
   constructor(private useCase: SearchProductsUseCase) {
@@ -12,21 +14,43 @@ export class SearchProductsController extends BaseController {
 
   executeImpl = async (req: Request, res: Response) => {
     const query = req.query;
-    const dto: SearchProductsRequestDto = {
-      genres: toArray(query?.genres),
-      keyword: query?.keyword as string,
-      limit: query?.limit ? Number.parseInt(query.limit as string) : undefined,
-      os: query?.os ? (query.os as string).split(',') : [],
-      page: query?.page ? Number.parseInt(query.page as string) : undefined,
-      platforms: toArray(query?.platforms),
-      features: toArray(query?.features),
-      developers: toArray(query?.developers),
-      price_max: query?.price_max ? Number.parseFloat(query.price_max as string) : undefined,
-      price_min: query?.price_min ? Number.parseFloat(query.price_min as string) : undefined,
-      sortBy: query?.sortBy as string,
-      publishers: toArray(query?.publishers),
+    const schema = z.object({
+      genres: z.preprocess(toArray, z.array(z.string()).optional()),
+      keyword: z.string().optional(),
+      limit: z.coerce.number().optional(),
+      os: z.preprocess(toArray, z.array(z.string()).optional()),
+      page: z.coerce.number().optional(),
+      platforms: z.preprocess(toArray, z.array(z.string()).optional()),
+      features: z.preprocess(toArray, z.array(z.string()).optional()),
+      developers: z.preprocess(toArray, z.array(z.string()).optional()),
+      price_max: z.coerce.number().optional(),
+      price_min: z.coerce.number().optional(),
+      sortBy: z.string().optional(),
+      publishers: z.preprocess(toArray, z.array(z.string()).optional()),
+      currency: z.string().length(3).optional(),
+    });
+
+    const validation = schema.safeParse({
+      genres: query.genres,
+      keyword: query.keyword,
+      limit: query.limit,
+      os: query.os,
+      page: query.page,
+      platforms: query.platforms,
+      features: query.features,
+      developers: query.developers,
+      price_max: query.price_max,
+      price_min: query.price_min,
+      sortBy: query.sortBy,
+      publishers: query.publishers,
       currency: req.cookies.currency,
-    };
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto: SearchProductsRequestDto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

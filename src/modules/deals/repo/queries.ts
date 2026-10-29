@@ -66,7 +66,7 @@ export class DealQueriesRepo implements DealQueriesRepoI {
   async listDealProductsBySlug(query: ListDealProductsBySlugQuery) {
     const { slug, page, limit } = query;
     const docs = [];
-    const cursor = this.collection.aggregate([
+    const cursor = this.collection.aggregate<DealDoc>([
       {
         $match: {
           slug,
@@ -104,7 +104,7 @@ export class DealQueriesRepo implements DealQueriesRepoI {
     }
 
     return {
-      products: ProductMapper.toDomainList(docs),
+      products: ProductMapper.toDtoList(docs),
       hasNext: await cursor.hasNext(),
     };
   }

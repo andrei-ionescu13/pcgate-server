@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
 import { ListDealProductsBySlugRequestDto } from './ListCollectionProductsBySlugRequestDto';
 import { ListDealProductsBySlugUseCase } from './ListCollectionProductsBySlugUseCase';
+import * as z from 'zod';
+import { zodRequestValidationError } from '../../../../zodErrors';
 
 export class ListDealProductsBySlugController extends BaseController {
   constructor(private useCase: ListDealProductsBySlugUseCase) {
@@ -10,11 +12,23 @@ export class ListDealProductsBySlugController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const dto: ListDealProductsBySlugRequestDto = {
-      page: req.query.page ? Number.parseInt(req.query.page as string) : 0,
+    const schema = z.object({
+      page: z.coerce.number().optional(),
+      slug: z.string(),
+      currency: z.string().length(3).optional(),
+    });
+
+    const validation = schema.safeParse({
+      page: req.query.page,
       slug: req.params.slug,
       currency: req.cookies.currency,
-    };
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto: ListDealProductsBySlugRequestDto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

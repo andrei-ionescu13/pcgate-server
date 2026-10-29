@@ -12,22 +12,21 @@ export class DiscountCommandsRepo implements DiscountCommandsRepoI {
   constructor(private collection: Collection<DiscountDoc>) {}
 
   getActiveDiscountByProduct = async (productId: string): Promise<Discount | null> => {
+    console.log(productId);
     const doc = await this.collection
       .aggregate<DiscountDoc>([
         {
           $match: {
-            product: productId,
-            startDate: {
-              $lte: Date.now(),
-            },
+            products: productId,
+            startDate: { $lte: new Date() },
+            $or: [{ endDate: null }, { endDate: { $gt: new Date() } }],
           },
         },
       ])
       .next();
     if (!doc) return null;
 
-    const discount = DiscountMapper.toDomain(doc);
-    return discount;
+    return DiscountMapper.toDomain(doc);
   };
 
   getMultipleActiveDiscountsByProducts = async (productIds: string[]): Promise<Discount[]> => {
@@ -35,12 +34,9 @@ export class DiscountCommandsRepo implements DiscountCommandsRepoI {
       .aggregate<DiscountDoc>([
         {
           $match: {
-            product: {
-              $in: productIds,
-            },
-            startDate: {
-              $lte: Date.now(),
-            },
+            products: { $in: productIds },
+            startDate: { $lte: new Date() },
+            $or: [{ endDate: null }, { endDate: { $gt: new Date() } }],
           },
         },
       ])

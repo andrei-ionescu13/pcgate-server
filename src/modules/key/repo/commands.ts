@@ -1,4 +1,4 @@
-import { Collection, ObjectId } from 'mongodb';
+import { Collection } from 'mongodb';
 import { KeyMapper } from '../keyMapper';
 import { KeyDoc } from '../model';
 import { Key } from '../domain/key';

@@ -10,8 +10,8 @@ export interface TokenQueriesRepoI {
 export class TokenQueriesRepo implements TokenQueriesRepoI {
   constructor(private collection: Collection<TokenDoc>) {}
 
-  async findByTokenAndUser(token: string, user: string) {
-    const doc = await this.collection.findOne({ token, user });
+  async findByTokenAndUser(value: string, user: string) {
+    const doc = await this.collection.findOne({ value, user });
     if (!doc) return null;
 
     return TokenMapper.toDto(doc);

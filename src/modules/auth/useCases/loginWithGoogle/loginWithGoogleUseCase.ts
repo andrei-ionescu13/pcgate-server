@@ -69,8 +69,13 @@ export class LoginWithGoogleUseCase implements UseCase<LoginWithGoogleRequestDto
         await this.userCommandsRepo.save(user);
       }
 
-      const refreshToken = this.authService.generateRefreshToken(user);
-      const accessToken = this.authService.generateAccessToken(user);
+      const dto = {
+        _id: user._id,
+        avatar: user.avatar,
+        email: user.email.value,
+      };
+      const refreshToken = this.authService.generateRefreshToken(dto);
+      const accessToken = this.authService.generateAccessToken(dto);
       const expiresAt = new Date();
       expiresAt.setDate(expiresAt.getDate() + 7);
 

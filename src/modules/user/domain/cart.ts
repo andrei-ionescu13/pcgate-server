@@ -29,16 +29,15 @@ export namespace ApplyCouponErrors {
     }
   }
 
-  export class CouponNotAppliable extends DomainError {
+  export class CouponNotapplicable extends DomainError {
     constructor() {
-      super('Coupon not appliable');
+      super('Coupon not applicable');
     }
   }
 }
 
 interface CartProps {
   coupon: string | null;
-  currency: string;
   discounts: string[];
   itemCount: number;
   items: CartLineItem[];
@@ -93,6 +92,22 @@ export class Cart extends Entity<CartProps> {
     );
   }
 
+  public static createDefault(userId: string) {
+    return new Cart({
+      userId,
+      items: [],
+      coupon: null,
+      discounts: [],
+      itemCount: 0,
+      hasPriceChanged: false,
+      hasQuantityChanged: false,
+      hasUnavailable: false,
+      originalTotalPrice: Price.createUnsafe(0),
+      totalDiscount: Price.createUnsafe(0),
+      totalPrice: Price.createUnsafe(0),
+    });
+  }
+
   public static reconstitute(
     props: Omit<CartProps, 'hasPriceChanged' | 'hasQuantityChanged' | 'hasUnavailable'>,
   ) {
@@ -104,17 +119,15 @@ export class Cart extends Entity<CartProps> {
     });
   }
 
-  public removeCoupon() {
-    this.props.coupon = null;
-  }
-
   public removeItem(id: string) {
     const index = this.props.items.findIndex((item) => item._id === id);
     if (index === -1) {
       return Result.fail(new DomainValidationError('Item not found'));
     }
 
-    this.props.items.slice(index, 1);
+    this.props.items.splice(index, 1);
+    this.calculateCart();
+
     return Result.ok();
   }
 
@@ -125,6 +138,8 @@ export class Cart extends Entity<CartProps> {
     }
 
     this.props.items.push(item);
+    this.calculateCart();
+
     return Result.ok();
   }
 
@@ -145,7 +160,7 @@ export class Cart extends Entity<CartProps> {
         this.props.hasPriceChanged = true;
       }
 
-      if (!this.props.hasQuantityChanged && item.quantity) {
+      if (!this.props.hasQuantityChanged && item.isQuantityChanged) {
         this.props.hasQuantityChanged = true;
       }
     }
@@ -154,6 +169,7 @@ export class Cart extends Entity<CartProps> {
   }
 
   public calculateCart() {
+    // coupon should already be applied if it's the case
     this.props.itemCount = this.props.items.reduce((acc, item) => {
       acc += item.quantity.value;
       return acc;
@@ -224,7 +240,7 @@ export class Cart extends Entity<CartProps> {
     }
 
     if (!userHascoupon) {
-      return Result.fail(new ApplyCouponErrors.CouponNotAppliable());
+      return Result.fail(new ApplyCouponErrors.CouponNotapplicable());
     }
 
     let productHascoupon = false;
@@ -238,7 +254,7 @@ export class Cart extends Entity<CartProps> {
     }
 
     if (!productHascoupon) {
-      return Result.fail(new ApplyCouponErrors.CouponNotAppliable());
+      return Result.fail(new ApplyCouponErrors.CouponNotapplicable());
     }
 
     let totalPriceValue: number;
@@ -265,17 +281,17 @@ export class Cart extends Entity<CartProps> {
     this.calculateCart();
   }
 
-  convertPrices(
-    exchangeRates: Record<string, number>,
-    currency = 'USD',
-  ): Result<undefined, DomainValidationError> {
-    const rate = exchangeRates[currency];
+  public removeCoupon(products: Product[]) {
+    this.props.coupon = null;
+    this.syncProducts(products);
+    this.calculateCart();
+  }
+
+  convertPrices(rate = 1): Result<undefined, DomainValidationError> {
     const originalTotalPriceOrError = Price.create(this.props.originalTotalPrice.value * rate);
     const totalDiscountOrError = Price.create(this.props.totalDiscount.value * rate);
     const totalPriceOrError = Price.create(this.props.totalPrice.value * rate);
-    const itemsConversionResults = this.props.items.map((item) =>
-      item.convertPrices(exchangeRates, currency),
-    );
+    const itemsConversionResults = this.props.items.map((item) => item.convertPrices(rate));
     const combinedResult = Result.combine([
       originalTotalPriceOrError,
       totalDiscountOrError,
@@ -321,10 +337,6 @@ export class Cart extends Entity<CartProps> {
 
   get coupon() {
     return this.props.coupon;
-  }
-
-  get currency() {
-    return this.props.currency;
   }
 
   get discounts() {

@@ -1,7 +1,5 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { UserCommandsRepoI } from '../../../user/repo/user/commands';
-import { TokenRepo } from '../../../user/TokenRepo';
-import { UserRepo } from '../../../user/UserRepo';
 import { Result } from '../../../../result';
 import { AuthService } from '../../../../services/authService';
 import { UseCase } from '../../../../use-case';
@@ -54,7 +52,13 @@ export class GetNewAccesTokenUseCase implements UseCase<GetNewAccesTokenRequestD
       }
 
       const user = await this.userCommandsRepo.getUser(userId);
-      const accessToken = this.authService.generateAccessToken(user);
+
+      const dto = {
+        _id: user._id,
+        avatar: user.avatar,
+        email: user.email.value,
+      };
+      const accessToken = this.authService.generateAccessToken(dto);
 
       return Result.ok({ accessToken });
     } catch (error) {

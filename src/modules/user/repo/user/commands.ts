@@ -27,22 +27,9 @@ export class UserCommandsRepo implements UserCommandsRepoI {
       },
       {
         $addFields: {
-          wishlist: '$wishlist.product',
-        },
-      },
-      {
-        $addFields: {
           avatar: {
             $cond: [{ $gt: ['$avatar.url', null] }, '$avatar.url', '$avatar'],
           },
-        },
-      },
-      {
-        $project: {
-          avatar: 1,
-          cart: 1,
-          email: 1,
-          wishlist: 1,
         },
       },
     ];

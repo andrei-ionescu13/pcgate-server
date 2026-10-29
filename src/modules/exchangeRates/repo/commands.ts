@@ -2,11 +2,11 @@ import { Collection } from 'mongodb';
 import { ExchangeRatesDoc } from '../model';
 import { ExchangeRateDto, ExchangeRateMapper } from '../exchangeRateMapper';
 
-export interface ExchangeRatesQueriesRepoI {
+export interface ExchangeRatesCommandsRepoI {
   listAll: () => Promise<ExchangeRateDto[]>;
 }
 
-export class ExchangeRatesQueriesRepo implements ExchangeRatesQueriesRepoI {
+export class ExchangeRatesCommandsRepo implements ExchangeRatesCommandsRepoI {
   constructor(private collection: Collection<ExchangeRatesDoc>) {}
 
   async listAll() {

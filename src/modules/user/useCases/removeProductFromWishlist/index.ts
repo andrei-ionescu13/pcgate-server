@@ -1,9 +1,8 @@
 import { ProductQueriesRepo } from '../../../product/repo/queries';
 import { Mongo } from '../../../../mongo';
 import { UserCommandsRepo } from '../../repo/user/commands';
-import { UserRepo } from '../../UserRepo';
-import { RemoveProductFromWishlistController } from './RemoveProductFromWishlistController';
 import { RemoveProductFromWishlistUseCase } from './removeProductFromWishlistUseCase';
+import { RemoveProductFromWishlistController } from './removeProductFromWishlistController';
 
 const userCommandsRepo = new UserCommandsRepo(Mongo.getCollection('users'));
 const productQueriesRepo = new ProductQueriesRepo(Mongo.getCollection('products'));

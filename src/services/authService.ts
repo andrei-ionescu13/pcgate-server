@@ -1,25 +1,32 @@
 import jwt from 'jsonwebtoken';
 import { authConfig } from '../config';
+import { AssetDto } from '../assetMapper';
+
+interface UserDto {
+  _id: string;
+  email: string;
+  avatar: string | AssetDto;
+}
 
 export class AuthService {
-  generateRefreshToken = (user) => {
+  generateRefreshToken = (user: UserDto) => {
     return jwt.sign(
       {
-        userId: user._id,
+        _id: user._id,
         email: user.email,
-        avatar: user.avatar?.url || user.avatar,
+        avatar: user.avatar,
       },
       authConfig.refreshTokenSecret,
       { expiresIn: '7d' },
     );
   };
 
-  generateAccessToken = (user) => {
+  generateAccessToken = (user: UserDto) => {
     return jwt.sign(
       {
-        userId: user._id,
+        _id: user._id,
         email: user.email,
-        avatar: user.avatar?.url || user.avatar,
+        avatar: user.avatar,
       },
       authConfig.accessTokenSecret,
       { expiresIn: '1h' },

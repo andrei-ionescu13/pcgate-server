@@ -1,11 +1,8 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
-import { ProductRepo } from '../../../product/ProductRepo';
 import { Result } from '../../../../result';
-import { CartService } from '../../../services/cartService';
 import { UseCase } from '../../../../use-case';
 import { UserCommandsRepoI } from '../../repo/user/commands';
-import { UserRepo } from '../../UserRepo';
 import { RemoveProductFromCartRequestDto } from './removeProductFromCartRequestDto';
 
 type Response = Result<any, UseCaseErrors.NotFound | UseCaseErrors.UnexpectedError>;
@@ -16,7 +13,6 @@ export class RemoveProductFromCartUseCase
   constructor(
     private userCommandsRepo: UserCommandsRepoI,
     private exchangeRatesQueriesRepo: ExchangeRatesQueriesRepoI,
-    private cartService: CartService,
   ) {}
 
   execute = async (request: RemoveProductFromCartRequestDto): Promise<Response> => {
@@ -30,12 +26,10 @@ export class RemoveProductFromCartUseCase
 
       let cart = user.cart;
       cart.removeItem(itemId);
-      cart = await this.cartService.updateCartProducts(cart);
-      cart = this.cartService.calculateCart(cart);
 
       await this.userCommandsRepo.save(user);
-      const exchangeRates = await this.exchangeRatesQueriesRepo.listAll();
-      cart = this.cartService.convertCartPrices(cart, exchangeRates, currency);
+      const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
+      cart.convertPrices(exchangeRate.value);
       return Result.ok(cart);
     } catch (error) {
       console.log(error);

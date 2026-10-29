@@ -1,15 +1,13 @@
-import { CouponDto, CouponMapper } from '../coupon/couponMapper';
-import { DiscountDto, DiscountMapper } from '../discount/discountMapper';
-import { Product } from '../product/domain/product';
-import { ProductDto, ProductMapper } from '../product/productMapper';
 import { CartLineItem } from './domain/cartLineItem';
 import { Price } from '../orders/domain/price';
-import { OrderLineItemDoc } from '../orders/model';
-import { CartLineItemDoc } from './model';
+import { CartLineItemDoc, CartLineItemPopulatedDoc } from './model';
+import { ProductDto, ProductMapper } from '../product/productMapper';
+import { ProductPopulatedDoc } from '../product/model';
+import { Product } from '../product/domain/product';
 
 export interface CartLineItemDto {
   _id: string;
-  product: string;
+  product: ProductDto;
   finalLinePrice: number;
   finalPrice: number;
   originalPrice: number;
@@ -46,10 +44,10 @@ export class CartLineItemMapper {
     return docs.map((doc) => CartLineItemMapper.toDomain(doc));
   }
 
-  static toDto(doc: OrderLineItemDoc): CartLineItemDto {
+  static toDto(doc: CartLineItemPopulatedDoc): CartLineItemDto {
     return {
       _id: doc._id,
-      product: doc.product,
+      product: ProductMapper.toDto(doc.product),
       finalLinePrice: doc.finalLinePrice,
       finalPrice: doc.finalPrice,
       originalPrice: doc.originalPrice,
@@ -60,14 +58,14 @@ export class CartLineItemMapper {
     };
   }
 
-  static toDtoList(docs: OrderLineItemDoc[]): CartLineItemDto[] {
+  static toDtoList(docs: CartLineItemPopulatedDoc[]): CartLineItemDto[] {
     return docs.map((doc) => CartLineItemMapper.toDto(doc));
   }
 
-  static domainToDto(entity: CartLineItem): CartLineItemDto {
+  static domainToDto(entity: CartLineItem, productDto: ProductDto): CartLineItemDto {
     return {
       _id: entity._id,
-      product: entity.product,
+      product: productDto,
       finalLinePrice: entity.finalLinePrice.value,
       finalPrice: entity.finalPrice.value,
       originalPrice: entity.originalPrice.value,
@@ -78,7 +76,27 @@ export class CartLineItemMapper {
     };
   }
 
-  static domainToDtoList(entities: CartLineItem[]): CartLineItemDto[] {
-    return entities.map((entity) => CartLineItemMapper.domainToDto(entity));
+  static domainToDtoList(entities: CartLineItem[], productDtos: ProductDto[]): CartLineItemDto[] {
+    return entities.map((entity, index) =>
+      CartLineItemMapper.domainToDto(entity, productDtos[index]),
+    );
+  }
+
+  static toPersistence(entity: CartLineItem): CartLineItemDoc {
+    return {
+      _id: entity._id,
+      coupon: entity.coupon,
+      discount: entity.discount,
+      finalLinePrice: entity.finalLinePrice.value,
+      finalPrice: entity.finalPrice.value,
+      originalLinePrice: entity.originalLinePrice.value,
+      originalPrice: entity.originalPrice.value,
+      product: entity.product,
+      quantity: entity.quantity.value,
+    };
+  }
+
+  static toPersistenceList(entities: CartLineItem[]): CartLineItemDoc[] {
+    return entities.map((entity) => CartLineItemMapper.toPersistence(entity));
   }
 }

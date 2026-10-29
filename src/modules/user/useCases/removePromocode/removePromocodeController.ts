@@ -1,10 +1,10 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
-import { RemovecouponRequestDto } from './RemovePromocodeRequestDto';
 import { RemovecouponUseCase } from './RemovePromocodeUseCase';
+import { RemovecouponRequestDto } from './RemovePromocodeRequestDto';
 
-export class RemovecouponController extends BaseController {
+export class RemoveCouponController extends BaseController {
   constructor(private useCase: RemovecouponUseCase) {
     super();
     this.useCase = useCase;

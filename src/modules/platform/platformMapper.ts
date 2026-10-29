@@ -1,4 +1,5 @@
 import { AssetDto, AssetMapper } from '../../assetMapper';
+import { PlatformDoc } from './model';
 
 export interface PlatformDto {
   _id: string;
@@ -10,7 +11,7 @@ export interface PlatformDto {
 }
 
 export class PlatformMapper {
-  static toDto(entity: any): PlatformDto {
+  static toDto(entity: PlatformDoc): PlatformDto {
     return {
       _id: entity._id,
       name: entity.name,
@@ -21,7 +22,7 @@ export class PlatformMapper {
     };
   }
 
-  static toDtoList(entities: any[]): PlatformDto[] {
+  static toDtoList(entities: PlatformDoc[]): PlatformDto[] {
     return entities.map((entity) => this.toDto(entity));
   }
 }

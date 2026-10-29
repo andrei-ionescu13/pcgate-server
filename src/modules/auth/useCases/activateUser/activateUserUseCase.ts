@@ -34,7 +34,11 @@ export class ActivateUserUseCase implements UseCase<ActivateUserRequestDto, Resp
       }
 
       const user = await this.userCommandsRepo.getUser(userId);
-      user.activate();
+      const activationResult = user.activate();
+
+      if (activationResult.isErr()) {
+        return Result.fail(new UseCaseErrors.DomainValidation(activationResult.error.message));
+      }
 
       await this.userCommandsRepo.save(user);
       await this.tokenCommandsRepo.deleteToken(activationToken._id);

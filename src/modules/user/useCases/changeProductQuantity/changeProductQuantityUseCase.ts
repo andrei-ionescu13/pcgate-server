@@ -1,7 +1,6 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
 import { Quantity } from '../../../orders/domain/quantity';
-import { ProductRepo } from '../../../product/ProductRepo';
 import { ProductCommandsRepoI } from '../../../product/repo/commands';
 import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
@@ -80,8 +79,8 @@ export class ChangeProductQuantityUseCase
       cart.calculateCart();
 
       await this.userCommandsRepo.save(user);
-      const exchangeRates = await this.exchangeRatesQueriesRepo.listAll();
-      cart.convertPrices(exchangeRates, currency);
+      const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
+      cart.convertPrices(exchangeRate.value);
 
       return Result.ok(CartMapper.domainToDto(cart));
     } catch (error) {

@@ -23,7 +23,7 @@ import { getUserCartController } from './useCases/getUserCart';
 import { listUserWishlistProductsController } from './useCases/listUserWishlistProducts';
 import { removeProductFromCartController } from './useCases/removeProductFromCart';
 import { removeProductFromWishlistController } from './useCases/removeProductFromWishlist';
-import { removecouponController } from './useCases/removePromocode';
+import { removeCouponController } from './useCases/removePromocode';
 import { searchUserLibraryController } from './useCases/searchUserLibrary';
 
 export const userRoutes = express.Router();
@@ -124,5 +124,5 @@ userRoutes.put('/cart/quantity', verifyToken, (req: Request, res: Response) =>
 );
 
 userRoutes.delete('/cart/promo-code', verifyToken, (req: Request, res: Response) =>
-  removecouponController.execute(req, res),
+  removeCouponController.execute(req, res),
 );

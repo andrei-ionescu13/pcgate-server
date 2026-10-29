@@ -18,8 +18,6 @@ import { Price } from '../../orders/domain/price';
 interface ProductProps {
   _id: string;
   cover: Asset;
-  images: Asset[];
-  selectedImages: Asset[];
   videos: string[];
   status: ProductStatus;
   title: ProductTitle;
@@ -44,6 +42,8 @@ interface ProductProps {
   rating: ProductRating;
   reviews: string[];
   discount: string | null;
+  images: Asset[];
+  allImages: Asset[];
 }
 
 export interface ProductCreateProps
@@ -77,7 +77,7 @@ export class Product {
       return Result.fail(new DomainValidationError('Review not found'));
     }
 
-    this.props.reviews.slice(index, 1);
+    this.props.reviews.splice(index, 1);
     return Result.ok();
   }
 
@@ -86,12 +86,16 @@ export class Product {
   }
 
   public applyDiscount(discount: Discount): Result<undefined, DomainValidationError> {
+    if (!discount) {
+      return Result.fail(new DomainValidationError('Discount does not exist'));
+    }
+
     if (!discount.isActive) {
       return Result.fail(new DomainValidationError('Discount is not active'));
     }
 
     if (!discount.products.includes(this.props._id)) {
-      return Result.fail(new DomainValidationError('Discount not appliable for this product'));
+      return Result.fail(new DomainValidationError('Discount not applicable on this product'));
     }
 
     let updatedPriceOrError: Result<ProductPrice, DomainValidationError>;
@@ -137,14 +141,6 @@ export class Product {
 
   get cover() {
     return this.props.cover;
-  }
-
-  get images() {
-    return this.props.images;
-  }
-
-  get selectedImages() {
-    return this.props.selectedImages;
   }
 
   get videos() {
@@ -245,5 +241,13 @@ export class Product {
 
   get isUnavailable() {
     return this.props.keys.length === 0;
+  }
+
+  get images() {
+    return this.props.images;
+  }
+
+  get allImages() {
+    return this.props.allImages;
   }
 }

@@ -8,12 +8,13 @@ import { ProductCommandsRepoI } from '../../repo/commands';
 import { ProductQueriesRepoI } from '../../repo/queries';
 import { GetProductBySlugRequestDto } from './getProductBySlugRequestDto';
 import { ProductPricesConverter } from '../../../../productPricesConverter';
+import { ProductDisplayPriceCalculator } from '../../../../productDiscountApplier';
 
 type Response = Result<ProductDto | null, UseCaseErrors.NotFound | UseCaseErrors.UnexpectedError>;
 
 export class GetProductBySlugUseCase implements UseCase<GetProductBySlugRequestDto, Response> {
   constructor(
-    private productCommandsRepo: ProductCommandsRepoI,
+    private productQueriesRepo: ProductQueriesRepoI,
     private discountCommandsRepo: DiscountCommandsRepoI,
     private exchangeRatesQueriesRepo: ExchangeRatesQueriesRepoI,
   ) {}
@@ -22,17 +23,14 @@ export class GetProductBySlugUseCase implements UseCase<GetProductBySlugRequestD
     const { slug, currency } = request;
 
     try {
-      const product = await this.productCommandsRepo.getProductBySlug(slug);
+      let product = await this.productQueriesRepo.getProductBySlug(slug);
       if (!product) {
         return Result.fail(new UseCaseErrors.NotFound('Product not found'));
       }
 
       const discount = await this.discountCommandsRepo.getActiveDiscountByProduct(product._id);
       if (discount) {
-        const result = product.applyDiscount(discount);
-        if (result.isErr()) {
-          return Result.fail(new UseCaseErrors.DomainValidation(result.error.message));
-        }
+        product = ProductDisplayPriceCalculator.apply(product, discount);
       }
 
       const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);

@@ -1,5 +1,4 @@
 import { ExchangeRatesQueriesRepo } from '../../../exchangeRates/repo/queries';
-import { CartService } from '../../../services/cartService';
 import { ChangeProductQuantityController } from './changeProductQuantityController';
 import { ChangeProductQuantityUseCase } from './changeProductQuantityUseCase';
 import { UserCommandsRepo } from '../../repo/user/commands';
@@ -12,13 +11,10 @@ const exchangeRatesQueriesRepo = new ExchangeRatesQueriesRepo(
   Mongo.getCollection('exchange_rates'),
 );
 
-const cartService = new CartService();
-
 const changeProductQuantityUseCase = new ChangeProductQuantityUseCase(
   userCommandsRepo,
   productCommandsRepo,
   exchangeRatesQueriesRepo,
-  cartService,
 );
 export const changeProductQuantityController = new ChangeProductQuantityController(
   changeProductQuantityUseCase,

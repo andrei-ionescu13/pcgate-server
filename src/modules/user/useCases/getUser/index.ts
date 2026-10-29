@@ -1,6 +1,5 @@
 import { Mongo } from '../../../../mongo';
 import { UserQueriesRepo } from '../../repo/user/queries';
-import { UserRepo } from '../../UserRepo';
 import { GetUserController } from './getUserController';
 import { GetUserUseCase } from './getUserUseCase';
 

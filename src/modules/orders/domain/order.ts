@@ -26,7 +26,10 @@ export interface OrderProps {
   stripeId: string;
 }
 
-export interface CreateOrderProps extends Omit<OrderProps, 'createdAt' | 'updatedAt' | '_id'> {}
+export interface CreateOrderProps
+  extends Omit<OrderProps, 'createdAt' | 'updatedAt' | '_id' | 'currency'> {
+  currency?: string;
+}
 
 export class Order {
   constructor(private props: OrderProps) {}
@@ -40,7 +43,7 @@ export class Order {
       itemCount: z.number(),
       totalPrice: z.number(),
       totalDiscount: z.number(),
-      currency: z.string(),
+      currency: z.string().optional(),
       stripeId: z.string(),
     });
 
@@ -55,6 +58,7 @@ export class Order {
         createdAt: new Date(),
         _id: uuid7(),
         updatedAt: null,
+        currency: props.currency || 'USD',
       }),
     );
   }

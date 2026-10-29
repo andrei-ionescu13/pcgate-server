@@ -11,8 +11,7 @@ export const verifyToken = (req, res, next) => {
 
   try {
     const decoded = jwt.verify(accessToken, ACCESS_TOKEN_SECRET);
-
-    req.user = decoded.userId;
+    req.user = decoded._id;
     next();
   } catch (err) {
     console.log(err);

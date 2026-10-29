@@ -1,7 +1,4 @@
-import { userDb } from '../..';
 import { UseCaseErrors } from '../../../../useCaseErrors';
-import { NotFoundError } from '../../../../errors';
-import { Product } from '../../../product/domain/product';
 import { ProductDto } from '../../../product/productMapper';
 import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';

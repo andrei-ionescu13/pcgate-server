@@ -30,7 +30,7 @@ export class ProductService implements ProductServiceI {
       4: 0,
       5: 0,
     };
-    let average = '0';
+    let average = 0;
 
     const publishedReviews = reviews.filter((review) => review.status.value === 'published');
 
@@ -38,13 +38,12 @@ export class ProductService implements ProductServiceI {
       distribution[review.rating.value] += 1;
     });
 
-    average = (
-      publishedReviews.reduce((acc, review) => acc + review.rating.value, 0) /
-      publishedReviews.length
-    ).toFixed(2);
+    average;
+    publishedReviews.reduce((acc, review) => acc + review.rating.value, 0) /
+      publishedReviews.length;
 
     const ratingOrError = ProductRating.create({
-      average: Number.parseFloat(average),
+      average: average,
       distribution,
     });
 

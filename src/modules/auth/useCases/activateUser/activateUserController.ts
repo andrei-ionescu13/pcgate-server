@@ -3,6 +3,8 @@ import { ActivateUserRequestDto } from './activateUserRequestDto';
 import { ActivateUserUseCase } from './activateUserUseCase';
 import { BaseController } from '../../../../baseController';
 import { CLIENT_URL } from '../../../../constants';
+import * as z from 'zod';
+import { zodRequestValidationError } from '../../../../zodErrors';
 
 export class ActivateUserController extends BaseController {
   constructor(private useCase: ActivateUserUseCase) {
@@ -12,10 +14,22 @@ export class ActivateUserController extends BaseController {
 
   executeImpl = async (req: Request, res: Response) => {
     const query = req.query;
-    const dto: ActivateUserRequestDto = {
+    console.log(req.query);
+    const schema = z.object({
+      token: z.string(),
+      userId: z.uuidv7(),
+    });
+
+    const validation = schema.safeParse({
       token: query.token as string,
       userId: query.userId as string,
-    };
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto: ActivateUserRequestDto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

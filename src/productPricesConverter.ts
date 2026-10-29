@@ -1,17 +1,21 @@
-import { Product } from './modules/product/domain/product';
 import { ProductDto, ProductMapper } from './modules/product/productMapper';
 import { PriceConverter } from './priceConverter';
 
 export class ProductPricesConverter {
-  static convert(product: Product, rate: number): ProductDto {
-    const dto = ProductMapper.domainToDto(product);
-    dto.price = PriceConverter.convert(dto.price, rate);
-    dto.originalPrice = dto.originalPrice ? PriceConverter.convert(dto.originalPrice, rate) : null;
+  static convert(product: ProductDto, rate: number): ProductDto {
+    const price = PriceConverter.convert(product.price, rate);
+    const originalPrice = product.originalPrice
+      ? PriceConverter.convert(product.originalPrice, rate)
+      : null;
 
-    return dto;
+    return {
+      ...product,
+      price,
+      originalPrice,
+    };
   }
 
-  static convertList(products: Product[], rate: number): ProductDto[] {
+  static convertList(products: ProductDto[], rate: number): ProductDto[] {
     return products.map((product) => this.convert(product, rate));
   }
 }

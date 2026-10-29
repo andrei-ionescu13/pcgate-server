@@ -21,6 +21,7 @@ type SearchDiscountsResponse = {
 export interface DiscountQueriesRepoI {
   getDiscount: (id: string) => Promise<DiscountDto | null>;
   searchDiscounts: (query: SearchDiscountsQueries) => Promise<SearchDiscountsResponse>;
+  getMultipleActiveDiscountsByProducts: (productIds: string[]) => Promise<DiscountDto[]>;
 }
 
 const buildIntervalQueries = (status?: Status) => {
@@ -140,5 +141,24 @@ export class DiscountQueriesRepo implements DiscountQueriesRepoI {
       discounts: DiscountMapper.toDtoList(result.discounts),
       count: result.count,
     };
+  };
+
+  getMultipleActiveDiscountsByProducts = async (productIds: string[]): Promise<DiscountDto[]> => {
+    const docs = await this.collection
+      .aggregate<DiscountDoc>([
+        {
+          $match: {
+            product: {
+              $in: productIds,
+            },
+            startDate: {
+              $lte: Date.now(),
+            },
+          },
+        },
+      ])
+      .toArray();
+
+    return DiscountMapper.toDtoList(docs);
   };
 }

@@ -1,3 +1,5 @@
+import { OperatingSystemDoc } from './model';
+
 export interface OperatingSystemDto {
   _id: string;
   name: string;
@@ -15,7 +17,7 @@ interface OperatingSystempersistence {
 }
 
 export class OperatingSystemMapper {
-  static toDto(entity: any): OperatingSystemDto {
+  static toDto(entity: OperatingSystemDoc): OperatingSystemDto {
     return {
       _id: entity._id,
       name: entity.name,
@@ -25,7 +27,7 @@ export class OperatingSystemMapper {
     };
   }
 
-  static toDtoList(entities: any[]): OperatingSystemDto[] {
+  static toDtoList(entities: OperatingSystemDoc[]): OperatingSystemDto[] {
     return entities.map((entity) => this.toDto(entity));
   }
 }

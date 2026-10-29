@@ -31,6 +31,14 @@ export class MetaMapper {
     };
   }
 
+  static domainToDto(entity: Meta): MetaDto {
+    return {
+      title: entity.title,
+      description: entity.description,
+      keywords: entity.keywords,
+    };
+  }
+
   static toDtoList(entities: any[]): MetaDto[] {
     return entities.map((entity) => this.toDto(entity));
   }

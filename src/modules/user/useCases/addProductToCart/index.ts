@@ -1,23 +1,23 @@
-import { ExchangeRatesRepo } from '../../../exchangeRates/repo/queries';
-import { ExchangeRatesModel } from '../../../exchangeRates/model';
-import { ProductModel } from '../../../product/model';
-import { ProductRepo } from '../../../product/ProductRepo';
-import { CartService } from '../../../services/cartService';
-import { UserModel } from '../../model';
-import { UserRepo } from '../../UserRepo';
-import { AddProductToCartController } from './addProductToCartController';
 import { AddProductToCartUseCase } from './addProductToCartUseCase';
+import { UserCommandsRepo } from '../../repo/user/commands';
+import { ExchangeRatesQueriesRepo } from '../../../exchangeRates/repo/queries';
+import { DiscountCommandsRepo } from '../../../discount/repo/commands';
+import { KeyQueriesRepo } from '../../../key/repo/queries';
+import { ProductCommandsRepo } from '../../../product/repo/commands';
+import { AddProductToCartController } from './addProductToCartController';
+import { Mongo } from '../../../../mongo';
 
-const userRepo = new UserRepo(UserModel);
-const productRepo = new ProductRepo(ProductModel);
-const exchangeRatesRepo = new ExchangeRatesRepo(ExchangeRatesModel);
-
-const cartService = new CartService();
+const userCommandsRepo = new UserCommandsRepo(Mongo.getCollection('users'));
+const productCommandsRepo = new ProductCommandsRepo(Mongo.getCollection('products'));
+const discountCommandsRepo = new DiscountCommandsRepo(Mongo.getCollection('discounts'));
+const keyQueriesRepo = new KeyQueriesRepo(Mongo.getCollection('keys'));
+const exchangeRatesRepo = new ExchangeRatesQueriesRepo(Mongo.getCollection('exchange_rates'));
 
 const addProductToCartUseCase = new AddProductToCartUseCase(
-  userRepo,
-  productRepo,
+  userCommandsRepo,
+  productCommandsRepo,
+  discountCommandsRepo,
+  keyQueriesRepo,
   exchangeRatesRepo,
-  cartService,
 );
 export const addProductToCartController = new AddProductToCartController(addProductToCartUseCase);

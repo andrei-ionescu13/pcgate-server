@@ -27,21 +27,25 @@ interface CartLineItemProps {
 interface CreateLineItemProps
   extends Omit<
     CartLineItemProps,
-    '_id' | 'coupon' | 'hasPriceChanged' | 'hasQuantityChanged' | 'hasUnavailable'
+    '_id' | 'coupon' | 'isPriceChanged' | 'isQuantityChanged' | 'isUnavailable'
   > {}
 
 export class CartLineItem {
   constructor(private props: CartLineItemProps) {}
 
   static create(props: CreateLineItemProps): Result<CartLineItem, DomainValidationError> {
+    console.log(props);
     const schema = z.object({
       product: z.uuidv7(),
-      couponId: z.uuidv7().nullable(),
-      discountId: z.uuidv7().nullable(),
+      discount: z.uuidv7().nullable(),
     });
 
     const validation = schema.safeParse(props);
-    if (validation.error) return Result.fail(zodDomainValidationError(validation.error));
+
+    if (validation.error) {
+      console.log(validation.error);
+      return Result.fail(zodDomainValidationError(validation.error));
+    }
 
     return Result.ok(
       new CartLineItem({
@@ -167,11 +171,7 @@ export class CartLineItem {
     return Result.ok();
   }
 
-  convertPrices(
-    exchangeRates: Record<string, number>,
-    currency = 'USD',
-  ): Result<undefined, DomainValidationError> {
-    const rate = exchangeRates[currency];
+  convertPrices(rate = 1): Result<undefined, DomainValidationError> {
     const priceOrError = Price.create(this.props.price.value * rate);
     const originalPriceOrError = Price.create(this.props.originalPrice.value * rate);
     const linePriceOrError = Price.create(this.props.linePrice.value * rate);

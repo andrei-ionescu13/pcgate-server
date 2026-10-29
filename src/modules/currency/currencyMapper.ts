@@ -5,13 +5,6 @@ export interface CurrencyDto {
   _id: string;
 }
 
-interface Currencypersistence {
-  name: string;
-  code: string;
-  symbol: string;
-  _id: string;
-}
-
 export class CurrencyMapper {
   static toDto(entity: any): CurrencyDto {
     return {

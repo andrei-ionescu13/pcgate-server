@@ -1,13 +1,13 @@
-import { ReviewDoc } from './model';
+import { ProductReviewDoc, ReviewDoc } from './model';
 import { Review } from './domain/review';
 import { ReviewContent } from './domain/reviewContent';
 import { ReviewRating } from './domain/reviewRating';
 import { ReviewStatus } from './domain/reviewStatus';
+import { UserDto } from '../user/userMapper';
 
 type Status = 'published' | 'unpublished' | 'flagged';
 
-export interface Reviewpersistence {
-  userName: string;
+export interface ReviewDto {
   user: string;
   product: string;
   rating: number;
@@ -17,15 +17,12 @@ export interface Reviewpersistence {
   _id: string;
 }
 
-export interface ReviewDto {
-  userName: string;
-  user: UserDto;
-  //change this
-  product: any;
+export interface ProductReviewDto {
+  user: Pick<UserDto, '_id' | 'avatar'>;
+  product: string;
   rating: number;
   content: string;
   createdAt: Date;
-  status: Status;
   _id: string;
 }
 
@@ -49,28 +46,44 @@ export class ReviewMapper {
   }
 
   static toDomainList(docs: ReviewDoc[]): Review[] {
-    const reviews = docs.map((entity) => this.toDomain(entity));
-    return reviews;
+    return docs.map((entity) => this.toDomain(entity));
   }
 
-  static toDto(entity: any): ReviewDto {
+  static toDto(entity: ReviewDoc): ReviewDto {
     return {
-      userName: entity.userName,
       user: entity.user,
       product: entity.product,
       rating: entity.rating,
       content: entity.content,
       createdAt: entity.createdAt,
+      _id: entity._id,
       status: entity.status,
+    };
+  }
+
+  static toDtoList(entities: ReviewDoc[]): ReviewDto[] {
+    return entities.map((entity) => this.toDto(entity));
+  }
+
+  static toProductReviewDto(entity: ProductReviewDoc): ProductReviewDto {
+    return {
+      user: {
+        _id: entity.user._id,
+        avatar: entity.user.avatar,
+      },
+      product: entity.product,
+      rating: entity.rating,
+      content: entity.content,
+      createdAt: entity.createdAt,
       _id: entity._id,
     };
   }
 
-  static toDtoList(entities: any[]): ReviewDto[] {
-    return entities.map((entity) => this.toDto(entity));
+  static toProductReviewDtoList(entities: ProductReviewDoc[]): ProductReviewDto[] {
+    return entities.map((entity) => this.toProductReviewDto(entity));
   }
 
-  static topersistence(entity: Review): ReviewDoc {
+  static toPersistence(entity: Review): ReviewDoc {
     return {
       user: entity.user,
       product: entity.product,

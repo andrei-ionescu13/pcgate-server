@@ -1,12 +1,13 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
-import { Product } from '../../../product/model';
 import { ProductDto } from '../../../product/productMapper';
 import { Result } from '../../../../result';
 import { ProductServiceI } from '../../../../services/productService';
 import { UseCase } from '../../../../use-case';
 import { DealQueriesRepoI } from '../../repo/queries';
 import { ListDealProductsBySlugRequestDto } from './ListCollectionProductsBySlugRequestDto';
+import { DiscountCommandsRepoI } from '../../../discount/repo/commands';
+import { ProductDisplayPriceCalculator } from '../../../../productDiscountApplier';
 
 const LIMIT = 12;
 
@@ -23,13 +24,18 @@ export class ListDealProductsBySlugUseCase
 {
   constructor(
     private dealQueriesRepo: DealQueriesRepoI,
+    private discountCommandsRepo: DiscountCommandsRepoI,
     private exchangeRatesQueriesRepo: ExchangeRatesQueriesRepoI,
-    private ProductService: ProductServiceI,
   ) {}
 
   execute = async (request: ListDealProductsBySlugRequestDto): Promise<Response> => {
     try {
       const { slug, page, currency = 'USD' } = request;
+
+      const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
+      if (!exchangeRate) {
+        return Result.fail(new UseCaseErrors.NotFound('Exchange rate not found'));
+      }
 
       const result = await this.dealQueriesRepo.listDealProductsBySlug({
         slug,
@@ -37,10 +43,15 @@ export class ListDealProductsBySlugUseCase
         limit: LIMIT,
       });
 
-      const exchangeRates = await this.exchangeRatesQueriesRepo.listAll();
-      result.products = this.ProductService.convertPrice(exchangeRates, result.products, currency);
+      let products = result.products;
+      const productIds = products.map((product) => product._id);
 
-      return Result.ok(result);
+      const discounts = await this.discountCommandsRepo.getMultipleActiveDiscountsByProducts(
+        productIds,
+      );
+      products = ProductDisplayPriceCalculator.applyMultiple(products, discounts);
+
+      return Result.ok({ ...result, products });
     } catch (error) {
       console.log(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));

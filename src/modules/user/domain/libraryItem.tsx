@@ -41,7 +41,23 @@ export class LibraryItem extends Entity<LibraryItemProps> {
     );
   }
 
+  public static reconstitute(props: LibraryItemProps) {
+    return new LibraryItem(props);
+  }
+
+  get _id() {
+    return this.props._id;
+  }
+
   get key() {
     return this.props.key;
+  }
+
+  get product() {
+    return this.props.product;
+  }
+
+  get createdAt() {
+    return this.props.createdAt;
   }
 }

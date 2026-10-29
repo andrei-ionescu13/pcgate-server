@@ -4,12 +4,9 @@ import { ProductService } from '../../../../services/productService';
 import { UseCase } from '../../../../use-case';
 import { UseCaseError } from '../../../../useCaseError';
 import { UserCommandsRepoI } from '../../../user/repo/user/commands';
-import { UserRepo } from '../../../user/UserRepo';
-import { ProductRepo } from '../../../product/ProductRepo';
 import { ProductCommandsRepoI } from '../../../product/repo/commands';
 import { ReviewCommandsRepoI } from '../../repo/commands';
 import { ReviewQueriesRepoI } from '../../repo/queries';
-import { ReviewRepo } from '../../ReviewRepo';
 import { DeleteReviewRequestDto } from './deleteReviewRequestDto';
 
 export namespace DeleteReviewErrors {
@@ -20,7 +17,7 @@ export namespace DeleteReviewErrors {
   }
 }
 
-type Response = Result<undefined, UseCaseErrors.UnexpectedError>;
+type Response = Result<string, UseCaseErrors.UnexpectedError>;
 
 export class DeleteReviewUseCase implements UseCase<DeleteReviewRequestDto, Response> {
   constructor(
@@ -40,7 +37,7 @@ export class DeleteReviewUseCase implements UseCase<DeleteReviewRequestDto, Resp
         return Result.fail(new UseCaseErrors.NotFound('Review not found'));
       }
 
-      if (!review.user.equals(userId)) {
+      if (review.user !== userId) {
         return Result.fail(new DeleteReviewErrors.UserIdMismatched());
       }
 
@@ -50,7 +47,9 @@ export class DeleteReviewUseCase implements UseCase<DeleteReviewRequestDto, Resp
       }
 
       const reviews = await this.reviewCommandsRepo.listReviewsByProduct(product._id);
-      const ratingOrError = this.productService.calculateRating(reviews);
+      const ratingOrError = this.productService.calculateRating(
+        reviews.filter((_review) => _review._id !== review._id),
+      );
       if (ratingOrError.isErr()) {
         return Result.fail(new UseCaseErrors.DomainValidation(ratingOrError.error.message));
       }
@@ -68,7 +67,7 @@ export class DeleteReviewUseCase implements UseCase<DeleteReviewRequestDto, Resp
         this.reviewCommandsRepo.deleteReview(review._id),
         this.productCommandsRepo.save(product),
       ]);
-      return Result.ok();
+      return Result.ok(review._id);
     } catch (error) {
       console.log(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));

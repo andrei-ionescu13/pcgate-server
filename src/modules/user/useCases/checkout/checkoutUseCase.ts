@@ -1,4 +1,3 @@
-import { userDb } from '../..';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { CLIENT_URL, STRIPE_SECRET_KEY } from '../../../../constants';
 import { ForbiddenError } from '../../../../errors';
@@ -13,7 +12,6 @@ import { OrderFulfillmentStatus } from '../../../orders/domain/orderFulfillmentS
 import { OrderLineItem } from '../../../orders/domain/orderLineItem';
 import { OrderPaymentStatus } from '../../../orders/domain/orderPaymentStatus';
 import { OrderStatus } from '../../../orders/domain/orderStatus';
-import { OrderRepo } from '../../../orders/OrderRepo';
 import { OrderCommandsRepoI } from '../../../orders/repo/commands';
 import { ProductCommandsRepoI } from '../../../product/repo/commands';
 import { Result } from '../../../../result';
@@ -31,6 +29,12 @@ export namespace CheckoutErrors {
       super('Cart has invalid products');
     }
   }
+
+  export class ProductsNotAvailable extends UseCaseError {
+    constructor() {
+      super('Cart has unavailable products');
+    }
+  }
 }
 
 const stripe = require('stripe')(STRIPE_SECRET_KEY);
@@ -45,7 +49,7 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
     private orderCommandsRepo: OrderCommandsRepoI,
     private keyCommandsRepo: KeyCommandsRepoI,
     private exchangeRatesQueriesRepo: ExchangeRatesQueriesRepoI,
-    private currencyQeuriesRepo: CurrencyQueriesRepoI,
+    private currencyQueriesRepo: CurrencyQueriesRepoI,
   ) {}
 
   async retrieveKeys(
@@ -59,6 +63,10 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
         item.product,
         item.quantity.value,
       );
+
+      if (keys.length !== item.quantity.value) {
+        return Result.fail(new CheckoutErrors.ProductsNotAvailable());
+      }
 
       productKeysMap[item.product] = keys.map((key) => key._id);
       allKeys = [...allKeys, ...keys];
@@ -162,14 +170,19 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
         cart.applyCoupon(coupon, user);
       }
 
-      const exchangeRates = await this.exchangeRatesQueriesRepo.listAll();
-      const currency = await this.currencyQeuriesRepo.getByCode(currencyCode);
+      if (currencyCode) {
+        const currency = await this.currencyQueriesRepo.getByCode(currencyCode);
+        if (!currency) {
+          return Result.fail(new UseCaseErrors.NotFound('Currency not found'));
+        }
 
-      if (!currency) {
-        return Result.fail(new UseCaseErrors.NotFound('Currency not found'));
+        const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currencyCode);
+        if (!exchangeRate) {
+          return Result.fail(new UseCaseErrors.NotFound('Exchange rate not found'));
+        }
+
+        cart.convertPrices(exchangeRate.value);
       }
-
-      cart.convertPrices(exchangeRates, currency.code);
 
       const retrieveKeysResult = await this.retrieveKeys(cart.items);
       if (retrieveKeysResult.isErr()) {
@@ -180,13 +193,13 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
 
       const stripeLineItems = cart.items.map((item) => ({
         price_data: {
-          currency: currency.code,
+          currency: currencyCode || 'USD',
           unit_amount: (item.finalPrice.value * 100).toFixed(),
           product_data: {
             name: products.find((product) => product._id === item.product).title,
           },
         },
-        quantity: item.quantity,
+        quantity: item.quantity.value,
       }));
 
       const session = await stripe.checkout.sessions.create({
@@ -198,7 +211,7 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
 
       const createOrderResult = await this.createOrder({
         cart,
-        currencyCode: currency.code,
+        currencyCode: currencyCode || 'USD',
         productKeysMap,
         user,
         stripeId: session.id,

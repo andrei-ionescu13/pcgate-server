@@ -4,7 +4,6 @@ import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
 import { UseCaseError } from '../../../../useCaseError';
 import { UserCommandsRepoI } from '../../repo/user/commands';
-import { UserRepo } from '../../UserRepo';
 import { ApplycouponRequestDto } from './applyPromoCodeRequestDto';
 
 type Response = Result<any, UseCaseErrors.UnexpectedError | UseCaseErrors.NotFound>;

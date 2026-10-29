@@ -114,17 +114,17 @@ export class Discount {
     return Result.ok();
   }
 
-  public isExpired() {
+  get isExpired() {
     return this.props.endDate && this.props.endDate < new Date();
   }
 
-  public isActive() {
+  get isActive() {
     return (
       this.props.startDate <= new Date() && (!this.props.endDate || this.props.endDate > new Date())
     );
   }
 
-  public isScheduled() {
+  get isScheduled() {
     return this.props.startDate < new Date();
   }
 

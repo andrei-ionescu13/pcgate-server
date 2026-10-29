@@ -4,17 +4,14 @@ import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
 import { CartLineItem } from '../../domain/cartLineItem';
 import { Price } from '../../../orders/domain/price';
 import { Quantity } from '../../../orders/domain/quantity';
-import { ProductRepo } from '../../../product/ProductRepo';
 import { ProductCommandsRepoI } from '../../../product/repo/commands';
-import { ProductQueriesRepoI } from '../../../product/repo/queries';
 import { Result } from '../../../../result';
-import { CartService } from '../../../services/cartService';
 import { UseCase } from '../../../../use-case';
 import { UseCaseError } from '../../../../useCaseError';
 import { CartDto, CartMapper } from '../../cartMappper';
 import { UserCommandsRepoI } from '../../repo/user/commands';
-import { UserRepo } from '../../UserRepo';
 import { AddProductToCartRequestDto } from './addProductToCartRequestDto';
+import { KeyQueriesRepoI } from '../../../key/repo/queries';
 
 export namespace AddProductToCartErrors {
   export class ProductNotAvailableError extends UseCaseError {
@@ -31,8 +28,8 @@ export class AddProductToCartUseCase implements UseCase<AddProductToCartRequestD
     private userCommandsRepo: UserCommandsRepoI,
     private productCommandsRepo: ProductCommandsRepoI,
     private discountCommandsRepo: DiscountCommandsRepoI,
-    private exchangeRatesRepo: ExchangeRatesQueriesRepoI,
-    private cartService: CartService,
+    private keyQueriesRepo: KeyQueriesRepoI,
+    private exchangeRatesQueriesRepo: ExchangeRatesQueriesRepoI,
   ) {}
 
   execute = async (request: AddProductToCartRequestDto): Promise<Response> => {
@@ -49,23 +46,31 @@ export class AddProductToCartUseCase implements UseCase<AddProductToCartRequestD
         return Result.fail(new UseCaseErrors.NotFound('Product not found'));
       }
       const discount = await this.discountCommandsRepo.getActiveDiscountByProduct(product._id);
-      product.applyDiscount(discount);
+      const keys = await this.keyQueriesRepo.getKeysByProduct(product._id);
+
+      if (keys.length === 0) {
+        return Result.fail(new AddProductToCartErrors.ProductNotAvailableError());
+      }
 
       let cart = user.cart;
       let item = cart.getItemByProduct(productId);
 
       if (item) {
-        const quantityOrError = Quantity.create(item.quantity.value + 1);
-        if (quantityOrError.isErr()) {
-          return Result.fail(new UseCaseErrors.DomainValidation(quantityOrError.error.message));
-        }
+        const quantity = new Quantity({ value: item.quantity.value + 1 });
+        const updateResult = item.updateQuantity(quantity, keys.length);
 
-        const quantity = quantityOrError.value;
-        item.updateQuantity(quantity);
+        if (updateResult.isErr()) {
+          return Result.fail(new UseCaseErrors.DomainValidation(updateResult.error.message));
+        }
       } else {
         const quantityOrError = Quantity.create();
-        const originalPriceOrError = Price.create(product.originalPrice.value);
-        const originalLinePriceOrError = Price.create(product.originalPrice.value);
+        //TODO maybe remove original prices
+        const originalPriceOrError = Price.create(
+          product.originalPrice?.value || product.price.value,
+        );
+        const originalLinePriceOrError = Price.create(
+          product.originalPrice?.value || product.price.value,
+        );
         const finalPriceOrError = Price.create(product.price.value);
         const finalLinePriceOrError = Price.create(product.price.value);
         const combinedResult = Result.combine([
@@ -87,13 +92,11 @@ export class AddProductToCartUseCase implements UseCase<AddProductToCartRequestD
         const finalLinePrice = finalLinePriceOrError.value;
 
         const itemOrError = CartLineItem.create({
-          discount,
-          discountId: discount._id,
+          discount: discount?._id || null,
           linePrice: finalLinePrice,
           price: finalPrice,
           originalLinePrice,
           originalPrice,
-          product,
           product: productId,
           quantity,
         });
@@ -110,17 +113,13 @@ export class AddProductToCartUseCase implements UseCase<AddProductToCartRequestD
         }
       }
 
-      const hasQuantityError = item.quantity.value > product.keys.length;
-      if (hasQuantityError) {
-        return Result.fail(new AddProductToCartErrors.ProductNotAvailableError());
+      this.userCommandsRepo.save(user);
+      const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
+      if (!exchangeRate) {
+        return Result.fail(new UseCaseErrors.NotFound('Exchange rate not found'));
       }
 
-      cart = this.cartService.calculateCart(cart);
-      user.updateCart(cart);
-
-      this.userCommandsRepo.save(user);
-      const exchangeRates = await this.exchangeRatesRepo.listAll();
-      cart = await this.cartService.convertCartPrices(cart, exchangeRates, currency);
+      cart.convertPrices(exchangeRate.value);
       return Result.ok(CartMapper.domainToDto(cart));
     } catch (error) {
       console.log(error);

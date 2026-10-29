@@ -23,7 +23,7 @@ export namespace RegisterErrors {
   }
 }
 
-type Response = Result<undefined, UseCaseErrors.UnexpectedError>;
+type Response = Result<string, UseCaseErrors.UnexpectedError>;
 
 export class RegisterUseCase implements UseCase<RegisterRequestDto, Response> {
   constructor(
@@ -81,10 +81,10 @@ export class RegisterUseCase implements UseCase<RegisterRequestDto, Response> {
       const token = tokenOrError.value;
       await this.tokenCommandsRepo.save(token);
 
-      const link = `${API_URL}/auth/activate?token=${activationToken}&userId=${existingUser._id}`;
-      await this.emailService.sendEmail(existingUser.email, 'Activate', link);
+      const link = `${API_URL}/auth/activate?token=${activationToken}&userId=${user._id}`;
+      await this.emailService.sendEmail(user.email.value, 'Activate', link);
 
-      return Result.ok();
+      return Result.ok(user._id);
     } catch (error) {
       console.log(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));

@@ -3,8 +3,8 @@ import { UserQueriesRepo } from '../../../user/repo/user/queries';
 import { Mongo } from '../../../../mongo';
 import { NodemailerEmailService } from '../../../../services/emailService';
 import { TokenCommandsRepo } from '../../repo/token/commands';
-import { RegisterController } from './RegisterController';
 import { RegisterUseCase } from './registerUseCase';
+import { RegisterController } from './registerController';
 
 const userCommandsRepo = new UserCommandsRepo(Mongo.getCollection('users'));
 const userQueriesRepo = new UserQueriesRepo(Mongo.getCollection('users'));

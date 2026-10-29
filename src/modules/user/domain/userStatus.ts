@@ -24,6 +24,10 @@ export class UserStatus extends ValueObject<{ value: UserStatusValue }> {
     return new UserStatus({ value: status });
   }
 
+  static createUnsafe(status: UserStatusValue): UserStatus {
+    return new UserStatus({ value: status });
+  }
+
   get value() {
     return this.props.value;
   }

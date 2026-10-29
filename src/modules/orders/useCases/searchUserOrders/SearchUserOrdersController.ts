@@ -4,6 +4,8 @@ import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
 import { SearchUserOrdersRequestDto } from './SearchUserOrdersRequestDto';
 import { SearchUserOrdersUseCase } from './SearchUserOrdersUseCase';
+import { zodRequestValidationError } from '../../../../zodErrors';
+import * as z from 'zod';
 
 export class SearchUserOrdersController extends BaseController {
   constructor(private useCase: SearchUserOrdersUseCase) {
@@ -13,11 +15,23 @@ export class SearchUserOrdersController extends BaseController {
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
     const query = req.query;
-    const dto: SearchUserOrdersRequestDto = {
+    const schema = z.object({
+      userId: z.uuidv7(),
+      keyword: z.string().optional(),
+      page: z.coerce.number().optional(),
+    });
+
+    const validation = schema.safeParse({
       userId: req.user,
-      keyword: query?.keyword as string,
-      page: query?.page ? Number.parseInt(query?.page as string) : undefined,
-    };
+      keyword: query.keyword,
+      page: query.page,
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto: SearchUserOrdersRequestDto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

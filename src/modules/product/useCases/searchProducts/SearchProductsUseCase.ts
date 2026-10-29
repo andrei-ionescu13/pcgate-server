@@ -8,6 +8,7 @@ import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
 import { ProductPricesConverter } from '../../../../productPricesConverter';
 import { ProductCommandsRepoI } from '../../repo/commands';
 import { DiscountCommandsRepoI } from '../../../discount/repo/commands';
+import { ProductDisplayPriceCalculator } from '../../../../productDiscountApplier';
 
 interface SearchProductsFilter {
   name: string;
@@ -35,7 +36,7 @@ type Response = Result<
 
 export class SearchProductsUseCase implements UseCase<SearchProductsRequestDto, Response> {
   constructor(
-    private productCommandsRepo: ProductCommandsRepoI,
+    private productQueriesRepo: ProductQueriesRepoI,
     private discountCommandsRepo: DiscountCommandsRepoI,
     private exchangeRatesQueriesRepo: ExchangeRatesQueriesRepoI,
   ) {}
@@ -51,20 +52,18 @@ export class SearchProductsUseCase implements UseCase<SearchProductsRequestDto, 
         return Result.fail(new UseCaseErrors.NotFound('Exchange rate not found'));
       }
 
-      const result = await this.productCommandsRepo.searchProducts(query);
+      const result = await this.productQueriesRepo.searchProducts(query);
       const productIds = result.products.map((product) => product._id);
       const discounts = await this.discountCommandsRepo.getMultipleActiveDiscountsByProducts(
         productIds,
       );
 
-      result.products.forEach((product) => {
-        const discount = discounts.find((discount) => product.discount === discount._id);
-        product.applyDiscount(discount);
-      });
+      let products = ProductDisplayPriceCalculator.applyMultiple(result.products, discounts);
+      products = ProductPricesConverter.convertList(result.products, exchangeRate.value);
 
       return Result.ok({
         ...result,
-        products: ProductPricesConverter.convertList(result.products, exchangeRate.value),
+        products,
       });
     } catch (error) {
       return Result.fail(new UseCaseErrors.UnexpectedError(error));

@@ -1,4 +1,3 @@
-import { userDb } from '../..';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { CouponCommandsRepoI } from '../../../coupon/repo/commands';
 import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
@@ -7,8 +6,8 @@ import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
 import { CartDto, CartMapper } from '../../cartMappper';
 import { UserCommandsRepoI } from '../../repo/user/commands';
-import { UserRepo } from '../../UserRepo';
 import { GetUserCartRequestDto } from './getUserCartRequestDto';
+import { ProductQueriesRepoI } from '../../../product/repo/queries';
 
 type Response = Result<CartDto, UseCaseErrors.UnexpectedError>;
 
@@ -16,6 +15,7 @@ export class GetUserCartUseCase implements UseCase<GetUserCartRequestDto, Respon
   constructor(
     private userCommandsRepo: UserCommandsRepoI,
     private productCommandsRepo: ProductCommandsRepoI,
+    private productQueriesRepo: ProductQueriesRepoI,
     private couponCommandsRepo: CouponCommandsRepoI,
     private exchangeRatesRepo: ExchangeRatesQueriesRepoI,
   ) {}
@@ -47,9 +47,17 @@ export class GetUserCartUseCase implements UseCase<GetUserCartRequestDto, Respon
         await this.userCommandsRepo.save(user);
       }
 
-      const exchangeRates = await this.exchangeRatesRepo.listAll();
-      cart.convertPrices(exchangeRates, currency);
-      return Result.ok(CartMapper.domainToDto(cart));
+      if (currency) {
+        const exchangeRate = await this.exchangeRatesRepo.getExchangeRate(currency);
+        cart.convertPrices(exchangeRate.value);
+      }
+
+      const productDtos = await this.productQueriesRepo.listProductsByIds(
+        cart.items.map((item) => item.product),
+      );
+
+      console.log(cart);
+      return Result.ok(CartMapper.domainToDto(cart, productDtos));
     } catch (error) {
       console.log(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));

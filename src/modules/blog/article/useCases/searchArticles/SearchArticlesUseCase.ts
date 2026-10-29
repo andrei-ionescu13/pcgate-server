@@ -2,7 +2,6 @@ import { UseCaseErrors } from '../../../../../useCaseErrors';
 import { Result } from '../../../../../result';
 import { UseCase } from '../../../../../use-case';
 import { ArticleDto } from '../../articleMapper';
-import { IArticleRepo } from '../../articleRepo';
 import { ArticleQueriesRepoI } from '../../repo/queries';
 import { SearchArticlesRequestDto } from './SearchArticlesRequestDto';
 

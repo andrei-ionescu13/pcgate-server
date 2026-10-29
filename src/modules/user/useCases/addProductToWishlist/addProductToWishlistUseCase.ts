@@ -1,11 +1,8 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
-import { ProductRepo } from '../../../product/ProductRepo';
 import { ProductQueriesRepoI } from '../../../product/repo/queries';
 import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
-import { UseCaseError } from '../../../../useCaseError';
 import { UserCommandsRepoI } from '../../repo/user/commands';
-import { UserRepo } from '../../UserRepo';
 import { AddProductToWishlistRequestDto } from './addProductToWishlistRequestDto';
 
 type Response = Result<undefined, UseCaseErrors.NotFound | UseCaseErrors.UnexpectedError>;
