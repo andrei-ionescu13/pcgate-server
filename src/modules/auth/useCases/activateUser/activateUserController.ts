@@ -14,7 +14,6 @@ export class ActivateUserController extends BaseController {
 
   executeImpl = async (req: Request, res: Response) => {
     const query = req.query;
-    console.log(req.query);
     const schema = z.object({
       token: z.string(),
       userId: z.uuidv7(),

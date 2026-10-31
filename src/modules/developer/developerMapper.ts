@@ -54,14 +54,14 @@ export class DeveloperMapper {
     return entities.map((entity) => this.toDto(entity));
   }
 
-  static topersistence(entity: Developer): DeveloperDoc {
+  static toPersistence(entity: Developer): DeveloperDoc {
     return {
       _id: entity._id,
       name: entity.name,
       slug: entity.slug,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
-      logo: AssetMapper.topersistence(entity.logo),
+      logo: AssetMapper.toPersistence(entity.logo),
     };
   }
 }

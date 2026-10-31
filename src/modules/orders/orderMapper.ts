@@ -6,7 +6,7 @@ import { OrderFulfillmentStatus } from './domain/orderFulfillmentStatus';
 import { OrderPaymentStatus } from './domain/orderPaymentStatus';
 import { OrderStatus } from './domain/orderStatus';
 import { Price } from './domain/price';
-import { OrderLineItemDto, OrderLineItemMapper } from './OrderLineItemMapper';
+import { OrderLineItemDto, OrderLineItemMapper } from './orderLineItemMapper';
 
 type Status = 'open' | 'archived' | 'canceled';
 type PaymentStatus = 'authorized' | 'paid' | 'pending' | 'refunded' | 'expired';
@@ -18,7 +18,7 @@ export interface OrderDto {
   orderNumber: string;
   paymentStatus: PaymentStatus;
   fulfillmentStatus: FulfillmentStatus;
-  customer: string;
+  user: string;
   createdAt: Date;
   itemCount: number;
   totalPrice: number;
@@ -41,7 +41,7 @@ export class OrderMapper {
       orderNumber: doc.orderNumber,
       paymentStatus: paymentStatus,
       fulfillmentStatus: fulfillmentStatus,
-      customer: doc.customer,
+      user: doc.user,
       createdAt: doc.createdAt,
       itemCount: doc.itemCount,
       totalPrice,
@@ -62,7 +62,7 @@ export class OrderMapper {
       orderNumber: doc.orderNumber,
       paymentStatus: doc.paymentStatus,
       fulfillmentStatus: doc.fulfillmentStatus,
-      customer: doc.customer,
+      user: doc.user,
       createdAt: doc.createdAt,
       itemCount: doc.itemCount,
       totalPrice: doc.totalPrice,
@@ -82,7 +82,7 @@ export class OrderMapper {
       orderNumber: entity.orderNumber,
       paymentStatus: entity.paymentStatus.value,
       fulfillmentStatus: entity.fulfillmentStatus.value,
-      customer: entity.customer,
+      user: entity.user,
       createdAt: entity.createdAt,
       itemCount: entity.itemCount,
       totalPrice: entity.totalPrice.value,

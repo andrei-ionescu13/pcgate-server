@@ -15,6 +15,9 @@ export interface CartLineItemDto {
   quantity: number;
   coupon: string | null;
   discount: string | null;
+  isUnavailable?: boolean;
+  isPriceChanged?: boolean;
+  isQuantityChanged?: boolean;
 }
 
 export class CartLineItemMapper {
@@ -73,6 +76,9 @@ export class CartLineItemMapper {
       quantity: entity.quantity.value,
       discount: entity.discount,
       coupon: entity.coupon,
+      isUnavailable: entity.isUnavailable,
+      isPriceChanged: entity.isPriceChanged,
+      isQuantityChanged: entity.isQuantityChanged,
     };
   }
 

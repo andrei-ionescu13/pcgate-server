@@ -30,6 +30,7 @@ export class SearchUserReviewsController extends BaseController {
     });
 
     if (validation.error) {
+      console.log(validation.error);
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 

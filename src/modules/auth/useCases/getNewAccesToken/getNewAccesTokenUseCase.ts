@@ -32,7 +32,6 @@ export class GetNewAccesTokenUseCase implements UseCase<GetNewAccesTokenRequestD
 
   execute = async (request: GetNewAccesTokenRequestDto): Promise<Response> => {
     const { refreshToken } = request;
-
     try {
       if (!refreshToken) {
         return Result.fail(new GetNewAccesTokenErrors.RefreshTokenRequiredError());
@@ -44,14 +43,14 @@ export class GetNewAccesTokenUseCase implements UseCase<GetNewAccesTokenRequestD
         return Result.fail(new GetNewAccesTokenErrors.InvalidRefreshTokenError());
       }
 
-      const { userId } = decoded;
-      const refreshTokenDoc = await this.tokenQueriesRepo.findByTokenAndUser(refreshToken, userId);
+      const { _id } = decoded;
 
+      const refreshTokenDoc = await this.tokenQueriesRepo.findByTokenAndUser(refreshToken, _id);
       if (!refreshTokenDoc || refreshTokenDoc.expiresAt.getTime() < Date.now()) {
         return Result.fail(new GetNewAccesTokenErrors.InvalidRefreshTokenError());
       }
 
-      const user = await this.userCommandsRepo.getUser(userId);
+      const user = await this.userCommandsRepo.getUser(_id);
 
       const dto = {
         _id: user._id,
@@ -59,8 +58,7 @@ export class GetNewAccesTokenUseCase implements UseCase<GetNewAccesTokenRequestD
         email: user.email.value,
       };
       const accessToken = this.authService.generateAccessToken(dto);
-
-      return Result.ok({ accessToken });
+      return Result.ok(accessToken);
     } catch (error) {
       console.log(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));

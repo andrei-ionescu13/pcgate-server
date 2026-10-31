@@ -41,7 +41,7 @@ export class ArticleCategoryMapper {
     return entities.map((entity) => this.toDto(entity));
   }
 
-  static topersistence(entity: ArticleCategory): ArticleCategoryDoc {
+  static toPersistence(entity: ArticleCategory): ArticleCategoryDoc {
     return {
       _id: entity._id,
       name: entity.name,

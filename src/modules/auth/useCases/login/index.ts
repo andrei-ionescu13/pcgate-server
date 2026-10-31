@@ -6,7 +6,7 @@ import { LoginController } from './loginController';
 import { LoginUseCase } from './loginUseCase';
 
 const userCommandsRepo = new UserCommandsRepo(Mongo.getCollection('users'));
-const tokenCommandsRepo = new TokenCommandsRepo(Mongo.getCollection('token'));
+const tokenCommandsRepo = new TokenCommandsRepo(Mongo.getCollection('tokens'));
 const authService = new AuthService();
 const loginUseCase = new LoginUseCase(userCommandsRepo, tokenCommandsRepo, authService);
 export const loginController = new LoginController(loginUseCase);

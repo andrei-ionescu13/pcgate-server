@@ -8,6 +8,7 @@ import { CartDto, CartMapper } from '../../cartMappper';
 import { UserCommandsRepoI } from '../../repo/user/commands';
 import { GetUserCartRequestDto } from './getUserCartRequestDto';
 import { ProductQueriesRepoI } from '../../../product/repo/queries';
+import { KeyQueriesRepoI } from '../../../key/repo/queries';
 
 type Response = Result<CartDto, UseCaseErrors.UnexpectedError>;
 
@@ -16,6 +17,7 @@ export class GetUserCartUseCase implements UseCase<GetUserCartRequestDto, Respon
     private userCommandsRepo: UserCommandsRepoI,
     private productCommandsRepo: ProductCommandsRepoI,
     private productQueriesRepo: ProductQueriesRepoI,
+    private keyQueriesRepoI: KeyQueriesRepoI,
     private couponCommandsRepo: CouponCommandsRepoI,
     private exchangeRatesRepo: ExchangeRatesQueriesRepoI,
   ) {}
@@ -33,6 +35,12 @@ export class GetUserCartUseCase implements UseCase<GetUserCartRequestDto, Respon
       const products = await this.productCommandsRepo.listProductsByIds(
         cart.items.map((item) => item.product),
       );
+
+      for (const product of products) {
+        const keysCount = await this.keyQueriesRepoI.getAvailableKeyCountByProduct(product._id);
+        product.availableKeysCount = keysCount;
+      }
+
       cart.syncProducts(products);
 
       if (cart.coupon) {
@@ -56,7 +64,6 @@ export class GetUserCartUseCase implements UseCase<GetUserCartRequestDto, Respon
         cart.items.map((item) => item.product),
       );
 
-      console.log(cart);
       return Result.ok(CartMapper.domainToDto(cart, productDtos));
     } catch (error) {
       console.log(error);

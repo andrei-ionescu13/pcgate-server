@@ -1,3 +1,8 @@
+import { CouponDoc } from '../coupon/model';
+import { DiscountDoc } from '../discount/model';
+import { KeyDoc } from '../key/model';
+import { ProductPopulatedDoc } from '../product/model';
+
 type Status = 'open' | 'archived' | 'canceled';
 type PaymentStatus = 'authorized' | 'paid' | 'pending' | 'refunded' | 'expired';
 type FulfillmentStatus = 'fulfilled' | 'unfulfilled' | 'partially fulfilled';
@@ -8,7 +13,7 @@ export interface OrderDoc {
   orderNumber: string;
   paymentStatus: PaymentStatus;
   fulfillmentStatus: FulfillmentStatus;
-  customer: string;
+  user: string;
   createdAt: Date;
   itemCount: number;
   totalPrice: number;
@@ -27,7 +32,15 @@ export interface OrderLineItemDoc {
   originalPrice: number;
   originalLinePrice: number;
   quantity: number;
-  discount: string;
-  coupon: string;
+  discount: string | null;
+  coupon: string | null;
   keys: string[];
+}
+
+export interface OrderLineItemPopulatedDoc
+  extends Omit<OrderLineItemDoc, 'product' | 'keys' | 'discount' | 'coupon'> {
+  product: ProductPopulatedDoc;
+  discount: DiscountDoc | null;
+  coupon: CouponDoc | null;
+  keys: KeyDoc[];
 }

@@ -27,8 +27,7 @@ export class CheckoutController extends BaseController {
             return this.fail(res, error);
         }
       }
-      const url = result.value.getValue();
-
+      const url = result.value;
       return this.ok(res, url);
     } catch (error) {
       console.log(error);

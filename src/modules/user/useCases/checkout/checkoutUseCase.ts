@@ -9,7 +9,7 @@ import { Key } from '../../../key/domain/key';
 import { KeyCommandsRepoI } from '../../../key/repo/commands';
 import { CreateOrderProps, Order, OrderProps } from '../../../orders/domain/order';
 import { OrderFulfillmentStatus } from '../../../orders/domain/orderFulfillmentStatus';
-import { OrderLineItem } from '../../../orders/domain/orderLineItem';
+import { CreateOrderLineItemProps, OrderLineItem } from '../../../orders/domain/orderLineItem';
 import { OrderPaymentStatus } from '../../../orders/domain/orderPaymentStatus';
 import { OrderStatus } from '../../../orders/domain/orderStatus';
 import { OrderCommandsRepoI } from '../../../orders/repo/commands';
@@ -22,6 +22,8 @@ import { CartLineItem } from '../../domain/cartLineItem';
 import { User } from '../../domain/user';
 import { UserCommandsRepoI } from '../../repo/user/commands';
 import { CheckoutRequestDto } from './checkoutRequestDto';
+import { Discount } from '../../../discount/domain/discount';
+import { DiscountCommandsRepoI } from '../../../discount/repo/commands';
 
 export namespace CheckoutErrors {
   export class CardHasInvalidProducts extends UseCaseError {
@@ -50,6 +52,7 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
     private keyCommandsRepo: KeyCommandsRepoI,
     private exchangeRatesQueriesRepo: ExchangeRatesQueriesRepoI,
     private currencyQueriesRepo: CurrencyQueriesRepoI,
+    private discountCommandsRepo: DiscountCommandsRepoI,
   ) {}
 
   async retrieveKeys(
@@ -63,7 +66,6 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
         item.product,
         item.quantity.value,
       );
-
       if (keys.length !== item.quantity.value) {
         return Result.fail(new CheckoutErrors.ProductsNotAvailable());
       }
@@ -76,9 +78,46 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
       key.setToUnavalable();
     }
 
-    await this.keyCommandsRepo.saveMultiple(allKeys);
-
+    // await this.keyCommandsRepo.saveMultiple(allKeys);
     return Result.ok(productKeysMap);
+  }
+
+  async createOrderItem(
+    cartItem: CartLineItem,
+    productKeysMap: Record<string, string[]>,
+  ): Promise<Result<OrderLineItem, UseCaseErrors.NotFound | DomainValidationError>> {
+    const product = await this.productCommandsRepo.getProduct(cartItem.product);
+    if (!product) {
+      return Result.fail(new UseCaseErrors.NotFound('Product not found'));
+    }
+
+    const props: CreateOrderLineItemProps = {
+      keys: productKeysMap[cartItem.product],
+      linePrice: cartItem.linePrice,
+      originalLinePrice: cartItem.originalLinePrice,
+      originalPrice: cartItem.originalPrice,
+      price: cartItem.price,
+      quantity: cartItem.quantity,
+      product: product._id,
+      coupon: cartItem.coupon,
+      discount: cartItem.discount,
+    };
+
+    if (cartItem.discount) {
+      const discount = await this.discountCommandsRepo.getActiveDiscountByProduct(cartItem.product);
+      if (!discount) {
+        return Result.fail(new UseCaseErrors.NotFound('Discount not found'));
+      }
+    }
+
+    if (cartItem.coupon) {
+      const coupon = await this.couponCommandsRepo.getCoupon(cartItem.coupon);
+      if (!coupon) {
+        return Result.fail(new UseCaseErrors.NotFound('Coupon not found'));
+      }
+    }
+
+    return OrderLineItem.create(props);
   }
 
   async createOrder({
@@ -93,24 +132,13 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
     user: User;
     currencyCode: string;
     stripeId: string;
-  }): Promise<Result<Order, DomainValidationError>> {
-    const orderLineItemsOrError = Result.combine(
-      cart.items.map((cartItem) =>
-        OrderLineItem.create({
-          discount: cartItem.discount,
-          keys: productKeysMap[cartItem.product],
-          linePrice: cartItem.linePrice,
-          originalLinePrice: cartItem.originalLinePrice,
-          originalPrice: cartItem.originalPrice,
-          price: cartItem.price,
-          product: cartItem.product,
-          quantity: cartItem.quantity,
-        }),
-      ),
-    );
+  }): Promise<Result<Order, UseCaseErrors.NotFound | DomainValidationError>> {
+    const promises = cart.items.map((cartItem) => this.createOrderItem(cartItem, productKeysMap));
+    const results = await Promise.all(promises);
+    const orderLineItemsOrError = Result.combine(results);
 
     if (orderLineItemsOrError.error) {
-      return Result.fail(new UseCaseErrors.DomainValidation(orderLineItemsOrError.error.message));
+      return Result.fail(orderLineItemsOrError.error);
     }
 
     const orderLineItems = orderLineItemsOrError.value;
@@ -132,7 +160,7 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
     const orderProps: CreateOrderProps = {
       lineItems: orderLineItems,
       orderNumber: new Date().getTime().toString(),
-      customer: user._id,
+      user: user._id,
       currency: currencyCode,
       itemCount: cart.itemCount,
       fulfillmentStatus,
@@ -196,7 +224,7 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
           currency: currencyCode || 'USD',
           unit_amount: (item.finalPrice.value * 100).toFixed(),
           product_data: {
-            name: products.find((product) => product._id === item.product).title,
+            name: products.find((product) => product._id === item.product).title.value,
           },
         },
         quantity: item.quantity.value,
@@ -217,12 +245,14 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
         stripeId: session.id,
       });
       if (createOrderResult.isErr()) {
+        console.log(createOrderResult.error);
         return Result.fail(new UseCaseErrors.DomainValidation(createOrderResult.error.message));
       }
 
       cart.reset();
       const order = createOrderResult.value;
       const addOrderResult = user.addOrder(order._id);
+
       if (addOrderResult.isErr()) {
         return Result.fail(new UseCaseErrors.DomainValidation(addOrderResult.error.message));
       }

@@ -12,7 +12,7 @@ import { LibraryItem } from './libraryItem';
 type UserPropsAuthProvider = 'credentials' | 'google';
 
 interface UserProps {
-  avatar: Asset | string;
+  avatar: Asset;
   authProvider: UserPropsAuthProvider;
   email: UserEmail;
   passwordHash: string | null;
@@ -54,11 +54,9 @@ export class User {
   constructor(private readonly props: UserProps) {}
 
   public static create(props: CreateUserProps): Result<User, DomainValidationError> {
-    console.log(props);
     const schema = z.object({
       authProvider: z.enum(['credentials', 'google']),
       passwordHash: z.string().nullable(),
-      avatar: z.string(),
     });
 
     const result = schema.safeParse(props);

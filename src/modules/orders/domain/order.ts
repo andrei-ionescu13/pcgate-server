@@ -15,7 +15,7 @@ export interface OrderProps {
   orderNumber: string;
   paymentStatus: OrderPaymentStatus;
   fulfillmentStatus: OrderFulfillmentStatus;
-  customer: string;
+  user: string;
   createdAt: Date;
   itemCount: number;
   totalPrice: Price;
@@ -36,19 +36,16 @@ export class Order {
 
   static create(props: CreateOrderProps): Result<Order, DomainValidationError> {
     const schema = z.object({
-      _id: z.string(),
       orderNumber: z.string(),
-      email: z.email(),
-      customer: z.string(),
+      user: z.string(),
       itemCount: z.number(),
-      totalPrice: z.number(),
-      totalDiscount: z.number(),
       currency: z.string().optional(),
       stripeId: z.string(),
     });
 
     const validation = schema.safeParse(props);
     if (validation.error) {
+      console.log(validation.error);
       return Result.fail(zodDomainValidationError(validation.error));
     }
 
@@ -119,8 +116,8 @@ export class Order {
     return this.props.fulfillmentStatus;
   }
 
-  get customer() {
-    return this.props.customer;
+  get user() {
+    return this.props.user;
   }
 
   get createdAt() {

@@ -5,10 +5,11 @@ import { deleteReviewController } from './useCases/deleteReview';
 import { searchUserReviewsController } from './useCases/searchUserReviews';
 import { searchProductsController } from '../product/useCases/searchProducts';
 import { searchProductReviewsController } from './useCases/searchProductReviews';
+import { withToken } from '../../middleware/with-token';
 
 export const reviewRoutes = express.Router();
 
-reviewRoutes.get('/users/:userId/reviews', (req: Request, res: Response) =>
+reviewRoutes.get('/reviews', withToken, (req: Request, res: Response) =>
   searchUserReviewsController.execute(req, res),
 );
 

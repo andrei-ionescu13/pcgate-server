@@ -16,16 +16,6 @@ export interface DiscountDto {
   _id: string;
 }
 
-export interface Discountpersistence {
-  title: string;
-  products: string[];
-  type: 'amount' | 'percentage';
-  value: number;
-  startDate: Date;
-  endDate: Date | null;
-  _id: string;
-}
-
 export class DiscountMapper {
   public static toDomain(entity: DiscountDoc): Discount {
     const title = DiscountTitle.reconstitute(entity.title);
@@ -61,8 +51,10 @@ export class DiscountMapper {
     return entities.map((entity) => this.toDto(entity));
   }
 
-  static topersistence(entity: Discount): Discountpersistence {
+  static toPersistence(entity: Discount): DiscountDoc {
     return {
+      createdAt: entity.createdAt,
+      updatedAt: entity.updatedAt,
       title: entity.title.value,
       products: entity.products,
       type: entity.type.value,

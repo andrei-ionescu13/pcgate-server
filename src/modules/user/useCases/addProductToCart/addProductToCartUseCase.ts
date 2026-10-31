@@ -12,6 +12,7 @@ import { CartDto, CartMapper } from '../../cartMappper';
 import { UserCommandsRepoI } from '../../repo/user/commands';
 import { AddProductToCartRequestDto } from './addProductToCartRequestDto';
 import { KeyQueriesRepoI } from '../../../key/repo/queries';
+import { ProductQueriesRepoI } from '../../../product/repo/queries';
 
 export namespace AddProductToCartErrors {
   export class ProductNotAvailableError extends UseCaseError {
@@ -27,6 +28,7 @@ export class AddProductToCartUseCase implements UseCase<AddProductToCartRequestD
   constructor(
     private userCommandsRepo: UserCommandsRepoI,
     private productCommandsRepo: ProductCommandsRepoI,
+    private productQueriesRepo: ProductQueriesRepoI,
     private discountCommandsRepo: DiscountCommandsRepoI,
     private keyQueriesRepo: KeyQueriesRepoI,
     private exchangeRatesQueriesRepo: ExchangeRatesQueriesRepoI,
@@ -46,9 +48,9 @@ export class AddProductToCartUseCase implements UseCase<AddProductToCartRequestD
         return Result.fail(new UseCaseErrors.NotFound('Product not found'));
       }
       const discount = await this.discountCommandsRepo.getActiveDiscountByProduct(product._id);
-      const keys = await this.keyQueriesRepo.getKeysByProduct(product._id);
+      const keysCount = await this.keyQueriesRepo.getAvailableKeyCountByProduct(product._id);
 
-      if (keys.length === 0) {
+      if (keysCount === 0) {
         return Result.fail(new AddProductToCartErrors.ProductNotAvailableError());
       }
 
@@ -57,7 +59,7 @@ export class AddProductToCartUseCase implements UseCase<AddProductToCartRequestD
 
       if (item) {
         const quantity = new Quantity({ value: item.quantity.value + 1 });
-        const updateResult = item.updateQuantity(quantity, keys.length);
+        const updateResult = item.updateQuantity(quantity, keysCount);
 
         if (updateResult.isErr()) {
           return Result.fail(new UseCaseErrors.DomainValidation(updateResult.error.message));
@@ -114,13 +116,20 @@ export class AddProductToCartUseCase implements UseCase<AddProductToCartRequestD
       }
 
       this.userCommandsRepo.save(user);
-      const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
-      if (!exchangeRate) {
-        return Result.fail(new UseCaseErrors.NotFound('Exchange rate not found'));
+      if (currency) {
+        const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
+        if (!exchangeRate) {
+          return Result.fail(new UseCaseErrors.NotFound('Exchange rate not found'));
+        }
+
+        cart.convertPrices(exchangeRate.value);
       }
 
-      cart.convertPrices(exchangeRate.value);
-      return Result.ok(CartMapper.domainToDto(cart));
+      const productDtos = await this.productQueriesRepo.listProductsByIds(
+        cart.items.map((item) => item.product),
+      );
+
+      return Result.ok(CartMapper.domainToDto(cart, productDtos));
     } catch (error) {
       console.log(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));

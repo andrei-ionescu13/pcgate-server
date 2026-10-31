@@ -26,13 +26,16 @@ export class UserMapper {
     const status = UserStatus.reconstitute(entity.status);
     const cart = CartMapper.toDomain(entity.cart, entity._id);
     const library = LibraryItemMapper.toDomainList(entity.library);
+    console.log(entity);
+    const avatar = AssetMapper.toDomain(entity.avatar);
+
     const user = User.reconstitute({
       email,
       status,
       _id: entity._id,
       activeOrders: entity.activeOrders,
       authProvider: entity.authProvider,
-      avatar: entity.avatar,
+      avatar,
       cart: cart,
       coupons: entity.coupons,
       couponsUsed: entity.couponsUsed,
@@ -70,7 +73,7 @@ export class UserMapper {
     return entities.map((entity) => this.toDto(entity));
   }
 
-  static topersistence(entity: User): UserDoc {
+  static toPersistence(entity: User): UserDoc {
     return {
       email: entity.email.value,
       passwordHash: entity.passwordHash,
@@ -83,7 +86,7 @@ export class UserMapper {
       coupons: entity.coupons,
       _id: entity._id,
       authProvider: entity.authProvider,
-      avatar: entity.avatar,
+      avatar: AssetMapper.toPersistence(entity.avatar),
       cart: CartMapper.toPersistence(entity.cart),
       couponsUsed: entity.couponsUsed,
       createdAt: entity.createdAt,

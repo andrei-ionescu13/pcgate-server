@@ -1,9 +1,11 @@
-import { ProductReviewDoc, ReviewDoc } from './model';
+import { ProductReviewDoc, ReviewDoc, UserReviewDoc } from './model';
 import { Review } from './domain/review';
 import { ReviewContent } from './domain/reviewContent';
 import { ReviewRating } from './domain/reviewRating';
 import { ReviewStatus } from './domain/reviewStatus';
 import { UserDto } from '../user/userMapper';
+import { AssetMapper } from '../../assetMapper';
+import { ProductDto, ProductMapper } from '../product/productMapper';
 
 type Status = 'published' | 'unpublished' | 'flagged';
 
@@ -20,6 +22,15 @@ export interface ReviewDto {
 export interface ProductReviewDto {
   user: Pick<UserDto, '_id' | 'avatar'>;
   product: string;
+  rating: number;
+  content: string;
+  createdAt: Date;
+  _id: string;
+}
+
+export interface UserReviewDto {
+  user: string;
+  product: ProductDto;
   rating: number;
   content: string;
   createdAt: Date;
@@ -69,7 +80,7 @@ export class ReviewMapper {
     return {
       user: {
         _id: entity.user._id,
-        avatar: entity.user.avatar,
+        avatar: AssetMapper.toDto(entity.user.avatar),
       },
       product: entity.product,
       rating: entity.rating,
@@ -81,6 +92,21 @@ export class ReviewMapper {
 
   static toProductReviewDtoList(entities: ProductReviewDoc[]): ProductReviewDto[] {
     return entities.map((entity) => this.toProductReviewDto(entity));
+  }
+
+  static toUserReviewDto(entity: UserReviewDoc): UserReviewDto {
+    return {
+      user: entity.user,
+      product: ProductMapper.toDto(entity.product),
+      rating: entity.rating,
+      content: entity.content,
+      createdAt: entity.createdAt,
+      _id: entity._id,
+    };
+  }
+
+  static toUserReviewDtoList(entities: UserReviewDoc[]): UserReviewDto[] {
+    return entities.map((entity) => this.toUserReviewDto(entity));
   }
 
   static toPersistence(entity: Review): ReviewDoc {

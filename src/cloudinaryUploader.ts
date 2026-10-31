@@ -3,6 +3,7 @@ import streamifier from 'streamifier';
 import { Asset } from './asset';
 import { Result } from './result';
 import { DomainValidationError } from './modules/blog/article/domain/status';
+import { AssetUploader } from './assetUploader';
 
 cloudinary.v2.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -11,12 +12,12 @@ cloudinary.v2.config({
   secure: true,
 });
 
-export const uploader = {
-  uploadFile: (
+export class CloudinaryUploader implements AssetUploader {
+  async uploadFile(
     file,
     folder: string | undefined = undefined,
-  ): Promise<Result<Asset, DomainValidationError>> =>
-    new Promise((resolve, reject) => {
+  ): Promise<Result<Asset, DomainValidationError>> {
+    return new Promise((resolve, reject) => {
       const cld_upload_stream = cloudinary.v2.uploader.upload_stream(
         { folder },
         (error, result) => {
@@ -46,7 +47,28 @@ export const uploader = {
       );
 
       streamifier.createReadStream(file.buffer).pipe(cld_upload_stream);
-    }),
-  delete: (publicId) => cloudinary.v2.uploader.destroy(publicId),
-  upload: (url, folder = undefined) => cloudinary.v2.uploader.upload(url, { folder }),
-};
+    });
+  }
+
+  delete(publicId: string) {
+    return cloudinary.v2.uploader.destroy(publicId);
+  }
+
+  async upload(url: string, folder = undefined) {
+    const result = await cloudinary.v2.uploader.upload(url, { folder });
+
+    const assetOrError = Asset.create({
+      publicId: result.public_id,
+      createdAt: result.created_at,
+      secureUrl: result.secure_url,
+      originalFilename: result.original_filename,
+      resourceType: result.resource_type,
+      format: result.format,
+      height: result.height,
+      url: result.url,
+      width: result.width,
+    });
+
+    return assetOrError;
+  }
+}

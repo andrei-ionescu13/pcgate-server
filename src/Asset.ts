@@ -9,7 +9,7 @@ export interface AssetDoc {
   public_id: string;
   width: number;
   height: number;
-  resource_type?: 'image' | 'video' | 'raw' | 'auto';
+  resource_type: string;
   created_at: string;
   url: string;
   secure_url: string;
@@ -38,7 +38,7 @@ interface AssetProps {
   width: number;
   height: number;
   format: string;
-  resourceType?: 'image' | 'video' | 'raw' | 'auto';
+  resourceType?: string;
   createdAt: string;
   url: string;
   secureUrl: string;
@@ -56,7 +56,7 @@ export class Asset {
       width: z.number(),
       height: z.number(),
       format: z.string(),
-      resourceType: z.enum(['image', 'video', 'raw', 'auto']).optional(),
+      resourceType: z.string().optional(),
       createdAt: z.string(),
       url: z.string(),
       secureUrl: z.string(),

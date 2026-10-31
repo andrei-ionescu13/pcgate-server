@@ -14,6 +14,7 @@ import { API_URL } from '../../../../constants';
 import { Result } from '../../../../result';
 import { EmailService } from '../../../../services/emailService';
 import { UseCase } from '../../../../use-case';
+import { AssetUploader } from '../../../../assetUploader';
 
 export namespace RegisterErrors {
   export class EmailInUseError extends UseCaseError {
@@ -31,6 +32,7 @@ export class RegisterUseCase implements UseCase<RegisterRequestDto, Response> {
     private userQueriesRepo: UserQueriesRepoI,
     private tokenCommandsRepo: TokenCommandsRepoI,
     private emailService: EmailService,
+    private assetUploader: AssetUploader,
   ) {}
 
   execute = async (request: RegisterRequestDto): Promise<Response> => {
@@ -52,12 +54,21 @@ export class RegisterUseCase implements UseCase<RegisterRequestDto, Response> {
         return Result.fail(new UseCaseErrors.DomainValidation(emailOrError.error.message));
       }
 
+      const avatarOrError = await this.assetUploader.upload(
+        `https://api.dicebear.com/9.x/bottts-neutral/svg?seed=${new Date().getTime()}`,
+        'avatars',
+      );
+      if (avatarOrError.isErr()) {
+        return Result.fail(new UseCaseErrors.DomainValidation(avatarOrError.error.message));
+      }
+
       const email = emailOrError.value;
+      const avatar = avatarOrError.value;
       const status = UserStatus.reconstitute('inactive');
       const userOrError = User.create({
         email,
         passwordHash: hashedPassword,
-        avatar: `https://api.dicebear.com/9.x/bottts-neutral/svg?seed=${new Date().getTime()}`,
+        avatar,
         authProvider: 'credentials',
         status,
       });

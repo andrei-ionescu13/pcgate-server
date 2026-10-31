@@ -1,3 +1,4 @@
+import { AssetDoc } from '../../asset';
 import { KeyDoc } from '../key/model';
 import { ProductDoc, ProductPopulatedDoc } from '../product/model';
 
@@ -50,7 +51,7 @@ type AuthProvider = 'credentials' | 'google';
 export interface UserDoc {
   _id: string;
   authProvider: AuthProvider;
-  avatar: any;
+  avatar: AssetDoc;
   cart: CartDoc;
   library: LibraryItemDoc[];
   email: string;

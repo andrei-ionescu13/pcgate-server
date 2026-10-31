@@ -5,41 +5,45 @@ import { zodDomainValidationError } from '../../../zodErrors';
 import { DomainValidationError } from '../../blog/article/domain/status';
 import { Price } from './price';
 import { Quantity } from './quantity';
+import { Product } from '../../product/domain/product';
+import { Discount } from '../../discount/domain/discount';
+import { Coupon } from '../../coupon/domain/coupon';
 
 interface OrderLineItemProps {
   _id: string;
-  product: string;
   price: Price;
   originalPrice: Price;
   linePrice: Price;
   originalLinePrice: Price;
   quantity: Quantity;
-  coupon: string | null;
-  discount: string | null;
   keys: string[];
+  product: string;
+  discount: string | null;
+  coupon: string | null;
 }
 
-interface CreateLineItemProps extends Omit<OrderLineItemProps, '_id' | 'coupon'> {}
+export interface CreateOrderLineItemProps extends Omit<OrderLineItemProps, '_id'> {}
 
 export class OrderLineItem {
   constructor(private props: OrderLineItemProps) {}
 
-  static create(props: CreateLineItemProps): Result<OrderLineItem, DomainValidationError> {
+  static create(props: CreateOrderLineItemProps): Result<OrderLineItem, DomainValidationError> {
     const schema = z.object({
       product: z.uuidv7(),
-      couponId: z.uuidv7().nullable(),
-      discountId: z.uuidv7().nullable(),
+      coupon: z.uuidv7().nullable(),
+      discount: z.uuidv7().nullable(),
       keys: z.array(z.uuidv7()),
     });
 
     const validation = schema.safeParse(props);
-    if (validation.error) return Result.fail(zodDomainValidationError(validation.error));
+    if (validation.error) {
+      return Result.fail(zodDomainValidationError(validation.error));
+    }
 
     return Result.ok(
       new OrderLineItem({
         ...props,
         _id: uuid7(),
-        coupon: null,
       }),
     );
   }

@@ -127,7 +127,6 @@ export class ProductMapper {
       features: entity.features,
       os: entity.os,
       slug: entity.slug,
-      keys: entity.keys,
       reviews: entity.reviews,
       discount: entity.discount,
       status,
@@ -219,12 +218,12 @@ export class ProductMapper {
     return entities.map((entity) => this.toDtoFull(entity));
   }
 
-  static toPersistence(entity: Product): ProductDoc {
+  static toPersistence(entity: Product): Omit<ProductDoc, 'keys'> {
     return {
-      allImages: AssetMapper.topersistenceList(entity.allImages),
-      images: AssetMapper.topersistenceList(entity.images),
+      allImages: AssetMapper.toPersistenceList(entity.allImages),
+      images: AssetMapper.toPersistenceList(entity.images),
       _id: entity._id,
-      cover: AssetMapper.topersistence(entity.cover),
+      cover: AssetMapper.toPersistence(entity.cover),
       videos: entity.videos,
       genres: entity.genres,
       releaseDate: entity.releaseDate,
@@ -241,7 +240,6 @@ export class ProductMapper {
         title: entity.meta.title,
       },
       slug: entity.slug,
-      keys: entity.keys,
       reviews: entity.reviews,
       discount: entity.discount,
       status: entity.status.value,
@@ -258,7 +256,7 @@ export class ProductMapper {
     };
   }
 
-  static toPersistenceList(entities: Product[]): ProductDoc[] {
+  static toPersistenceList(entities: Product[]): Omit<ProductDoc, 'keys'>[] {
     return entities.map((entity) => this.toPersistence(entity));
   }
 

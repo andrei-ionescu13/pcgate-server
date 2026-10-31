@@ -4,14 +4,22 @@ import { KeyDoc } from '../model';
 import { Key } from '../domain/key';
 
 export interface KeyQueriesRepoI {
-  getKeysByProduct: (productId: string) => Promise<KeyDto[]>;
+  getAvailableKeyCountByProduct: (productId: string) => Promise<number>;
 }
 
 export class KeyQueriesRepo implements KeyQueriesRepoI {
   constructor(private collection: Collection<KeyDoc>) {}
 
-  async getKeysByProduct(productId: string) {
-    const docs = await this.collection.find({ product: productId }).toArray();
-    return KeyMapper.toDtoList(docs);
+  async getAvailableKeyCountByProduct(productId: string) {
+    const result = await this.collection
+      .aggregate([
+        {
+          $match: { product: productId, status: 'secret', availability: 'available' },
+        },
+        { $count: 'count' },
+      ])
+      .next();
+
+    return result?.count ?? 0;
   }
 }

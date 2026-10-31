@@ -1,4 +1,3 @@
-/* eslint-disable max-lines */
 import express, { Request, Response } from 'express';
 import multer from 'multer';
 import { verifyToken } from '../../middleware/verify-token';

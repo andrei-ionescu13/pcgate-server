@@ -40,13 +40,13 @@ export class KeyCommandsRepo implements KeyCommandsRepoI {
   }
 
   save = async (key: Key): Promise<void> => {
-    const persistence = KeyMapper.topersistence(key);
+    const persistence = KeyMapper.toPersistence(key);
     await this.collection.updateOne({ _id: key._id }, { $set: persistence }, { upsert: true });
   };
 
   async saveMultiple(keys: Key[]) {
     const operations = keys.map((key) => {
-      const persistence = KeyMapper.topersistence(key);
+      const persistence = KeyMapper.toPersistence(key);
       const { _id, ...updateFields } = persistence;
 
       return {

@@ -8,6 +8,7 @@ import { loginWithGoogleController } from './useCases/loginWithGoogle';
 import { logoutController } from './useCases/logout';
 import { registerController } from './useCases/register';
 import { resetPasswordController } from './useCases/resetPassword';
+import { withToken } from '../../middleware/with-token';
 
 export const authRoutes = express.Router();
 

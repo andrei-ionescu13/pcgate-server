@@ -1,19 +1,23 @@
+import { CouponDto, CouponMapper } from '../coupon/couponMapper';
+import { DiscountDto, DiscountMapper } from '../discount/discountMapper';
+import { Discount } from '../discount/domain/discount';
 import { KeyDto, KeyMapper } from '../key/keyMapper';
+import { ProductDto, ProductMapper } from '../product/productMapper';
 import { OrderLineItem } from './domain/orderLineItem';
 import { Price } from './domain/price';
-import { OrderLineItemDoc } from './model';
+import { OrderLineItemDoc, OrderLineItemPopulatedDoc } from './model';
 
 export interface OrderLineItemDto {
   _id: string;
-  product: string;
+  product: ProductDto;
   finalLinePrice: number;
   finalPrice: number;
   originalPrice: number;
   originalLinePrice: number;
   quantity: number;
-  coupon: string | null;
-  discount: string | null;
   keys: KeyDto[];
+  discount: DiscountDto | null;
+  coupon: CouponDto | null;
 }
 
 export class OrderLineItemMapper {
@@ -44,22 +48,22 @@ export class OrderLineItemMapper {
     return docs.map((doc) => OrderLineItemMapper.toDomain(doc));
   }
 
-  static toDto(doc: OrderLineItemDoc): OrderLineItemDto {
+  static toDto(doc: OrderLineItemPopulatedDoc): OrderLineItemDto {
     return {
       _id: doc._id,
-      product: doc.product,
+      product: ProductMapper.toDto(doc.product),
       finalLinePrice: doc.finalLinePrice,
       finalPrice: doc.finalPrice,
       originalPrice: doc.originalPrice,
       originalLinePrice: doc.originalLinePrice,
       quantity: doc.quantity,
-      coupon: doc.coupon,
-      discount: doc.discount,
       keys: KeyMapper.toDtoList(doc.keys),
+      coupon: doc.coupon ? CouponMapper.toDto(doc.coupon) : null,
+      discount: doc.discount ? DiscountMapper.toDto(doc.discount) : null,
     };
   }
 
-  static toDtoList(docs: OrderLineItemDoc[]): OrderLineItemDto[] {
+  static toDtoList(docs: OrderLineItemPopulatedDoc[]): OrderLineItemDto[] {
     return docs.map((doc) => OrderLineItemMapper.toDto(doc));
   }
 

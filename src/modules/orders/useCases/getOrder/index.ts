@@ -5,6 +5,6 @@ import { GetOrderController } from './GetOrderController';
 import { GetOrderUseCase } from './GetOrderUseCase';
 
 const userQueriesRepo = new UserQueriesRepo(Mongo.getCollection('users'));
-const keyQueriesRepo = new OrderQueriesRepo(Mongo.getCollection('keys'));
-const getUserOrderUseCase = new GetOrderUseCase(userQueriesRepo, keyQueriesRepo);
+const orderQueriesRepo = new OrderQueriesRepo(Mongo.getCollection('orders'));
+const getUserOrderUseCase = new GetOrderUseCase(userQueriesRepo, orderQueriesRepo);
 export const getUserOrderController = new GetOrderController(getUserOrderUseCase);

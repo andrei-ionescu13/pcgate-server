@@ -51,7 +51,7 @@ export class KeyMapper {
     return entities.map((entity) => this.toDto(entity));
   }
 
-  static topersistence(entity: Key): KeyDoc {
+  static toPersistence(entity: Key): KeyDoc {
     return {
       product: entity.product,
       createdAt: entity.createdAt,

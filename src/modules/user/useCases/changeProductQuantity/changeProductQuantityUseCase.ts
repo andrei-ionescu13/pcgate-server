@@ -8,6 +8,8 @@ import { UseCaseError } from '../../../../useCaseError';
 import { CartDto, CartMapper } from '../../cartMappper';
 import { UserCommandsRepoI } from '../../repo/user/commands';
 import { ChangeProductQuantityRequestDto } from './changeProductQuantityRequestDto';
+import { KeyQueriesRepoI } from '../../../key/repo/queries';
+import { ProductQueriesRepoI } from '../../../product/repo/queries';
 
 export namespace ChangeProductQuantityErrors {
   export class QuantityNotAllowedError extends UseCaseError {
@@ -44,6 +46,8 @@ export class ChangeProductQuantityUseCase
   constructor(
     private userCommandsRepo: UserCommandsRepoI,
     private productCommandsRepo: ProductCommandsRepoI,
+    private productQueriesRepo: ProductQueriesRepoI,
+    private keyQueriesRepo: KeyQueriesRepoI,
     private exchangeRatesQueriesRepo: ExchangeRatesQueriesRepoI,
   ) {}
 
@@ -57,12 +61,11 @@ export class ChangeProductQuantityUseCase
       }
 
       const quantityOrError = Quantity.create(request.quantity);
-      if (quantityOrError.error) {
+      if (quantityOrError.isErr()) {
         return Result.fail(new UseCaseErrors.DomainValidation(quantityOrError.error.message));
       }
 
       const quantity = quantityOrError.value;
-
       const product = await this.productCommandsRepo.getProduct(productId);
       if (!product) {
         return Result.fail(new UseCaseErrors.NotFound('Product not found'));
@@ -75,16 +78,26 @@ export class ChangeProductQuantityUseCase
         return Result.fail(new ChangeProductQuantityErrors.ProductNotInCartError());
       }
 
-      item.updateQuantity(quantity, product.keys.length);
+      const keyCount = await this.keyQueriesRepo.getAvailableKeyCountByProduct(product._id);
+      const updateResult = item.updateQuantity(quantity, keyCount);
+      if (updateResult.isErr()) {
+        return Result.fail(new UseCaseErrors.DomainValidation(updateResult.error.message));
+      }
+
       cart.calculateCart();
-
       await this.userCommandsRepo.save(user);
-      const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
-      cart.convertPrices(exchangeRate.value);
 
-      return Result.ok(CartMapper.domainToDto(cart));
+      if (currency) {
+        await this.userCommandsRepo.save(user);
+        const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
+        cart.convertPrices(exchangeRate.value);
+      }
+      const productDtos = await this.productQueriesRepo.listProductsByIds(
+        cart.items.map((item) => item.product),
+      );
+
+      return Result.ok(CartMapper.domainToDto(cart, productDtos));
     } catch (error) {
-      console.log(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

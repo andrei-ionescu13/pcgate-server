@@ -36,7 +36,7 @@ export class ArticleTagMapper {
     return docs.map((doc) => ArticleTagMapper.toDto(doc));
   }
 
-  static topersistence(entity: ArticleTag): ArticleTagDoc {
+  static toPersistence(entity: ArticleTag): ArticleTagDoc {
     return {
       _id: entity._id,
       name: entity.name,

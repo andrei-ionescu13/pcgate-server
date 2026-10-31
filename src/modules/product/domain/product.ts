@@ -1,7 +1,4 @@
-import * as z from 'zod';
 import { DomainValidationError } from '../../blog/article/domain/status';
-import { zodDomainValidationError } from '../../../zodErrors';
-import { v7 as uuid7 } from 'uuid';
 import { ProductLink } from './productLink';
 import { ProductMarkdown } from './productMarkdown';
 import { ProductPrice } from './productPrice';
@@ -38,26 +35,18 @@ interface ProductProps {
   minimumRequirements: ProductRequirements;
   recommendedRequirements: ProductRequirements;
   slug: string;
-  keys: string[];
   rating: ProductRating;
   reviews: string[];
   discount: string | null;
   images: Asset[];
   allImages: Asset[];
-}
-
-export interface ProductCreateProps
-  extends Omit<
-    ProductProps,
-    'createdAt' | 'updatedAt' | 'slug' | '_id' | 'keys' | 'reviews' | 'discount'
-  > {
-  slug?: string;
+  availableKeysCount?: number;
 }
 
 export class Product {
   constructor(private props: ProductProps) {}
 
-  public static reconstitute(props: ProductProps) {
+  public static reconstitute(props: Omit<ProductProps, 'availableKeysCount'>) {
     return new Product(props);
   }
 
@@ -134,6 +123,10 @@ export class Product {
   //     value: this.props.price.value * rate,
   //   });
   // }
+
+  set availableKeysCount(availableKeysCount: number) {
+    this.props.availableKeysCount = availableKeysCount;
+  }
 
   get _id() {
     return this.props._id;
@@ -219,10 +212,6 @@ export class Product {
     return this.props.slug;
   }
 
-  get keys() {
-    return this.props.keys;
-  }
-
   get rating() {
     return this.props.rating;
   }
@@ -240,7 +229,7 @@ export class Product {
   }
 
   get isUnavailable() {
-    return this.props.keys.length === 0;
+    return this.props.availableKeysCount === 0;
   }
 
   get images() {

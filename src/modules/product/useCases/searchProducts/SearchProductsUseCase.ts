@@ -6,7 +6,6 @@ import { Result } from '../../../../result';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
 import { ProductPricesConverter } from '../../../../productPricesConverter';
-import { ProductCommandsRepoI } from '../../repo/commands';
 import { DiscountCommandsRepoI } from '../../../discount/repo/commands';
 import { ProductDisplayPriceCalculator } from '../../../../productDiscountApplier';
 
@@ -47,9 +46,11 @@ export class SearchProductsUseCase implements UseCase<SearchProductsRequestDto, 
       query.limit ||= LIMIT;
       query.limit = query.limit > LIMIT ? LIMIT : query.limit;
 
-      const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
-      if (!exchangeRate) {
-        return Result.fail(new UseCaseErrors.NotFound('Exchange rate not found'));
+      if (currency) {
+        const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
+        if (!exchangeRate) {
+          return Result.fail(new UseCaseErrors.NotFound('Exchange rate not found'));
+        }
       }
 
       const result = await this.productQueriesRepo.searchProducts(query);
@@ -59,7 +60,15 @@ export class SearchProductsUseCase implements UseCase<SearchProductsRequestDto, 
       );
 
       let products = ProductDisplayPriceCalculator.applyMultiple(result.products, discounts);
-      products = ProductPricesConverter.convertList(result.products, exchangeRate.value);
+
+      if (currency) {
+        const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
+        if (!exchangeRate) {
+          return Result.fail(new UseCaseErrors.NotFound('Exchange rate not found'));
+        }
+
+        products = ProductPricesConverter.convertList(result.products, exchangeRate.value);
+      }
 
       return Result.ok({
         ...result,

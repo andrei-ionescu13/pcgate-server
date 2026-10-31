@@ -4,14 +4,17 @@ import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
 import { UserCommandsRepoI } from '../../repo/user/commands';
 import { RemoveProductFromCartRequestDto } from './removeProductFromCartRequestDto';
+import { CartDto, CartMapper } from '../../cartMappper';
+import { ProductQueriesRepoI } from '../../../product/repo/queries';
 
-type Response = Result<any, UseCaseErrors.NotFound | UseCaseErrors.UnexpectedError>;
+type Response = Result<CartDto, UseCaseErrors.NotFound | UseCaseErrors.UnexpectedError>;
 
 export class RemoveProductFromCartUseCase
   implements UseCase<RemoveProductFromCartRequestDto, Response>
 {
   constructor(
     private userCommandsRepo: UserCommandsRepoI,
+    private productQueriesRepo: ProductQueriesRepoI,
     private exchangeRatesQueriesRepo: ExchangeRatesQueriesRepoI,
   ) {}
 
@@ -28,9 +31,17 @@ export class RemoveProductFromCartUseCase
       cart.removeItem(itemId);
 
       await this.userCommandsRepo.save(user);
-      const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
-      cart.convertPrices(exchangeRate.value);
-      return Result.ok(cart);
+
+      if (currency) {
+        await this.userCommandsRepo.save(user);
+        const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
+        cart.convertPrices(exchangeRate.value);
+      }
+      const productDtos = await this.productQueriesRepo.listProductsByIds(
+        cart.items.map((item) => item.product),
+      );
+
+      return Result.ok(CartMapper.domainToDto(cart, productDtos));
     } catch (error) {
       console.log(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));

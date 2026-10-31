@@ -2,7 +2,6 @@ import { Collection, ObjectId } from 'mongodb';
 import { OrderDto, OrderMapper } from '../orderMapper';
 import { CartLineItemDto, CartLineItemMapper } from '../../user/cartLineItemMapper';
 import { OrderLineItemDoc, OrderDoc } from '../model';
-import { ReviewMapper } from '../../review/reviewMapper';
 
 export class OrderQueriesRepoI {
   getOrderByOrderNumber: (orderNumber: string) => Promise<OrderDto | null>;
@@ -32,10 +31,65 @@ export class OrderQueriesRepo implements OrderQueriesRepoI {
         },
         {
           $lookup: {
-            from: 'keys',
-            localField: 'keys',
-            foreignField: '_id',
-            as: 'keys',
+            from: 'products',
+            let: { productIds: '$lineItems.product' },
+            pipeline: [
+              {
+                $match: {
+                  $expr: {
+                    $in: ['$_id', '$$productIds'],
+                  },
+                },
+              },
+              {
+                $lookup: {
+                  from: 'platforms',
+                  localField: 'platform',
+                  foreignField: '_id',
+                  as: 'platform',
+                },
+              },
+              {
+                $unwind: {
+                  path: '$platform',
+                  preserveNullAndEmptyArrays: true,
+                },
+              },
+            ],
+            as: 'products',
+          },
+        },
+
+        // Replace lineItems.product with the populated product
+        {
+          $set: {
+            lineItems: {
+              $map: {
+                input: '$lineItems',
+                as: 'item',
+                in: {
+                  $mergeObjects: [
+                    '$$item',
+                    {
+                      product: {
+                        $arrayElemAt: [
+                          {
+                            $filter: {
+                              input: '$products',
+                              as: 'product',
+                              cond: {
+                                $eq: ['$$product._id', '$$item.product'],
+                              },
+                            },
+                          },
+                          0,
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            },
           },
         },
       ])
@@ -75,14 +129,83 @@ export class OrderQueriesRepo implements OrderQueriesRepoI {
   }
 
   async searchUserOrders(userId: string, query: any) {
-    let { keyword, page, limit } = query;
-    keyword = keyword || '';
+    let { keyword = '', page = 1, limit = 12 } = query;
 
     const [result] = await this.collection
       .aggregate([
         {
           $match: {
             user: userId,
+          },
+        },
+        {
+          $lookup: {
+            from: 'products',
+            let: { productIds: '$lineItems.product' },
+            pipeline: [
+              {
+                $match: {
+                  $expr: {
+                    $in: ['$_id', '$$productIds'],
+                  },
+                },
+              },
+              {
+                $lookup: {
+                  from: 'platforms',
+                  localField: 'platform',
+                  foreignField: '_id',
+                  as: 'platform',
+                },
+              },
+              {
+                $unwind: {
+                  path: '$platform',
+                  preserveNullAndEmptyArrays: true,
+                },
+              },
+            ],
+            as: 'products',
+          },
+        },
+
+        // Replace lineItems.product with the populated product
+        {
+          $set: {
+            lineItems: {
+              $map: {
+                input: '$lineItems',
+                as: 'item',
+                in: {
+                  $mergeObjects: [
+                    '$$item',
+                    {
+                      product: {
+                        $arrayElemAt: [
+                          {
+                            $filter: {
+                              input: '$products',
+                              as: 'product',
+                              cond: {
+                                $eq: ['$$product._id', '$$item.product'],
+                              },
+                            },
+                          },
+                          0,
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+        {
+          $unset: 'products',
+        },
+        {
+          $match: {
             'lineItems.product.title': {
               $regex: keyword,
               $options: 'i',
@@ -103,7 +226,6 @@ export class OrderQueriesRepo implements OrderQueriesRepoI {
         },
       ])
       .toArray();
-
     return {
       orders: OrderMapper.toDtoList(result.orders),
       count: result.count,

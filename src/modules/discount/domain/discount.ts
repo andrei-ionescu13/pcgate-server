@@ -155,4 +155,12 @@ export class Discount {
   get _id() {
     return this.props._id;
   }
+
+  get createdAt() {
+    return this.props.createdAt;
+  }
+
+  get updatedAt() {
+    return this.props.updatedAt;
+  }
 }

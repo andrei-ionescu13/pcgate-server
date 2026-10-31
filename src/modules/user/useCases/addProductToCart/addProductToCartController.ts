@@ -17,7 +17,7 @@ export class AddProductToCartController extends BaseController {
     const schema = z.object({
       userId: z.uuidv7(),
       productId: z.uuidv7(),
-      currency: z.string().length(3).optional().default('USD'),
+      currency: z.string().length(3).optional(),
     });
 
     const validation = schema.safeParse({

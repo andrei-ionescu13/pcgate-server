@@ -1,11 +1,10 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Asset } from '../../../../asset';
 import { Result } from '../../../../result';
-import { uploader } from '../../../../uploader';
 import { UseCase } from '../../../../use-case';
 import { UserCommandsRepoI } from '../../repo/user/commands';
-import { UserRepo } from '../../UserRepo';
 import { ChangeUserAvatarRequestDto } from './changeUserAvatarRequestDto';
+import { AssetUploader } from '../../../../assetUploader';
 
 type Response = Result<
   string,
@@ -13,7 +12,7 @@ type Response = Result<
 >;
 
 export class ChangeUserAvatarUseCase implements UseCase<ChangeUserAvatarRequestDto, Response> {
-  constructor(private userCommandsRepo: UserCommandsRepoI) {}
+  constructor(private userCommandsRepo: UserCommandsRepoI, private assetUploader: AssetUploader) {}
 
   execute = async (request: ChangeUserAvatarRequestDto): Promise<Response> => {
     const { userId, file } = request;
@@ -24,7 +23,7 @@ export class ChangeUserAvatarUseCase implements UseCase<ChangeUserAvatarRequestD
         return Result.fail(new UseCaseErrors.NotFound('User not found'));
       }
 
-      const avatarOrError = await uploader.uploadFile(file, 'avatars');
+      const avatarOrError = await this.assetUploader.uploadFile(file, 'avatars');
       if (avatarOrError.isErr()) {
         return Result.fail(new UseCaseErrors.DomainValidation(avatarOrError.error.message));
       }
@@ -32,7 +31,7 @@ export class ChangeUserAvatarUseCase implements UseCase<ChangeUserAvatarRequestD
       const avatar = avatarOrError.value;
 
       if (user.avatar instanceof Asset) {
-        await uploader.delete(user.avatar.publicId);
+        await this.assetUploader.delete(user.avatar.publicId);
       }
 
       user.updateAvatar(avatar);

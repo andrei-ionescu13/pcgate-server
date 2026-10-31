@@ -6,24 +6,11 @@ export interface AssetDto {
   width: number;
   height: number;
   format: string;
-  resourceType?: 'image' | 'video' | 'raw' | 'auto';
+  resourceType: string;
   createdAt: string;
   url: string;
   secureUrl: string;
   originalFilename: string;
-}
-
-export interface Assetpersistence {
-  public_id: string;
-  width: number;
-  height: number;
-  format: string;
-  resource_type?: 'image' | 'video' | 'raw' | 'auto';
-  created_at: string;
-  url: string;
-  secure_url: string;
-  original_filename: string;
-  _id: string;
 }
 
 export class AssetMapper {
@@ -67,7 +54,7 @@ export class AssetMapper {
     return entities.map((entity) => this.toDto(entity));
   }
 
-  public static topersistence(entity: Asset): Assetpersistence {
+  public static toPersistence(entity: Asset): AssetDoc {
     return {
       public_id: entity.publicId,
       width: entity.width,
@@ -82,8 +69,8 @@ export class AssetMapper {
     };
   }
 
-  public static topersistenceList(entities: Asset[]): Assetpersistence[] {
-    return entities.map((entity) => this.topersistence(entity));
+  public static toPersistenceList(entities: Asset[]): AssetDoc[] {
+    return entities.map((entity) => this.toPersistence(entity));
   }
 
   public static domainToDto(entity: Asset): AssetDto {

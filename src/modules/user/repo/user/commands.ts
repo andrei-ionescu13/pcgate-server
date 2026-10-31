@@ -14,26 +14,12 @@ export class UserCommandsRepo implements UserCommandsRepoI {
   constructor(private collection: Collection<UserDoc>) {}
 
   async save(user: User) {
-    const persistence = UserMapper.topersistence(user);
+    const persistence = UserMapper.toPersistence(user);
     await this.collection.updateOne({ _id: user._id }, { $set: persistence }, { upsert: true });
   }
 
   async getUser(id: string) {
-    const pipeline = [
-      {
-        $match: {
-          _id: id,
-        },
-      },
-      {
-        $addFields: {
-          avatar: {
-            $cond: [{ $gt: ['$avatar.url', null] }, '$avatar.url', '$avatar'],
-          },
-        },
-      },
-    ];
-    const doc = await this.collection.aggregate<UserDoc>(pipeline).next();
+    const doc = await this.collection.findOne({ _id: id });
     if (!doc) return null;
 
     return UserMapper.toDomain(doc);

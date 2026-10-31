@@ -1,5 +1,4 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
-import { UserRepo } from '../../../user/UserRepo';
 import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
 import { OrderDto } from '../../orderMapper';

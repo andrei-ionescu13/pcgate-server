@@ -299,6 +299,7 @@ export class Cart extends Entity<CartProps> {
       ...itemsConversionResults,
     ]);
 
+    console.log(combinedResult);
     if (combinedResult.error) {
       return Result.fail(new DomainValidationError(combinedResult.error.message));
     }

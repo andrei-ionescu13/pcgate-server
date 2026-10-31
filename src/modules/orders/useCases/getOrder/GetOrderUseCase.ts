@@ -18,7 +18,6 @@ export class GetOrderUseCase implements UseCase<GetOrderRequestDto, Response> {
 
   execute = async (request: GetOrderRequestDto): Promise<Response> => {
     const { userId, orderId } = request;
-
     try {
       const user = await this.userQueriesRepo.getUser(userId);
       if (!user) {
@@ -26,6 +25,7 @@ export class GetOrderUseCase implements UseCase<GetOrderRequestDto, Response> {
       }
 
       const order = await this.orderQueriesRepo.getOrderByIdAndUser(orderId, user._id);
+
       if (!order) {
         return Result.fail(new UseCaseErrors.NotFound('Order not found'));
       }
@@ -43,7 +43,6 @@ export class GetOrderUseCase implements UseCase<GetOrderRequestDto, Response> {
         });
       }
       order.lineItems = lineItems;
-
       return Result.ok(order);
     } catch (error) {
       console.log(error);

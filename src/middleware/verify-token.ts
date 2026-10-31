@@ -4,7 +4,6 @@ import { ACCESS_TOKEN_SECRET } from '../constants';
 
 export const verifyToken = (req, res, next) => {
   const { accessToken } = req.cookies || {};
-
   if (!accessToken) {
     return res.status(401).send({ message: 'Access token required' });
   }
@@ -14,7 +13,6 @@ export const verifyToken = (req, res, next) => {
     req.user = decoded._id;
     next();
   } catch (err) {
-    console.log(err);
     return res.status(401).send({ message: 'Invalid access token' });
   }
 };

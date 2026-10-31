@@ -19,16 +19,16 @@ export class ChangeProductQuantityController extends BaseController {
   executeImpl = async (req: DecodedRequest, res: Response) => {
     const schema = z.object({
       userId: z.uuidv7(),
-      currency: z.string().length(3),
+      currency: z.string().length(3).optional(),
       productId: z.uuidv7(),
       quantity: z.coerce.number(),
     });
 
     const validation = schema.safeParse({
       userId: req.user,
-      currency: req.cookies?.currency,
+      currency: req.cookies.currency,
       productId: req.body.productId,
-      quantity: Number.parseInt(req.body?.quantity),
+      quantity: req.body.quantity,
     });
 
     if (validation.error) {

@@ -43,7 +43,7 @@ export class MetaMapper {
     return entities.map((entity) => this.toDto(entity));
   }
 
-  static topersistence(entity: Meta): Metapersistence {
+  static toPersistence(entity: Meta): Metapersistence {
     return {
       title: entity.title,
       description: entity.description,

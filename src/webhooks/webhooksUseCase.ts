@@ -43,7 +43,7 @@ export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
       return Result.fail(new WebhooksErrors.OrderCompleted());
     }
 
-    const user = await this.userCommandsRepo.getUser(order.customer);
+    const user = await this.userCommandsRepo.getUser(order.user);
     if (!user) {
       return Result.fail(new UseCaseErrors.NotFound('User not found'));
     }
@@ -87,7 +87,7 @@ export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
       return Result.fail(new WebhooksErrors.OrderCompleted());
     }
 
-    const user = await this.userCommandsRepo.getUser(order.customer);
+    const user = await this.userCommandsRepo.getUser(order.user);
     if (!user) {
       return Result.fail(new UseCaseErrors.NotFound('User not found'));
     }

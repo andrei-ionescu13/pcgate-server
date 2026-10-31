@@ -12,7 +12,6 @@ export class DiscountCommandsRepo implements DiscountCommandsRepoI {
   constructor(private collection: Collection<DiscountDoc>) {}
 
   getActiveDiscountByProduct = async (productId: string): Promise<Discount | null> => {
-    console.log(productId);
     const doc = await this.collection
       .aggregate<DiscountDoc>([
         {

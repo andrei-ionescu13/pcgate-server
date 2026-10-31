@@ -74,6 +74,20 @@ export class ReviewQueriesRepo implements ReviewQueriesRepoI {
           $unwind: '$product',
         },
         {
+          $lookup: {
+            from: 'platforms',
+            localField: 'product.platform',
+            foreignField: '_id',
+            as: 'product.platform',
+          },
+        },
+        {
+          $unwind: {
+            path: '$product.platform',
+            preserveNullAndEmptyArrays: true,
+          },
+        },
+        {
           $match: {
             'product.title': {
               $regex: keyword,
@@ -101,7 +115,7 @@ export class ReviewQueriesRepo implements ReviewQueriesRepoI {
       .toArray();
 
     return {
-      reviews: ReviewMapper.toDtoList(result.reviews),
+      reviews: ReviewMapper.toUserReviewDtoList(result.reviews),
       count: result.count,
     };
   }

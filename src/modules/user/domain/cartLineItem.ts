@@ -34,7 +34,6 @@ export class CartLineItem {
   constructor(private props: CartLineItemProps) {}
 
   static create(props: CreateLineItemProps): Result<CartLineItem, DomainValidationError> {
-    console.log(props);
     const schema = z.object({
       product: z.uuidv7(),
       discount: z.uuidv7().nullable(),
@@ -91,6 +90,8 @@ export class CartLineItem {
     const originalLinePrice = originalLinePriceOrError.value;
     this.props.linePrice = linePrice;
     this.props.originalLinePrice = originalLinePrice;
+
+    return Result.ok();
   }
 
   public syncProduct(product: Product): Result<undefined, DomainValidationError> {
@@ -104,10 +105,10 @@ export class CartLineItem {
       this.props.originalPrice = product.originalPrice;
     }
 
-    if (this.props.quantity.value > product.keys.length && !product.isUnavailable) {
+    if (this.props.quantity.value > product.availableKeysCount && !product.isUnavailable) {
       this.props.isQuantityChanged = true;
 
-      const quantityOrError = Quantity.create(product.keys.length);
+      const quantityOrError = Quantity.create(product.availableKeysCount);
       if (quantityOrError.isErr()) {
         return Result.fail(new DomainValidationError(quantityOrError.error.message));
       }
@@ -184,6 +185,7 @@ export class CartLineItem {
     ]);
 
     if (combinedResult.error) {
+      console.log(combinedResult.error);
       return Result.fail(new DomainValidationError(combinedResult.error.message));
     }
 

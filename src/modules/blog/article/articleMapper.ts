@@ -116,7 +116,7 @@ export class ArticleMapper {
       status: article.status.value,
       category: article.category,
       markdown: article.markdown.value,
-      cover: AssetMapper.topersistence(article.cover),
+      cover: AssetMapper.toPersistence(article.cover),
       meta: article.meta,
       createdAt: article.createdAt,
       updatedAt: article.updatedAt,
