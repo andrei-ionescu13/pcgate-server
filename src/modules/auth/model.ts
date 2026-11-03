@@ -1,4 +1,4 @@
-type Type = 'refresh-token' | 'activation-token' | 'password-reset-token';
+export type Type = 'refresh-token' | 'activation-token' | 'password-reset-token';
 
 export interface TokenDoc {
   _id: string;

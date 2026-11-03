@@ -3,7 +3,7 @@ import { UseCaseErrors } from '../../../../useCaseErrors';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
 import { AddReviewUseCase, AddReviewErrors } from './addReviewUseCase';
-import { AddReviewRequestDto } from './AddReviewRequestDto';
+import { AddReviewRequestDto } from './addReviewRequestDto';
 import * as z from 'zod';
 import { zodRequestValidationError } from '../../../../zodErrors';
 

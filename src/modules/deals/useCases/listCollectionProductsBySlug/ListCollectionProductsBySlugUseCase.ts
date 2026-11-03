@@ -2,7 +2,6 @@ import { UseCaseErrors } from '../../../../useCaseErrors';
 import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
 import { ProductDto } from '../../../product/productMapper';
 import { Result } from '../../../../result';
-import { ProductServiceI } from '../../../../services/productService';
 import { UseCase } from '../../../../useCase';
 import { DealQueriesRepoI } from '../../repo/queries';
 import { ListDealProductsBySlugRequestDto } from './ListCollectionProductsBySlugRequestDto';

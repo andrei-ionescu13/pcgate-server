@@ -1,4 +1,3 @@
-import { ArticleRepo } from '../../articleRepo';
 import { GetArticleBySlugUseCase } from './GetArticleBySlugUseCase';
 import { GetArticleBySlugController } from './GetArticleBySlugController';
 import { ArticleQueriesRepo } from '../../repo/queries';

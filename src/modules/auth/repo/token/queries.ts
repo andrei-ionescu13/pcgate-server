@@ -1,5 +1,5 @@
 import { Collection } from 'mongodb';
-import { TokenDoc } from '../../model';
+import { TokenDoc, Type } from '../../model';
 import { TokenDto, TokenMapper } from '../../tokenMapper';
 
 export interface TokenQueriesRepoI {
@@ -17,7 +17,7 @@ export class TokenQueriesRepo implements TokenQueriesRepoI {
     return TokenMapper.toDto(doc);
   }
 
-  async findByTypeAndUser(type: string, user: string) {
+  async findByTypeAndUser(type: Type, user: string) {
     const doc = await this.collection.findOne({ type, user });
     if (!doc) return null;
 

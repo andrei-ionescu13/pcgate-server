@@ -1,5 +1,5 @@
 import { ProductDto } from '../product/productMapper';
-import { UserDto } from '../users/userMapper';
+import { UserDto } from '../user/userMapper';
 import { Coupon } from './domain/coupon';
 import { CouponCode } from './domain/couponCode';
 import { CouponProductSelection } from './domain/couponProductSelection';
