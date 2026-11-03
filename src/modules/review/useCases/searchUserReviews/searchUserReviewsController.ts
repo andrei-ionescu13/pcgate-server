@@ -30,7 +30,7 @@ export class SearchUserReviewsController extends BaseController {
     });
 
     if (validation.error) {
-      console.log(validation.error);
+      console.trace(validation.error);
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 
@@ -54,7 +54,7 @@ export class SearchUserReviewsController extends BaseController {
       const value = result.value;
       return this.ok(res, value);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

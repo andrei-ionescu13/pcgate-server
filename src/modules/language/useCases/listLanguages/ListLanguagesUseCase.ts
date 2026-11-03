@@ -15,7 +15,7 @@ export class ListLanguagesUseCase implements UseCase<ListLanguagesRequestDto, Re
       const languages = await this.languageQueriesRepo.listLanguages();
       return Result.ok(languages);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

@@ -40,7 +40,7 @@ export class GetProductBySlugUseCase implements UseCase<GetProductBySlugRequestD
 
       return Result.ok(ProductPricesConverter.convert(product, exchangeRate.value));
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

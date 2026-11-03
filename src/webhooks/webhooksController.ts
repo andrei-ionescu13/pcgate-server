@@ -1,7 +1,8 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../baseController';
 import { WebhooksRequestDto } from './webhooksRequestDto';
-import { WebhooksUseCase } from './webhooksUseCase';
+import { WebhooksErrors, WebhooksUseCase } from './webhooksUseCase';
+import { UseCaseErrors } from '../useCaseErrors';
 
 export class WebhooksController extends BaseController {
   constructor(private useCase: WebhooksUseCase) {
@@ -20,25 +21,25 @@ export class WebhooksController extends BaseController {
     try {
       const result = await this.useCase.execute(dto);
 
-      // if (result.isLeft()) {
-      //   const error = result.value;
+      if (result.isErr()) {
+        const error = result.error;
+        console.log(error);
+        switch (error.constructor) {
+          case UseCaseErrors.NotFound:
+            return this.notFound(res, error.message);
 
-      //   switch (error.constructor) {
-      //     case UseCaseErrors.NotFound:
-      //       return this.notFound(res, error.getErrorValue().message);
+          case WebhooksErrors.OrderCompleted:
+            return this.forbidden(res, error.message);
 
-      //     case WebhooksErrors.OrderCompleted:
-      //       return this.forbidden(res, error.getErrorValue().message);
+          default:
+            return this.fail(res, error);
+        }
+      }
 
-      //     default:
-      //       return this.fail(res, error);
-      //   }
-      // }
-
-      // const value = result.value.getValue();
-      return this.ok(res, {});
+      const value = result.value;
+      return this.ok(res, value);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

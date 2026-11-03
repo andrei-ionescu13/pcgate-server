@@ -18,7 +18,7 @@ export class Markdown extends ValueObject<MarkdownProps> {
     const result = schema.safeParse(markdown);
 
     if (result.error) {
-      console.log(result.error);
+      console.trace(result.error);
       return Result.fail(zodDomainValidationError(result.error));
     }
 

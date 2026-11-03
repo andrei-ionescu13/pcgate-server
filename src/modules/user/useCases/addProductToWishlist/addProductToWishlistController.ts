@@ -47,7 +47,7 @@ export class AddProductToWishlistController extends BaseController {
 
       return this.ok(res, req.body.productId);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

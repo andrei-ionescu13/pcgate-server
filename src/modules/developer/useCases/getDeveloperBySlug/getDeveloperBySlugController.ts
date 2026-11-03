@@ -33,7 +33,7 @@ export class GetDeveloperBySlugController extends BaseController {
       const developer = result.value;
       return this.ok(res, developer);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

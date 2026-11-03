@@ -1,6 +1,6 @@
 import { Mongo } from '../../../../mongo';
 import { UserQueriesRepo } from '../../repo/user/queries';
-import { ListUserWishlistProductsController } from './ListUserWishlistProductsController';
+import { ListUserWishlistProductsController } from './listUserWishlistProductsController';
 import { ListUserWishlistProductsUseCase } from './listUserWishlistProductsUseCase';
 
 const userQueriesRepo = new UserQueriesRepo(Mongo.getCollection('users'));

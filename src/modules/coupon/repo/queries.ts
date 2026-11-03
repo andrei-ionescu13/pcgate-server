@@ -49,48 +49,44 @@ export class CouponQueriesRepo implements CouponQueriesRepoI {
       .aggregate([
         {
           $match: {
-            user: userId,
+            users: userId,
+            code: {
+              $regex: keyword,
+              $options: 'i',
+            },
             startDate: {
               $lte: new Date(),
             },
           },
         },
-        {
-          $addFields: {
-            status: {
-              $cond: {
-                if: { $in: ['$coupons._id', '$couponsUsed'] },
-                then: 'used',
-                else: {
-                  $cond: {
-                    if: {
-                      $or: [
-                        { $eq: ['$coupons.endDate', null] },
-                        { $gt: ['$coupons.endDate', new Date()] },
-                      ],
-                    },
-                    then: 'active',
-                    else: 'expired',
-                  },
-                },
-              },
-            },
-          },
-        },
+        // {
+        //   $addFields: {
+        //     status: {
+        //       $cond: {
+        //         if: { $in: ['$coupons._id', '$couponsUsed'] },
+        //         then: 'used',
+        //         else: {
+        //           $cond: {
+        //             if: {
+        //               $or: [
+        //                 { $eq: ['$coupons.endDate', null] },
+        //                 { $gt: ['$coupons.endDate', new Date()] },
+        //               ],
+        //             },
+        //             then: 'active',
+        //             else: 'expired',
+        //           },
+        //         },
+        //       },
+        //     },
+        //   },
+        // },
         {
           $lookup: {
             from: 'products',
             localField: 'products',
             foreignField: '_id',
             as: 'products',
-          },
-        },
-        {
-          $match: {
-            code: {
-              $regex: keyword,
-              $options: 'i',
-            },
           },
         },
         { $sort: { createdAt: -1 } },

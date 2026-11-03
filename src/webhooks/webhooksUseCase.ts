@@ -8,7 +8,8 @@ import { KeyCommandsRepoI } from '../modules/key/repo/commands';
 import { LibraryItem } from '../modules/user/domain/libraryItem';
 import { Result } from '../result';
 import { UseCaseError } from '../useCaseError';
-const stripe = require('stripe')(STRIPE_SECRET_KEY);
+import Stripe from 'stripe';
+const stripe = new Stripe(STRIPE_SECRET_KEY);
 
 export namespace WebhooksErrors {
   export class OrderCompleted extends UseCaseError {
@@ -111,15 +112,15 @@ export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
   };
 
   execute = async (request: WebhooksRequestDto): Promise<Response> => {
-    let { event, signature } = request;
-
+    let event: ReturnType<typeof stripe.webhooks.constructEvent>;
     if (STRIPE_SIGNING_SECRET) {
       // Get the signature sent by Stripe
+      const signature = request.signature;
       try {
         event = stripe.webhooks.constructEvent(request.body, signature, STRIPE_SIGNING_SECRET);
       } catch (err) {
-        console.log(err.message);
-        return Result.fail(new WebhooksErrors.WebhookSignature(err.message));
+        console.log(`⚠️ Webhook signature verification failed.`, err.message);
+        return Result.fail(err.message);
       }
     }
 
@@ -127,14 +128,9 @@ export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
       switch (event.type) {
         case 'checkout.session.completed': {
           const session = event.data.object;
-          const checkoutSessionId = session.id;
-          return this.fulfillOrder(checkoutSessionId);
-        }
-
-        case 'payment_intent.succeeded': {
-          const session = event.data.object;
-          const checkoutSessionId = session.id;
-          return this.fulfillOrder(checkoutSessionId);
+          if (session.payment_status === 'paid') {
+            await this.fulfillOrder(session.id);
+          }
         }
 
         case 'checkout.session.expired': {
@@ -147,7 +143,7 @@ export class WebhooksUseCase implements UseCase<WebhooksRequestDto, Response> {
           return Result.ok('event not implemented');
       }
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

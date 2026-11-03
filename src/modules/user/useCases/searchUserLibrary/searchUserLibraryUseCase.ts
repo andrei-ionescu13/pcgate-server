@@ -1,9 +1,7 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Result } from '../../../../result';
 import { UseCase } from '../../../../use-case';
-import { UseCaseError } from '../../../../useCaseError';
 import { UserQueriesRepoI } from '../../repo/user/queries';
-import { UserRepo } from '../../UserRepo';
 import { SearchUserLibraryRequestDto } from './searchUserLibraryRequestDto';
 
 const LIMIT = 12;
@@ -35,7 +33,7 @@ export class SearchUserLibraryUseCase implements UseCase<SearchUserLibraryReques
 
       return Result.ok({ items, count: result.count });
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

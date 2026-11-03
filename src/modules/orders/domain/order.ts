@@ -45,7 +45,7 @@ export class Order {
 
     const validation = schema.safeParse(props);
     if (validation.error) {
-      console.log(validation.error);
+      console.trace(validation.error);
       return Result.fail(zodDomainValidationError(validation.error));
     }
 

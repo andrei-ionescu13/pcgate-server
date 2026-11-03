@@ -97,7 +97,7 @@ export class RegisterUseCase implements UseCase<RegisterRequestDto, Response> {
 
       return Result.ok(user._id);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

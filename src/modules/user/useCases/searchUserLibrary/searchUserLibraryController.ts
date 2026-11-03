@@ -53,7 +53,7 @@ export class SearchUserLibraryController extends BaseController {
       const value = result.value;
       return this.ok(res, value);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

@@ -33,7 +33,7 @@ export class GetFeatureBySlugController extends BaseController {
       const feature = result.value;
       return this.ok(res, feature);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

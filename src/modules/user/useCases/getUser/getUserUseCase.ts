@@ -21,7 +21,7 @@ export class GetUserUseCase implements UseCase<GetUserRequestDto, Response> {
 
       return Result.ok(user);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

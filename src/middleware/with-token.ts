@@ -4,7 +4,6 @@ import { ACCESS_TOKEN_SECRET } from '../constants';
 
 export const withToken = (req, res, next) => {
   const { accessToken } = req.cookies || {};
-
   if (!accessToken) {
     req.user = null;
     next();

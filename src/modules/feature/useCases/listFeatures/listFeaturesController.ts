@@ -24,7 +24,7 @@ export class ListFeaturesController extends BaseController {
       const features = result.value;
       return this.ok(res, features);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

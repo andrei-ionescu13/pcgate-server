@@ -7,8 +7,8 @@ export abstract class BaseController {
     try {
       await this.executeImpl(req, res);
     } catch (err) {
-      console.log(`[BaseController]: Uncaught controller error`);
-      console.log(err);
+      console.trace(`[BaseController]: Uncaught controller error`);
+      console.trace(err);
       this.fail(res, 'An unexpected error occurred');
     }
   }
@@ -63,7 +63,7 @@ export abstract class BaseController {
   }
 
   public fail(res: express.Response, error: any) {
-    console.log(error);
+    console.trace(error);
     return res.status(500).json({
       message: error?.message || error.toString(),
     });

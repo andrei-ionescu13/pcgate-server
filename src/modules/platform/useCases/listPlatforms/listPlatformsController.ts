@@ -24,7 +24,7 @@ export class ListPlatformsController extends BaseController {
       const platforms = result.value;
       return this.ok(res, platforms);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

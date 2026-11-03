@@ -245,7 +245,7 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
         stripeId: session.id,
       });
       if (createOrderResult.isErr()) {
-        console.log(createOrderResult.error);
+        console.trace(createOrderResult.error);
         return Result.fail(new UseCaseErrors.DomainValidation(createOrderResult.error.message));
       }
 
@@ -262,7 +262,7 @@ export class CheckoutUseCase implements UseCase<CheckoutRequestDto, Response> {
 
       return Result.ok(session.url);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

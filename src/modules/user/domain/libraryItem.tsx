@@ -22,7 +22,6 @@ export class LibraryItem extends Entity<LibraryItemProps> {
   public static create(props: CreateLibraryItemProps): Result<LibraryItem, DomainValidationError> {
     const schema = z.object({
       product: z.uuidv7(),
-      createdAt: z.date(),
       key: z.uuid(),
     });
 

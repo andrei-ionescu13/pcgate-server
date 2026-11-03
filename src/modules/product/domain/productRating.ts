@@ -34,7 +34,7 @@ export class ProductRating extends ValueObject<ProductRatingProps> {
     const result = schema.safeParse(props);
 
     if (result.error) {
-      console.log(result.error);
+      console.trace(result.error);
       return Result.fail(zodDomainValidationError(result.error));
     }
 

@@ -69,7 +69,7 @@ export class DeleteReviewUseCase implements UseCase<DeleteReviewRequestDto, Resp
       ]);
       return Result.ok(review._id);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

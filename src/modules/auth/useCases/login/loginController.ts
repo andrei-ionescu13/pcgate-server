@@ -61,7 +61,7 @@ export class LoginController extends BaseController {
 
       return this.ok(res, { accessToken, refreshToken });
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

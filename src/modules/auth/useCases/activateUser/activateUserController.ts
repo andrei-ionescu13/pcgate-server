@@ -44,7 +44,7 @@ export class ActivateUserController extends BaseController {
 
       res.redirect(`${CLIENT_URL}/login`);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

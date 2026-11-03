@@ -14,7 +14,7 @@ export class ListOperatingSystemsUseCase implements UseCase<undefined, Response>
       const operatingSystems = await this.operatingSystemQueriesRepo.listOperatingSystems();
       return Result.ok(operatingSystems);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

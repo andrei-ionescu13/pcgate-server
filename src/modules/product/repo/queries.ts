@@ -148,6 +148,7 @@ export class ProductQueriesRepo implements ProductQueriesRepoI {
       {
         $match: {
           slug,
+          status: 'published',
         },
       },
       {
@@ -206,83 +207,6 @@ export class ProductQueriesRepo implements ProductQueriesRepoI {
       },
       {
         $addFields: {
-          hasDiscount: {
-            $cond: [
-              {
-                $and: [
-                  { $lte: ['$discount.startDate', new Date()] },
-                  {
-                    $or: [
-                      { $eq: ['$discount.endDate', null] },
-                      { $gt: ['$discount.endDate', new Date()] },
-                    ],
-                  },
-                ],
-              },
-              true,
-              false,
-            ],
-          },
-        },
-      },
-      {
-        $addFields: {
-          price: {
-            $cond: {
-              if: { $eq: ['$hasDiscount', true] },
-              then: {
-                $cond: {
-                  if: { $eq: ['$discount.type', 'percentage'] },
-                  then: {
-                    $subtract: [
-                      '$price',
-                      {
-                        $divide: ['$discount.value', { $multiply: ['$price', 100] }],
-                      },
-                    ],
-                  },
-                  else: {
-                    $subtract: ['$price', '$discount.value'],
-                  },
-                },
-              },
-              else: '$price',
-            },
-          },
-          originalPrice: {
-            $cond: {
-              if: { $eq: ['$hasDiscount', true] },
-              then: '$price',
-              else: undefined,
-            },
-          },
-        },
-      },
-      {
-        $addFields: {
-          discountValue: {
-            $cond: {
-              if: { $eq: ['$hasDiscount', true] },
-              then: {
-                $divide: [
-                  {
-                    $multiply: [
-                      {
-                        $subtract: ['$originalPrice', '$price'],
-                      },
-                      100,
-                    ],
-                  },
-                  '$originalPrice',
-                ],
-              },
-              else: 0,
-            },
-          },
-        },
-      },
-      {
-        $addFields: {
           keys: {
             $filter: {
               input: '$keys',
@@ -302,7 +226,9 @@ export class ProductQueriesRepo implements ProductQueriesRepoI {
   async listNewReleases() {
     const pipeline = [
       {
-        $match: {},
+        $match: {
+          status: 'published',
+        },
       },
       {
         $limit: 12,
@@ -439,6 +365,11 @@ export class ProductQueriesRepo implements ProductQueriesRepoI {
     const [result] = await this.collection
       .aggregate([
         {
+          $match: {
+            status: 'published',
+          },
+        },
+        {
           $lookup: {
             from: 'genres',
             localField: 'genres',
@@ -504,83 +435,6 @@ export class ProductQueriesRepo implements ProductQueriesRepoI {
             },
             platform: {
               $arrayElemAt: ['$platform', 0],
-            },
-          },
-        },
-        {
-          $addFields: {
-            hasDiscount: {
-              $cond: [
-                {
-                  $and: [
-                    { $lte: ['$discount.startDate', new Date()] },
-                    {
-                      $or: [
-                        { $eq: ['$discount.endDate', null] },
-                        { $gt: ['$discount.endDate', new Date()] },
-                      ],
-                    },
-                  ],
-                },
-                true,
-                false,
-              ],
-            },
-          },
-        },
-        {
-          $addFields: {
-            price: {
-              $cond: {
-                if: { $eq: ['$hasDiscount', true] },
-                then: {
-                  $cond: {
-                    if: { $eq: ['$discount.type', 'percentage'] },
-                    then: {
-                      $subtract: [
-                        '$price',
-                        {
-                          $divide: ['$discount.value', { $multiply: ['$price', 100] }],
-                        },
-                      ],
-                    },
-                    else: {
-                      $subtract: ['$price', '$discount.value'],
-                    },
-                  },
-                },
-                else: '$price',
-              },
-            },
-            originalPrice: {
-              $cond: {
-                if: { $eq: ['$hasDiscount', true] },
-                then: '$price',
-                else: undefined,
-              },
-            },
-          },
-        },
-        {
-          $addFields: {
-            discount: {
-              $cond: {
-                if: { $eq: ['$hasDiscount', true] },
-                then: {
-                  $divide: [
-                    {
-                      $multiply: [
-                        {
-                          $subtract: ['$originalPrice', '$price'],
-                        },
-                        100,
-                      ],
-                    },
-                    '$originalPrice',
-                  ],
-                },
-                else: 0,
-              },
             },
           },
         },

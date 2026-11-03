@@ -30,6 +30,10 @@ export class RemoveProductFromCartUseCase
       let cart = user.cart;
       cart.removeItem(itemId);
 
+      if (cart.items.length === 0) {
+        cart.removeCoupon();
+      }
+
       await this.userCommandsRepo.save(user);
 
       if (currency) {
@@ -43,7 +47,7 @@ export class RemoveProductFromCartUseCase
 
       return Result.ok(CartMapper.domainToDto(cart, productDtos));
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

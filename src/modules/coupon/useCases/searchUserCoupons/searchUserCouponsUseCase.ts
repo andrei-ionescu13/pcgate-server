@@ -5,6 +5,7 @@ import { UserQueriesRepoI } from '../../../user/repo/user/queries';
 import { CouponDto } from '../../couponMapper';
 import { CouponQueriesRepoI } from '../../repo/queries';
 import { SearchUsercouponsRequestDto } from './searchUserCouponsRequestDto';
+import { UserDto } from '../../../user/userMapper';
 
 const LIMIT = 12;
 
@@ -15,6 +16,20 @@ export class SearchUsercouponsUseCase implements UseCase<SearchUsercouponsReques
     private userQueriesRepo: UserQueriesRepoI,
     private couponQueriesRepo: CouponQueriesRepoI,
   ) {}
+
+  mapCoupons = (coupons: CouponDto[], user: UserDto) =>
+    coupons.map((coupon) => {
+      let status = 'active';
+      if (user.couponsUsed.includes(coupon._id)) {
+        status = 'used';
+      }
+
+      if (coupon.endDate && coupon.endDate < new Date()) {
+        status = 'expired';
+      }
+
+      return { ...coupon, status };
+    });
 
   execute = async (request: SearchUsercouponsRequestDto): Promise<Response> => {
     const { userId, ...query } = request;
@@ -27,9 +42,10 @@ export class SearchUsercouponsUseCase implements UseCase<SearchUsercouponsReques
       }
 
       const result = await this.couponQueriesRepo.searchUserCoupons(userId, query);
+      result.coupons = this.mapCoupons(result.coupons, user);
       return Result.ok(result);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

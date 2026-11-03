@@ -46,7 +46,7 @@ export class RegisterController extends BaseController {
       const id = result.value;
       return this.ok(res, id);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

@@ -16,7 +16,7 @@ export class ListArticlesUseCase implements UseCase<ListArticlesRequestDto, Resp
       const articles = await this.articleQueriesRepo.listArticles();
       return Result.ok(articles);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

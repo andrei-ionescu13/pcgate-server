@@ -15,7 +15,7 @@ export class ListFeaturesUseCase implements UseCase<ListFeaturesRequestDto, Resp
       const features = await this.featureQeuriesRepo.listFeatures();
       return Result.ok(features);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

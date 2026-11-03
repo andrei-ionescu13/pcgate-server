@@ -37,7 +37,7 @@ export class Status extends ValueObject<StatusProps> {
     const result = schema.safeParse(status);
 
     if (result.error) {
-      console.log(result.error);
+      console.trace(result.error);
       return Result.fail(zodDomainValidationError(result.error));
     }
 

@@ -48,7 +48,7 @@ export class ResetPasswordController extends BaseController {
 
       return this.ok(res);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

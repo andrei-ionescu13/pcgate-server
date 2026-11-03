@@ -94,7 +94,7 @@ export class LoginWithGoogleUseCase implements UseCase<LoginWithGoogleRequestDto
 
       return Result.ok({ accessToken, refreshToken });
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

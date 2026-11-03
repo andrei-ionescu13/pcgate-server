@@ -31,9 +31,8 @@ const app = express();
 const run = async () => {
   try {
     await Mongo.connect();
-    console.log('connected to db');
   } catch (error) {
-    console.log(error);
+    console.trace(error);
   }
 
   app.use(cookieParser());
@@ -69,20 +68,21 @@ const run = async () => {
   app.use('/platforms', platformRoutes);
   app.use('/orders', orderRoutes);
   app.use('/orders', orderRoutes);
-  app.use('/promo-codes', couponRoutes);
+  app.use('/coupons', couponRoutes);
   app.use('/deals', dealRoutes);
 
   app.use((error, req, res, next) => {
-    console.log(req);
     if (error) {
-      console.log(error.message);
+      console.trace(error.message);
       const { status, message } = error;
       res.status(status || 500).json({ message });
     }
   });
-  app.listen(port, () => {
-    console.log('server started on port ', port);
-  });
+  // const exchangeRatesCommandsRepo = new ExchangeRatesCommandsRepo(
+  //   Mongo.getCollection('exchange_rates'),
+  // );
+  // await exchangeRatesCommandsRepo.saveMultiple();
+  app.listen(port);
 };
 
 run();

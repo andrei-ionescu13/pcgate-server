@@ -16,7 +16,7 @@ export class ListGenresUseCase implements UseCase<ListGenresRequestDto, Response
 
       return Result.ok(genres);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

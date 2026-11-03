@@ -24,7 +24,7 @@ export class ListGenresController extends BaseController {
       const genres = result.value;
       return this.ok(res, genres);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

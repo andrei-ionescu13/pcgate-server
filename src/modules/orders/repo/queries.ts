@@ -30,6 +30,34 @@ export class OrderQueriesRepo implements OrderQueriesRepoI {
           },
         },
         {
+          $unwind: '$lineItems',
+        },
+        {
+          $lookup: {
+            from: 'keys',
+            localField: 'lineItems.keys',
+            foreignField: '_id',
+            as: 'lineItems.keys',
+          },
+        },
+        {
+          $group: {
+            _id: '$_id',
+            document: { $first: '$$ROOT' },
+            lineItems: { $push: '$lineItems' },
+          },
+        },
+        {
+          $set: {
+            'document.lineItems': '$lineItems',
+          },
+        },
+        {
+          $replaceRoot: {
+            newRoot: '$document',
+          },
+        },
+        {
           $lookup: {
             from: 'products',
             let: { productIds: '$lineItems.product' },

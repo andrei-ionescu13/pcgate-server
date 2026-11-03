@@ -18,6 +18,7 @@ export interface UserDto {
   _id: string;
   wishlist: string[];
   avatar: string | AssetDto;
+  couponsUsed: string[];
 }
 
 export class UserMapper {
@@ -26,7 +27,6 @@ export class UserMapper {
     const status = UserStatus.reconstitute(entity.status);
     const cart = CartMapper.toDomain(entity.cart, entity._id);
     const library = LibraryItemMapper.toDomainList(entity.library);
-    console.log(entity);
     const avatar = AssetMapper.toDomain(entity.avatar);
 
     const user = User.reconstitute({
@@ -65,7 +65,8 @@ export class UserMapper {
       coupons: entity.coupons,
       _id: entity._id,
       wishlist: entity.wishlist,
-      avatar: typeof entity.avatar === 'string' ? entity.avatar : AssetMapper.toDto(entity.avatar),
+      avatar: AssetMapper.toDto(entity.avatar),
+      couponsUsed: entity.couponsUsed,
     };
   }
 

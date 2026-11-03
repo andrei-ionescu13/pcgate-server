@@ -35,7 +35,7 @@ userRoutes.get('/me', verifyToken, (req: Request, res: Response) =>
   getUserController.execute(req, res),
 );
 
-userRoutes.get('/promo-codes', verifyToken, (req: Request, res: Response) =>
+userRoutes.get('/coupons', verifyToken, (req: Request, res: Response) =>
   searchUsercouponsController.execute(req, res),
 );
 
@@ -94,7 +94,7 @@ userRoutes.post('/google', (req: Request, res: Response) =>
   loginWithGoogleController.execute(req, res),
 );
 
-userRoutes.post('/cart/promo-code', verifyToken, (req: Request, res: Response) =>
+userRoutes.post('/cart/coupon', verifyToken, (req: Request, res: Response) =>
   applycouponController.execute(req, res),
 );
 
@@ -122,6 +122,6 @@ userRoutes.put('/cart/quantity', verifyToken, (req: Request, res: Response) =>
   changeProductQuantityController.execute(req, res),
 );
 
-userRoutes.delete('/cart/promo-code', verifyToken, (req: Request, res: Response) =>
+userRoutes.delete('/cart/coupon', verifyToken, (req: Request, res: Response) =>
   removeCouponController.execute(req, res),
 );

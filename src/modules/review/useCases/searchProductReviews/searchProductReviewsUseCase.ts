@@ -35,7 +35,7 @@ export class SearchProductReviewsUseCase
       const result = await this.reviewQueriesRepo.searchProductReviews(product._id, query);
       return Result.ok(result);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

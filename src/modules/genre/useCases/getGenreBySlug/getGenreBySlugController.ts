@@ -33,7 +33,7 @@ export class GetGenreBySlugController extends BaseController {
       const genre = result.value;
       return this.ok(res, genre);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

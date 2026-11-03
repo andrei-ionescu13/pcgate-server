@@ -27,7 +27,7 @@ export class ListDealsController extends BaseController {
       const deals = result.value;
       return this.ok(res, deals);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

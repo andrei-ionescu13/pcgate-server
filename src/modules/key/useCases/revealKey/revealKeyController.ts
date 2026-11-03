@@ -41,7 +41,7 @@ export class RevealKeyController extends BaseController {
       const keyValue = result.value;
       return this.ok(res, keyValue);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

@@ -25,7 +25,7 @@ export class ListLanguagesController extends BaseController {
       const languages = result.value;
       return this.ok(res, languages);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

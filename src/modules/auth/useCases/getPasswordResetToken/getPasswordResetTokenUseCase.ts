@@ -62,7 +62,7 @@ export class GetPasswordResetTokenUseCase
 
       return Result.ok();
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

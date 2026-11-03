@@ -32,7 +32,7 @@ export class SearchUserOrdersUseCase implements UseCase<SearchUserOrdersRequestD
       const result = await this.orderQueriesRepo.searchUserOrders(user._id, query);
       return Result.ok(result);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

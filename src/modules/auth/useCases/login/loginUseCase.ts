@@ -77,7 +77,7 @@ export class LoginUseCase implements UseCase<LoginRequestDto, Response> {
 
       return Result.ok({ accessToken, refreshToken });
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

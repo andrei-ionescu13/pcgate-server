@@ -38,7 +38,7 @@ export class ChangeUserAvatarUseCase implements UseCase<ChangeUserAvatarRequestD
       this.userCommandsRepo.save(user);
       return Result.ok(avatar.url);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

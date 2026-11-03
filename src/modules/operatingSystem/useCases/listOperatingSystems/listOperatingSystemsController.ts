@@ -25,7 +25,7 @@ export class ListOperatingSystemsController extends BaseController {
 
       return this.ok(res, operatingSystems);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

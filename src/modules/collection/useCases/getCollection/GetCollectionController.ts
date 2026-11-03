@@ -29,7 +29,7 @@ export class GetCollectionController extends BaseController {
       const collection = result.value;
       return this.ok(res, collection);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

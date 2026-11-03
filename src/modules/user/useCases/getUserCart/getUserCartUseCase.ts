@@ -9,22 +9,26 @@ import { UserCommandsRepoI } from '../../repo/user/commands';
 import { GetUserCartRequestDto } from './getUserCartRequestDto';
 import { ProductQueriesRepoI } from '../../../product/repo/queries';
 import { KeyQueriesRepoI } from '../../../key/repo/queries';
+import { UserQueriesRepoI } from '../../repo/user/queries';
+import { CouponQueriesRepoI } from '../../../coupon/repo/queries';
 
 type Response = Result<CartDto, UseCaseErrors.UnexpectedError>;
 
+//Todo find a better solution
 export class GetUserCartUseCase implements UseCase<GetUserCartRequestDto, Response> {
   constructor(
     private userCommandsRepo: UserCommandsRepoI,
     private productCommandsRepo: ProductCommandsRepoI,
     private productQueriesRepo: ProductQueriesRepoI,
-    private keyQueriesRepoI: KeyQueriesRepoI,
+    private keyQueriesRepo: KeyQueriesRepoI,
     private couponCommandsRepo: CouponCommandsRepoI,
+    private couponQueriesRepo: CouponQueriesRepoI,
     private exchangeRatesRepo: ExchangeRatesQueriesRepoI,
   ) {}
 
   execute = async (request: GetUserCartRequestDto): Promise<Response> => {
     const { userId, currency } = request;
-
+    let couponDto = null;
     try {
       const user = await this.userCommandsRepo.getUser(userId);
       if (!user) {
@@ -37,7 +41,7 @@ export class GetUserCartUseCase implements UseCase<GetUserCartRequestDto, Respon
       );
 
       for (const product of products) {
-        const keysCount = await this.keyQueriesRepoI.getAvailableKeyCountByProduct(product._id);
+        const keysCount = await this.keyQueriesRepo.getAvailableKeyCountByProduct(product._id);
         product.availableKeysCount = keysCount;
       }
 
@@ -47,7 +51,7 @@ export class GetUserCartUseCase implements UseCase<GetUserCartRequestDto, Respon
         const coupon = await this.couponCommandsRepo.getCoupon(cart.coupon);
         const result = cart.applyCoupon(coupon, user);
         if (result.error) {
-          return Result.fail(new UseCaseErrors.DomainValidation(result.error.message));
+          // return Result.fail(new UseCaseErrors.DomainValidation(result.error.message));
         }
       }
 
@@ -64,9 +68,15 @@ export class GetUserCartUseCase implements UseCase<GetUserCartRequestDto, Respon
         cart.items.map((item) => item.product),
       );
 
-      return Result.ok(CartMapper.domainToDto(cart, productDtos));
+      if (cart.coupon) {
+        couponDto = await this.couponQueriesRepo.getCoupon(cart.coupon);
+      }
+      return Result.ok({
+        ...CartMapper.domainToDto(cart, productDtos),
+        coupon: couponDto,
+      });
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

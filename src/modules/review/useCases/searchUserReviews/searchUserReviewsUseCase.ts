@@ -32,7 +32,7 @@ export class SearchUserReviewsUseCase implements UseCase<SearchUserReviewsReques
       const result = await this.reviewQueriesRepo.searchUserReviews(userId, query);
       return Result.ok(result);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

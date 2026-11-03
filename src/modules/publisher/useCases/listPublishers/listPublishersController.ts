@@ -24,7 +24,7 @@ export class ListPublishersController extends BaseController {
       const publishers = result.value;
       return this.ok(res, publishers);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

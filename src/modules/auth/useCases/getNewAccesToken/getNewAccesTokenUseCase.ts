@@ -46,6 +46,7 @@ export class GetNewAccesTokenUseCase implements UseCase<GetNewAccesTokenRequestD
       const { _id } = decoded;
 
       const refreshTokenDoc = await this.tokenQueriesRepo.findByTokenAndUser(refreshToken, _id);
+
       if (!refreshTokenDoc || refreshTokenDoc.expiresAt.getTime() < Date.now()) {
         return Result.fail(new GetNewAccesTokenErrors.InvalidRefreshTokenError());
       }
@@ -60,7 +61,7 @@ export class GetNewAccesTokenUseCase implements UseCase<GetNewAccesTokenRequestD
       const accessToken = this.authService.generateAccessToken(dto);
       return Result.ok(accessToken);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

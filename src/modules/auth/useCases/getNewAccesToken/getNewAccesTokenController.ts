@@ -42,7 +42,7 @@ export class GetNewAccesTokenController extends BaseController {
       });
       return this.ok(res, accessToken);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

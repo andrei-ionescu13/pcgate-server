@@ -21,7 +21,7 @@ export class GetGenreBySlugUseCase implements UseCase<GetGenreBySlugRequestDto, 
 
       return Result.ok(genre);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

@@ -29,7 +29,7 @@ export namespace ApplyCouponErrors {
     }
   }
 
-  export class CouponNotapplicable extends DomainError {
+  export class CouponNotApplicable extends DomainError {
     constructor() {
       super('Coupon not applicable');
     }
@@ -168,7 +168,8 @@ export class Cart extends Entity<CartProps> {
     this.calculateCart();
   }
 
-  public calculateCart() {
+  //cart discount amount in case the discount was applied for the entire cart, not for a specific product
+  public calculateCart(cartDiscountAmount = 0) {
     // coupon should already be applied if it's the case
     this.props.itemCount = this.props.items.reduce((acc, item) => {
       acc += item.quantity.value;
@@ -185,7 +186,8 @@ export class Cart extends Entity<CartProps> {
     }, 0);
 
     const originalTotalPriceOrError = Price.create(originalTotalPriceValue);
-    const totalPriceOrError = Price.create(totalPriceValue);
+    const totalPriceOrError = Price.create(totalPriceValue - cartDiscountAmount);
+
     const combinedResult = Result.combine([originalTotalPriceOrError, totalPriceOrError]);
     if (combinedResult.isErr()) {
       return Result.fail(new DomainValidationError(combinedResult.error.message));
@@ -193,6 +195,7 @@ export class Cart extends Entity<CartProps> {
 
     const originalTotalPrice = originalTotalPriceOrError.value;
     const totalPrice = totalPriceOrError.value;
+
     this.props.originalTotalPrice = originalTotalPrice;
     this.props.totalPrice = totalPrice;
 
@@ -203,13 +206,14 @@ export class Cart extends Entity<CartProps> {
       return Result.fail(new DomainValidationError(totalDiscountOrError.error.message));
     }
 
+    this.props.totalDiscount = totalDiscountOrError.value;
     this.props.discounts = this.props.items
       .filter((item) => item.discount)
       .map((item) => item.discount);
   }
 
   applyCoupon(coupon: Coupon, user: User) {
-    if (this.coupon) {
+    if (this.coupon && this.coupon !== coupon._id) {
       return Result.fail(new ApplyCouponErrors.CouponAlreadyApplied());
     }
 
@@ -217,53 +221,31 @@ export class Cart extends Entity<CartProps> {
       return Result.fail(new ApplyCouponErrors.CouponExpired());
     }
 
-    let isUsed = false;
-    for (let index = 0; index < user.couponsUsed.length; index++) {
-      if (user.couponsUsed[index] === coupon._id) {
-        isUsed = true;
-        break;
-      }
-    }
-
-    if (isUsed) {
+    if (user.couponsUsed.includes(coupon._id)) {
       return Result.fail(new ApplyCouponErrors.CouponAlreadyUsed());
     }
 
-    let userHascoupon = false;
-    if (coupon.userSelection.value === 'selected') {
-      for (let index = 0; index < user.coupons.length; index++) {
-        if (user.coupons[index] === coupon._id) {
-          userHascoupon = true;
-          break;
-        }
-      }
+    if (coupon.userSelection.value === 'selected' && !coupon.users.includes(user._id)) {
+      return Result.fail(new ApplyCouponErrors.CouponNotApplicable());
     }
 
-    if (!userHascoupon) {
-      return Result.fail(new ApplyCouponErrors.CouponNotapplicable());
-    }
-
-    let productHascoupon = false;
     if (coupon.productSelection.value === 'selected') {
-      for (let index = 0; index < this.items.length; index++) {
-        if (coupon.products.includes(this.items[index].product)) {
-          productHascoupon = true;
-          break;
-        }
+      const applicableForProduct = this.items.some((item) =>
+        coupon.products.includes(item.product),
+      );
+      if (!applicableForProduct) {
+        return Result.fail(new ApplyCouponErrors.CouponNotApplicable());
       }
-    }
-
-    if (!productHascoupon) {
-      return Result.fail(new ApplyCouponErrors.CouponNotapplicable());
     }
 
     let totalPriceValue: number;
+    let cartDiscountAmount = 0;
 
     if (coupon.productSelection.value === 'general') {
       if (coupon.type.value === 'percentage') {
-        totalPriceValue = (this.totalPrice.value * (100 - coupon.value.value)) / 100;
+        totalPriceValue = (this.originalTotalPrice.value * (100 - coupon.value.value)) / 100;
       } else {
-        totalPriceValue = this.totalPrice.value - coupon.value.value;
+        totalPriceValue = this.originalTotalPrice.value - coupon.value.value;
       }
 
       const totalPriceOrError = Price.create(totalPriceValue);
@@ -271,6 +253,8 @@ export class Cart extends Entity<CartProps> {
         return Result.fail(new DomainValidationError(totalPriceOrError.error.message));
       }
 
+      cartDiscountAmount = this.props.originalTotalPrice.value - totalPriceOrError.value.value;
+      console.log(cartDiscountAmount);
       this.props.totalPrice = totalPriceOrError.value;
       this.props.coupon = coupon._id;
     } else if (coupon.productSelection.value === 'selected') {
@@ -278,12 +262,12 @@ export class Cart extends Entity<CartProps> {
       item.applyCoupon(coupon);
     }
 
-    this.calculateCart();
+    this.calculateCart(cartDiscountAmount);
+    return Result.ok();
   }
 
-  public removeCoupon(products: Product[]) {
+  public removeCoupon() {
     this.props.coupon = null;
-    this.syncProducts(products);
     this.calculateCart();
   }
 
@@ -299,7 +283,6 @@ export class Cart extends Entity<CartProps> {
       ...itemsConversionResults,
     ]);
 
-    console.log(combinedResult);
     if (combinedResult.error) {
       return Result.fail(new DomainValidationError(combinedResult.error.message));
     }

@@ -23,7 +23,7 @@ export class GetDeveloperBySlugUseCase implements UseCase<GetDeveloperBySlugRequ
 
       return Result.ok(developer);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

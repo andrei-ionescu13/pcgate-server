@@ -18,7 +18,7 @@ export class Title extends ValueObject<TitleProps> {
     const result = schema.safeParse(title);
 
     if (result.error) {
-      console.log(result.error);
+      console.trace(result.error);
       return Result.fail(zodDomainValidationError(result.error));
     }
 

@@ -15,7 +15,7 @@ export class ListCurenciesUseCase implements UseCase<ListCurenciesRequestDto, Re
       const currencies = await this.currencyQeuriesRepo.listCurrencies();
       return Result.ok(currencies);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

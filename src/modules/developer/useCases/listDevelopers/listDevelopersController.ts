@@ -24,7 +24,7 @@ export class ListDevelopersController extends BaseController {
       const developers = result.value;
       return this.ok(res, developers);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

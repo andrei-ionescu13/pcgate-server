@@ -33,7 +33,7 @@ export class GetDealController extends BaseController {
       const deal = result.value;
       return this.ok(res, deal);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

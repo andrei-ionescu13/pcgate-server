@@ -35,7 +35,7 @@ export class GetOrderController extends BaseController {
       const order = result.value;
       return this.ok(res, order);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

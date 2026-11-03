@@ -34,7 +34,7 @@ export class GetUserController extends BaseController {
       const user = result.value;
       return this.ok(res, user);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

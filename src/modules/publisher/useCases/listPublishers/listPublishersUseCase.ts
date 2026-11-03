@@ -14,7 +14,7 @@ export class ListPublishersUseCase implements UseCase<undefined, Response> {
       const publishers = await this.publisherQueriesRepo.listPublishers();
       return Result.ok(publishers);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

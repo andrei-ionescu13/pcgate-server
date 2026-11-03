@@ -14,7 +14,7 @@ export class ListCollectionsUseCase implements UseCase<undefined, Response> {
       const collections = await this.collectionQueriesRepo.listCollections();
       return Result.ok(collections);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

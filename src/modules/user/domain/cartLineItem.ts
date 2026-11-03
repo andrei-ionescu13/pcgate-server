@@ -42,7 +42,7 @@ export class CartLineItem {
     const validation = schema.safeParse(props);
 
     if (validation.error) {
-      console.log(validation.error);
+      console.trace(validation.error);
       return Result.fail(zodDomainValidationError(validation.error));
     }
 
@@ -185,7 +185,7 @@ export class CartLineItem {
     ]);
 
     if (combinedResult.error) {
-      console.log(combinedResult.error);
+      console.trace(combinedResult.error);
       return Result.fail(new DomainValidationError(combinedResult.error.message));
     }
 

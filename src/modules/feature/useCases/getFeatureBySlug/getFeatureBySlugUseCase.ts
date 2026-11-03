@@ -23,7 +23,7 @@ export class GetFeatureBySlugUseCase implements UseCase<GetFeatureBySlugRequestD
 
       return Result.ok(feature);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

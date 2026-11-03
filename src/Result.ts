@@ -51,7 +51,7 @@ export class Result<T, U extends Error> {
   }
 
   public get value(): T {
-    if (!this.isSuccess || this._value === undefined) {
+    if (!this.isSuccess) {
       throw new Error("Can't retrieve the value from a failed result.");
     }
 

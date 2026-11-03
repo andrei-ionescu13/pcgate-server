@@ -32,7 +32,7 @@ export class ListUserWishlistProductsController extends BaseController {
       const products = result.value;
       return this.ok(res, products);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

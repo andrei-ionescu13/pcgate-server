@@ -104,7 +104,7 @@ export class AddReviewUseCase implements UseCase<AddReviewRequestDto, Response> 
 
       return Result.ok(review._id);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

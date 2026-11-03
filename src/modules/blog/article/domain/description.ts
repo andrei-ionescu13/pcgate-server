@@ -18,7 +18,7 @@ export class Description extends ValueObject<DescriptionProps> {
     const result = schema.safeParse(description);
 
     if (result.error) {
-      console.log(result.error);
+      console.trace(result.error);
       return Result.fail(zodDomainValidationError(result.error));
     }
 

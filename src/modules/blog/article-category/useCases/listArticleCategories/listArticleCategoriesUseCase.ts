@@ -18,7 +18,7 @@ export class ListArticleCategoriesUseCase
       const articleCategories = await this.articleCategoryRepo.listArticleCategories();
       return Result.ok(articleCategories);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

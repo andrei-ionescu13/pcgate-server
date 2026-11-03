@@ -25,7 +25,6 @@ export class GetOrderUseCase implements UseCase<GetOrderRequestDto, Response> {
       }
 
       const order = await this.orderQueriesRepo.getOrderByIdAndUser(orderId, user._id);
-
       if (!order) {
         return Result.fail(new UseCaseErrors.NotFound('Order not found'));
       }
@@ -45,7 +44,7 @@ export class GetOrderUseCase implements UseCase<GetOrderRequestDto, Response> {
       order.lineItems = lineItems;
       return Result.ok(order);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

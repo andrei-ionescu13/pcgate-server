@@ -24,7 +24,7 @@ export class ListArticleCategoriesController extends BaseController {
       const articleCategories = result.value;
       return this.ok(res, articleCategories);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

@@ -50,7 +50,7 @@ export class RemoveProductFromCartController extends BaseController {
       const cart = result.value;
       return this.ok(res, cart);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return this.fail(res, error);
     }
   };

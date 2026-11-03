@@ -18,7 +18,7 @@ export class OrderCommandsRepo implements OrderCommandsRepoI {
 
   async getOrderByStripeId(stripeId: string) {
     const doc = await this.collection.findOne({ stripeId });
-    if (doc) return null;
+    if (!doc) return null;
 
     return OrderMapper.toDomain(doc);
   }

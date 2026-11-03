@@ -53,7 +53,7 @@ export class RevealKeyUseCase implements UseCase<RevealKeyRequestDto, Response> 
 
       return Result.ok(key.value.value);
     } catch (error) {
-      console.log(error);
+      console.trace(error);
       return Result.fail(new UseCaseErrors.UnexpectedError(error));
     }
   };

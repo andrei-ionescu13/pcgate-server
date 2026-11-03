@@ -3,9 +3,11 @@ import { UserDoc } from '../../model';
 import { UserDto, UserMapper } from '../../userMapper';
 import { LibraryItemDto, LibraryItemMapper } from '../../libraryItemMapper';
 import { ProductDto, ProductMapper } from '../../../product/productMapper';
+import { CartDto, CartMapper } from '../../cartMappper';
 
 export interface UserQueriesRepoI {
   getUser: (id: string) => Promise<UserDto | null>;
+  getUserCart: (id: string) => Promise<CartDto | null>;
   getByEmail: (email: string) => Promise<UserDto | null>;
   searchLibrary: (id: string, query: any) => Promise<{ items: LibraryItemDto[]; count: number }>;
   listWishlistProducts: (id: string) => Promise<ProductDto[]>;
@@ -19,6 +21,88 @@ export class UserQueriesRepo implements UserQueriesRepoI {
     if (!doc) return null;
 
     return UserMapper.toDto(doc);
+  }
+
+  async getUserCart(id: string) {
+    const doc = await this.collection
+      .aggregate([
+        {
+          $match: {
+            _id: id,
+          },
+        },
+        {
+          $replaceRoot: {
+            newRoot: '$cart',
+          },
+        },
+        {
+          $lookup: {
+            from: 'coupons',
+            localField: 'coupon',
+            foreignField: '_id',
+            as: 'coupon',
+          },
+        },
+        {
+          $lookup: {
+            from: 'products',
+            localField: 'items.product',
+            foreignField: '_id',
+            pipeline: [
+              {
+                $lookup: {
+                  from: 'platforms',
+                  localField: 'platform',
+                  foreignField: '_id',
+                  as: 'platform',
+                },
+              },
+              {
+                $set: {
+                  platform: { $first: '$platform' },
+                },
+              },
+            ],
+            as: 'products',
+          },
+        },
+        {
+          $set: {
+            items: {
+              $map: {
+                input: '$items',
+                as: 'item',
+                in: {
+                  $mergeObjects: [
+                    '$$item',
+                    {
+                      product: {
+                        $first: {
+                          $filter: {
+                            input: '$products',
+                            as: 'product',
+                            cond: {
+                              $eq: ['$$product._id', '$$item.product'],
+                            },
+                          },
+                        },
+                      },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
+        {
+          $unset: 'products',
+        },
+      ])
+      .next();
+    if (!doc) return null;
+
+    return CartMapper.toDto(doc);
   }
 
   async getByEmail(email: string) {
@@ -49,11 +133,45 @@ export class UserQueriesRepo implements UserQueriesRepoI {
       .aggregate([
         {
           $match: {
-            _id: id,
+            _id: '01a172da-5cb1-731d-b377-879ecc0181f7',
           },
         },
-        { $unwind: '$library' },
-        { $replaceRoot: { newRoot: '$library' } },
+        {
+          $unwind: {
+            path: '$library',
+          },
+        },
+        {
+          $replaceRoot: {
+            newRoot: '$library',
+          },
+        },
+        {
+          $lookup: {
+            from: 'products',
+            localField: 'product',
+            foreignField: '_id',
+            as: 'product',
+          },
+        },
+        {
+          $unwind: {
+            path: '$product',
+          },
+        },
+        {
+          $lookup: {
+            from: 'platforms',
+            localField: 'product.platform',
+            foreignField: '_id',
+            as: 'product.platform',
+          },
+        },
+        {
+          $unwind: {
+            path: '$product.platform',
+          },
+        },
         {
           $lookup: {
             from: 'keys',
@@ -63,10 +181,8 @@ export class UserQueriesRepo implements UserQueriesRepoI {
           },
         },
         {
-          $addFields: {
-            key: {
-              $arrayElemAt: ['$key', 0],
-            },
+          $unwind: {
+            path: '$key',
           },
         },
         {
@@ -110,6 +226,11 @@ export class UserQueriesRepo implements UserQueriesRepoI {
             localField: 'wishlist',
             foreignField: '_id',
             pipeline: [
+              {
+                $match: {
+                  status: 'published',
+                },
+              },
               {
                 $lookup: {
                   from: 'platforms',
