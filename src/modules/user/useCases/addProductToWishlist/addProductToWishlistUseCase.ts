@@ -1,7 +1,7 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { ProductQueriesRepoI } from '../../../product/repo/queries';
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { UserCommandsRepoI } from '../../repo/user/commands';
 import { AddProductToWishlistRequestDto } from './addProductToWishlistRequestDto';
 

@@ -3,7 +3,7 @@ import { CouponCommandsRepoI } from '../../../coupon/repo/commands';
 import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
 import { ProductCommandsRepoI } from '../../../product/repo/commands';
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { CartDto, CartMapper } from '../../cartMappper';
 import { UserCommandsRepoI } from '../../repo/user/commands';
 import { GetUserCartRequestDto } from './getUserCartRequestDto';

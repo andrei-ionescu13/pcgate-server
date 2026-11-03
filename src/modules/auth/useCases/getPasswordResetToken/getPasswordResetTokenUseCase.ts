@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { GetPasswordResetTokenRequestDto } from './getPasswordResetTokenRequestDto';
 import { Result } from '../../../../result';
 import { UseCaseErrors } from '../../../../useCaseErrors';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { EmailService } from '../../../../services/emailService';
 import { TokenCommandsRepoI } from '../../repo/token/commands';
 import { TokenQueriesRepoI } from '../../repo/token/queries';

@@ -1,6 +1,6 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { DealDto } from '../../dealMapper';
 import { DealQueriesRepoI } from '../../repo/queries';
 import { GetDealRequestDto } from './getDealRequestDto';

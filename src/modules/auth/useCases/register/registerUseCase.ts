@@ -13,7 +13,7 @@ import { UseCaseError } from '../../../../useCaseError';
 import { API_URL } from '../../../../constants';
 import { Result } from '../../../../result';
 import { EmailService } from '../../../../services/emailService';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { AssetUploader } from '../../../../assetUploader';
 
 export namespace RegisterErrors {

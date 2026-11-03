@@ -1,6 +1,6 @@
 import { UseCaseErrors } from '../../../../../useCaseErrors';
 import { Result } from '../../../../../result';
-import { UseCase } from '../../../../../use-case';
+import { UseCase } from '../../../../../useCase';
 import { UseCaseError } from '../../../../../useCaseError';
 import { ArticleDto } from '../../articleMapper';
 import { ArticleQueriesRepoI } from '../../repo/queries';

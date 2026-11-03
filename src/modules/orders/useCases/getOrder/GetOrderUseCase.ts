@@ -1,6 +1,6 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { OrderDto } from '../../orderMapper';
 import { GetOrderRequestDto } from './GetOrderRequestDto';
 import { UserQueriesRepoI } from '../../../user/repo/user/queries';

@@ -1,7 +1,7 @@
 import { Description } from 'joi';
-import { Asset } from '../../../../Asset';
+import { Asset } from '../../../../asset';
 import { Entity } from '../../../../entity';
-import { Meta } from '../../../../Meta';
+import { Meta } from '../../../../meta';
 import { Markdown } from './markdown';
 import { Title } from './title';
 import { Status } from './status';

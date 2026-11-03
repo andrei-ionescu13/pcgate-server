@@ -1,7 +1,7 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { NotFoundError } from '../../../../errors';
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { CollectionDto } from '../../collectionMapper';
 import { CollectionQueriesRepoI } from '../../repo/queries';

@@ -1,6 +1,6 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { GenreDto } from '../../genreMapper';
 import { GenreRepoI } from '../../GenreRepo';
 import { GetGenreBySlugRequestDto } from './getGenreBySlugRequestDto';

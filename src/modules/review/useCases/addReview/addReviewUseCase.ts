@@ -10,7 +10,7 @@ import { Product } from '../../../product/domain/product';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Result } from '../../../../result';
 import { ProductServiceI } from '../../../../services/productService';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { AddReviewRequestDto } from './AddReviewRequestDto';
 

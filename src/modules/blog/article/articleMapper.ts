@@ -4,8 +4,8 @@ import { ArticleDoc } from './model';
 import { MappingValidationError, Status } from './domain/status';
 import { Title } from './domain/title';
 import { Description } from './domain/description';
-import { Meta } from '../../../Meta';
-import { Asset } from '../../../Asset';
+import { Meta } from '../../../meta';
+import { Asset } from '../../../asset';
 import { AssetMapper } from '../../../assetMapper';
 
 export interface ArticleDto {

@@ -6,7 +6,7 @@ import { Price } from '../../../orders/domain/price';
 import { Quantity } from '../../../orders/domain/quantity';
 import { ProductCommandsRepoI } from '../../../product/repo/commands';
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { CartDto, CartMapper } from '../../cartMappper';
 import { UserCommandsRepoI } from '../../repo/user/commands';

@@ -1,6 +1,6 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { DiscountCommandsRepoI } from '../../../discount/repo/commands';
 import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
 import { ProductDto, ProductMapper } from '../../productMapper';
