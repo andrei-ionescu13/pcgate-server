@@ -3,13 +3,13 @@ import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
 import { UserQueriesRepoI } from '../../../user/repo/user/queries';
 import { ReviewQueriesRepoI } from '../../repo/queries';
-import { ReviewDto } from '../../reviewMapper';
-import { SearchUserReviewsRequestDto } from './SearchUserReviewsRequestDto';
+import { ReviewDto, UserReviewDto } from '../../reviewMapper';
+import { SearchUserReviewsRequestDto } from './searchUserReviewsRequestDto';
 
 const LIMIT = 12;
 
 type Response = Result<
-  { count: number; reviews: ReviewDto[] },
+  { count: number; reviews: UserReviewDto[] },
   UseCaseErrors.UnexpectedError | UseCaseErrors.NotFound
 >;
 

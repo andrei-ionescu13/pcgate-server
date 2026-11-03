@@ -4,8 +4,8 @@ import { DecodedRequest } from '../../../../decodedRequest';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { zodRequestValidationError } from '../../../../zodErrors';
 import * as z from 'zod';
-import { SearchUserReviewsRequestDto } from './SearchUserReviewsRequestDto';
-import { SearchUserReviewsUseCase } from './SearchUserReviewsUseCase';
+import { SearchUserReviewsRequestDto } from './searchUserReviewsRequestDto';
+import { SearchUserReviewsUseCase } from './searchUserReviewsUseCase';
 
 export class SearchUserReviewsController extends BaseController {
   constructor(private useCase: SearchUserReviewsUseCase) {

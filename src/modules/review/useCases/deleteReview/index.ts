@@ -4,7 +4,6 @@ import { UserCommandsRepo } from '../../../user/repo/user/commands';
 import { ProductCommandsRepo } from '../../../product/repo/commands';
 import { ReviewCommandsRepo } from '../../repo/commands';
 import { ReviewQueriesRepo } from '../../repo/queries';
-import { ReviewRepo } from '../../ReviewRepo';
 import { DeleteReviewController } from './deleteReviewController';
 import { DeleteReviewUseCase } from './deleteReviewUseCase';
 

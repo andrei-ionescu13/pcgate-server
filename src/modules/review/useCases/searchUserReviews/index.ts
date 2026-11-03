@@ -2,7 +2,7 @@ import { Mongo } from '../../../../mongo';
 import { UserQueriesRepo } from '../../../user/repo/user/queries';
 import { ReviewQueriesRepo } from '../../repo/queries';
 import { SearchUserReviewsController } from './searchUserReviewsController';
-import { SearchUserReviewsUseCase } from './SearchUserReviewsUseCase';
+import { SearchUserReviewsUseCase } from './searchUserReviewsUseCase';
 
 const userQueriesRepo = new UserQueriesRepo(Mongo.getCollection('users'));
 const reviewQueriesRepo = new ReviewQueriesRepo(Mongo.getCollection('reviews'));
