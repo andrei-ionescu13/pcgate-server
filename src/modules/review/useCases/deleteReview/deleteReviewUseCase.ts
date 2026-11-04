@@ -1,7 +1,7 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Result } from '../../../../result';
 import { ProductService } from '../../../../services/productService';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { UserCommandsRepoI } from '../../../user/repo/user/commands';
 import { ProductCommandsRepoI } from '../../../product/repo/commands';

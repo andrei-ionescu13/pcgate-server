@@ -4,7 +4,7 @@ import fetch from 'node-fetch';
 import crypto from 'crypto';
 import { Result } from '../../../../result';
 import { UseCaseErrors } from '../../../../useCaseErrors';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } from '../../../../constants';
 import { AuthService } from '../../../../services/authService';
 import { TokenCommandsRepoI } from '../../repo/token/commands';

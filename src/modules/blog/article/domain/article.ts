@@ -1,5 +1,5 @@
 import { Description } from 'joi';
-import { Asset } from '../../../../Asset';
+import { Asset } from '../../../../asset';
 import { Entity } from '../../../../entity';
 import { Meta } from '../../../../Meta';
 import { Markdown } from './markdown';

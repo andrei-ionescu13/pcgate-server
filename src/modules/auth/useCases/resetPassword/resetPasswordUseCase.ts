@@ -6,7 +6,7 @@ import { TokenCommandsRepoI } from '../../repo/token/commands';
 import { TokenQueriesRepoI } from '../../repo/token/queries';
 import { UseCaseError } from '../../../../useCaseError';
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 
 export namespace ResetPasswordErrors {
   export class InvalidTokenError extends UseCaseError {

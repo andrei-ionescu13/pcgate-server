@@ -15,7 +15,7 @@ import { OrderStatus } from '../../../orders/domain/orderStatus';
 import { OrderCommandsRepoI } from '../../../orders/repo/commands';
 import { ProductCommandsRepoI } from '../../../product/repo/commands';
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { Cart } from '../../domain/cart';
 import { CartLineItem } from '../../domain/cartLineItem';

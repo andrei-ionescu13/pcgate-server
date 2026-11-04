@@ -2,7 +2,7 @@ import { RevealKeyRequestDto } from './revealKeyRequestDto';
 import { KeyCommandsRepoI } from '../../repo/commands';
 import { KeyStatus } from '../../domain/keyStatus';
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { UserCommandsRepoI } from '../../../user/repo/user/commands';
 import { UseCaseError } from '../../../../useCaseError';

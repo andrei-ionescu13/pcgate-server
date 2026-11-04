@@ -1,7 +1,7 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { CouponCommandsRepoI } from '../../../coupon/repo/commands';
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { UserCommandsRepoI } from '../../repo/user/commands';
 import { ApplycouponRequestDto } from './applyPromoCodeRequestDto';

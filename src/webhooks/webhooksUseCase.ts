@@ -1,6 +1,6 @@
 import { UseCaseErrors } from '../useCaseErrors';
 import { STRIPE_SECRET_KEY, STRIPE_SIGNING_SECRET } from '../constants';
-import { UseCase } from '../use-case';
+import { UseCase } from '../useCase';
 import { WebhooksRequestDto } from './webhooksRequestDto';
 import { OrderCommandsRepoI } from '../modules/orders/repo/commands';
 import { UserCommandsRepoI } from '../modules/user/repo/user/commands';

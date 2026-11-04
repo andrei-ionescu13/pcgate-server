@@ -1,5 +1,5 @@
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { FeatureDto } from '../../featureMapper';
 import { FeatureQeuriesRepoI } from '../../repo/queries';

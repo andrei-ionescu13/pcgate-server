@@ -1,7 +1,7 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Asset } from '../../../../asset';
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { UserCommandsRepoI } from '../../repo/user/commands';
 import { ChangeUserAvatarRequestDto } from './changeUserAvatarRequestDto';
 import { AssetUploader } from '../../../../assetUploader';

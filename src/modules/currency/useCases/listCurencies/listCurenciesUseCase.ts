@@ -1,6 +1,6 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Result } from '../../../../result';
-import { UseCase } from '../../../../use-case';
+import { UseCase } from '../../../../useCase';
 import { CurrencyDto } from '../../currencyMapper';
 import { CurrencyQueriesRepoI } from '../../repo/queries';
 import { ListCurenciesRequestDto } from './listCurenciesRequestDto';
