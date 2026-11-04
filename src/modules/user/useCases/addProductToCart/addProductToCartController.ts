@@ -2,10 +2,17 @@ import { Response } from 'express';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
-import { AddProductToCartRequestDto } from './addProductToCartRequestDto';
 import { AddProductToCartErrors, AddProductToCartUseCase } from './addProductToCartUseCase';
 import { zodRequestValidationError } from '../../../../zodErrors';
 import * as z from 'zod';
+
+const schema = z.object({
+  userId: z.uuidv7(),
+  productId: z.uuidv7(),
+  currency: z.string().length(3).default('USD'),
+});
+
+export type AddProductToCartRequestDto = z.infer<typeof schema>;
 
 export class AddProductToCartController extends BaseController {
   constructor(private useCase: AddProductToCartUseCase) {
@@ -14,12 +21,6 @@ export class AddProductToCartController extends BaseController {
   }
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
-    const schema = z.object({
-      userId: z.uuidv7(),
-      productId: z.uuidv7(),
-      currency: z.string().length(3).optional(),
-    });
-
     const validation = schema.safeParse({
       userId: req.user,
       productId: req.body.productId,
@@ -30,7 +31,7 @@ export class AddProductToCartController extends BaseController {
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 
-    const dto: AddProductToCartRequestDto = validation.data;
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

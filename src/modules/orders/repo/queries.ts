@@ -1,7 +1,8 @@
 import { Collection, ObjectId } from 'mongodb';
 import { OrderDto, OrderMapper } from '../orderMapper';
 import { CartLineItemDto, CartLineItemMapper } from '../../user/cartLineItemMapper';
-import { OrderLineItemDoc, OrderDoc } from '../model';
+import { OrderLineItemDoc, OrderDoc, OrderPopulatedDoc, OrderLineItemPopulatedDoc } from '../model';
+import { CartLineItemPopulatedDoc } from '../../user/model';
 
 export class OrderQueriesRepoI {
   getOrderByOrderNumber: (orderNumber: string) => Promise<OrderDto | null>;
@@ -14,7 +15,7 @@ export class OrderQueriesRepo implements OrderQueriesRepoI {
   constructor(private collection: Collection<OrderDoc>) {}
 
   async getOrderByOrderNumber(orderNumber: string) {
-    const doc = await this.collection.findOne({ orderNumber });
+    const doc = await this.collection.findOne<OrderPopulatedDoc>({ orderNumber });
     if (!doc) return null;
 
     return OrderMapper.toDto(doc);
@@ -22,7 +23,7 @@ export class OrderQueriesRepo implements OrderQueriesRepoI {
 
   async getOrderByIdAndUser(id: string, userId: string) {
     const doc = await this.collection
-      .aggregate<OrderDoc>([
+      .aggregate<OrderPopulatedDoc>([
         {
           $match: {
             _id: id,
@@ -152,7 +153,7 @@ export class OrderQueriesRepo implements OrderQueriesRepoI {
       },
     ];
 
-    const docs = await this.collection.aggregate<OrderLineItemDoc>(pipeline).toArray();
+    const docs = await this.collection.aggregate<CartLineItemPopulatedDoc>(pipeline).toArray();
     return CartLineItemMapper.toDtoList(docs);
   }
 

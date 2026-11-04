@@ -6,11 +6,11 @@ import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
 import { CartDto, CartMapper } from '../../cartMappper';
 import { UserCommandsRepoI } from '../../repo/user/commands';
-import { GetUserCartRequestDto } from './getUserCartRequestDto';
 import { ProductQueriesRepoI } from '../../../product/repo/queries';
 import { KeyQueriesRepoI } from '../../../key/repo/queries';
 import { UserQueriesRepoI } from '../../repo/user/queries';
 import { CouponQueriesRepoI } from '../../../coupon/repo/queries';
+import { GetUserCartRequestDto } from './getUserCartController';
 
 type Response = Result<CartDto, UseCaseErrors.UnexpectedError>;
 

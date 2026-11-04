@@ -4,13 +4,10 @@ import { UseCase } from '../../../../../useCase';
 import { UseCaseError } from '../../../../../useCaseError';
 import { ArticleCategoryDto } from '../../articleCategoryMapper';
 import { ArticleCategoryQueriesRepoI } from '../../repo/queries';
-import { ListArticleCategoriesRequestDto } from './listArticleCategoriesRequestDto';
 
 type Response = Result<ArticleCategoryDto[], UseCaseErrors.UnexpectedError>;
 
-export class ListArticleCategoriesUseCase
-  implements UseCase<ListArticleCategoriesRequestDto, Response>
-{
+export class ListArticleCategoriesUseCase implements UseCase<void, Response> {
   constructor(private articleCategoryRepo: ArticleCategoryQueriesRepoI) {}
 
   execute = async (): Promise<Response> => {

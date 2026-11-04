@@ -2,11 +2,17 @@ import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
 import { ApplycouponUseCase } from './applyPromoCodeUseCase';
-import { ApplycouponRequestDto } from './applyPromoCodeRequestDto';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { zodRequestValidationError } from '../../../../zodErrors';
 import * as z from 'zod';
 import { ApplyCouponErrors } from '../../domain/cart';
+
+const schema = z.object({
+  code: z.string(),
+  userId: z.uuidv7(),
+});
+
+export type ApplycouponRequestDto = z.infer<typeof schema>;
 
 export class ApplycouponController extends BaseController {
   constructor(private useCase: ApplycouponUseCase) {
@@ -15,11 +21,6 @@ export class ApplycouponController extends BaseController {
   }
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
-    const schema = z.object({
-      code: z.string(),
-      userId: z.uuidv7(),
-    });
-
     const validation = schema.safeParse({
       code: req.body.code,
       userId: req.user,
@@ -29,7 +30,7 @@ export class ApplycouponController extends BaseController {
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 
-    const dto: ApplycouponRequestDto = validation.data;
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

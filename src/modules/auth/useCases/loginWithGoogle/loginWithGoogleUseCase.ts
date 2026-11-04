@@ -1,5 +1,4 @@
 import { GoogleAuth } from 'google-auth-library';
-import { LoginWithGoogleRequestDto } from './loginWithGoogleRequestDto';
 import fetch from 'node-fetch';
 import crypto from 'crypto';
 import { Result } from '../../../../result';
@@ -13,6 +12,7 @@ import { User } from '../../../user/domain/user';
 import { UserStatus } from '../../../user/domain/userStatus';
 import { Token } from '../../domain/token';
 import { AssetUploader } from '../../../../assetUploader';
+import { LoginWithGoogleRequestDto } from './loginWithGoogleController';
 
 type Response = Result<
   { accessToken: string; refreshToken: string },

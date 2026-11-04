@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
-import { ListCollectionsRequestDto } from './ListCollectionsRequestDto';
 import { ListCollectionsUseCase } from './ListCollectionsUseCase';
 
 export class ListCollectionsController extends BaseController {

@@ -1,9 +1,16 @@
 import { Response } from 'express';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
-import { GetUserRequestDto } from './getUserRequestDto';
 import { GetUserUseCase } from './getUserUseCase';
 import { UseCaseErrors } from '../../../../useCaseErrors';
+import * as z from 'zod';
+import { zodRequestValidationError } from '../../../../zodErrors';
+
+const schema = z.object({
+  userId: z.string(),
+});
+
+export type GetUserRequestDto = z.infer<typeof schema>;
 
 export class GetUserController extends BaseController {
   constructor(private useCase: GetUserUseCase) {
@@ -12,9 +19,15 @@ export class GetUserController extends BaseController {
   }
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
-    const dto: GetUserRequestDto = {
+    const validation = schema.safeParse({
       userId: req.user,
-    };
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

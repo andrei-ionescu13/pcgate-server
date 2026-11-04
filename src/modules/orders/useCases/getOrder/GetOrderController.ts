@@ -2,8 +2,16 @@ import { Response } from 'express';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
-import { GetOrderRequestDto } from './GetOrderRequestDto';
 import { GetOrderUseCase } from './GetOrderUseCase';
+import { zodRequestValidationError } from '../../../../zodErrors';
+import * as z from 'zod';
+
+const schema = z.object({
+  orderId: z.uuidv7(),
+  userId: z.uuidv7(),
+});
+
+export type GetOrderRequestDto = z.infer<typeof schema>;
 
 export class GetOrderController extends BaseController {
   constructor(private useCase: GetOrderUseCase) {
@@ -12,10 +20,16 @@ export class GetOrderController extends BaseController {
   }
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
-    const dto: GetOrderRequestDto = {
+    const validation = schema.safeParse({
       orderId: req.params.orderId,
       userId: req.user,
-    };
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

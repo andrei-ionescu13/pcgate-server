@@ -4,7 +4,7 @@ import { UseCase } from '../../../../useCase';
 import { UserQueriesRepoI } from '../../../user/repo/user/queries';
 import { ReviewQueriesRepoI } from '../../repo/queries';
 import { ReviewDto, UserReviewDto } from '../../reviewMapper';
-import { SearchUserReviewsRequestDto } from './searchUserReviewsRequestDto';
+import { SearchUserReviewsRequestDto } from './searchUserReviewsController';
 
 const LIMIT = 12;
 

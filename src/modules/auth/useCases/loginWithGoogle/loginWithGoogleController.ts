@@ -1,11 +1,15 @@
 import { Request, Response } from 'express';
-import { LoginWithGoogleRequestDto } from './loginWithGoogleRequestDto';
 import { LoginWithGoogleUseCase } from './loginWithGoogleUseCase';
 import { BaseController } from '../../../../baseController';
 import * as z from 'zod';
 import { zodRequestValidationError } from '../../../../zodErrors';
 
 const isProd = process.env.RAILWAY_ENVIRONMENT_NAME === 'production';
+const schema = z.object({
+  code: z.string(),
+});
+
+export type LoginWithGoogleRequestDto = z.infer<typeof schema>;
 
 export class LoginWithGoogleController extends BaseController {
   constructor(private useCase: LoginWithGoogleUseCase) {
@@ -14,10 +18,6 @@ export class LoginWithGoogleController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const schema = z.object({
-      code: z.string(),
-    });
-
     const validation = schema.safeParse({
       code: req.body.code,
     });
@@ -26,7 +26,7 @@ export class LoginWithGoogleController extends BaseController {
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 
-    const dto: LoginWithGoogleRequestDto = validation.data;
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

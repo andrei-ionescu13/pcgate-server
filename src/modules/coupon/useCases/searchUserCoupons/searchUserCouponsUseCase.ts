@@ -4,8 +4,8 @@ import { UseCase } from '../../../../useCase';
 import { UserQueriesRepoI } from '../../../user/repo/user/queries';
 import { CouponDto } from '../../couponMapper';
 import { CouponQueriesRepoI } from '../../repo/queries';
-import { SearchUsercouponsRequestDto } from './searchUserCouponsRequestDto';
 import { UserDto } from '../../../user/userMapper';
+import { SearchUsercouponsRequestDto } from './searchUserCouponsController';
 
 const LIMIT = 12;
 

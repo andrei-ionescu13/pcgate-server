@@ -3,11 +3,10 @@ import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
 import { CurrencyDto } from '../../currencyMapper';
 import { CurrencyQueriesRepoI } from '../../repo/queries';
-import { ListCurenciesRequestDto } from './listCurenciesRequestDto';
 
 type Response = Result<CurrencyDto[], UseCaseErrors.UnexpectedError>;
 
-export class ListCurenciesUseCase implements UseCase<ListCurenciesRequestDto, Response> {
+export class ListCurenciesUseCase implements UseCase<void, Response> {
   constructor(private currencyQeuriesRepo: CurrencyQueriesRepoI) {}
 
   execute = async (): Promise<Response> => {

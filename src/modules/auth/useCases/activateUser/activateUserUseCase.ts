@@ -5,7 +5,7 @@ import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { TokenCommandsRepoI } from '../../repo/token/commands';
 import { TokenQueriesRepoI } from '../../repo/token/queries';
-import { ActivateUserRequestDto } from './activateUserRequestDto';
+import { ActivateUserRequestDto } from './activateUserController';
 
 export namespace ActivateUserErrors {
   export class InvalidTokenError extends UseCaseError {

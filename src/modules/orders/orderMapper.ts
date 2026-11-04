@@ -1,6 +1,4 @@
-import { MappingValidationError } from '../blog/article/domain/status';
-import { CartLineItemDto, CartLineItemMapper } from '../user/cartLineItemMapper';
-import { OrderDoc } from './model';
+import { OrderDoc, OrderPopulatedDoc } from './model';
 import { Order } from './domain/order';
 import { OrderFulfillmentStatus } from './domain/orderFulfillmentStatus';
 import { OrderPaymentStatus } from './domain/orderPaymentStatus';
@@ -55,7 +53,7 @@ export class OrderMapper {
     return order;
   }
 
-  static toDto(doc: OrderDoc): OrderDto {
+  static toDto(doc: OrderPopulatedDoc): OrderDto {
     return {
       _id: doc._id,
       status: doc.status,
@@ -71,7 +69,7 @@ export class OrderMapper {
     };
   }
 
-  static toDtoList(docs: OrderDoc[]): OrderDto[] {
+  static toDtoList(docs: OrderPopulatedDoc[]): OrderDto[] {
     return docs.map((doc) => OrderMapper.toDto(doc));
   }
 

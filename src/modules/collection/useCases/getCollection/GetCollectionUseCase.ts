@@ -5,7 +5,7 @@ import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { CollectionDto } from '../../collectionMapper';
 import { CollectionQueriesRepoI } from '../../repo/queries';
-import { GetCollectionRequestDto } from './GetCollectionRequestDto';
+import { GetCollectionRequestDto } from './GetCollectionController';
 
 export namespace GetCollectionErrors {
   export class NotFoundError extends UseCaseError {

@@ -4,9 +4,9 @@ import { ProductDto } from '../../../product/productMapper';
 import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
 import { DealQueriesRepoI } from '../../repo/queries';
-import { ListDealProductsBySlugRequestDto } from './ListCollectionProductsBySlugRequestDto';
 import { DiscountCommandsRepoI } from '../../../discount/repo/commands';
 import { ProductDisplayPriceCalculator } from '../../../../productDiscountApplier';
+import { ListDealProductsBySlugRequestDto } from './ListCollectionProductsBySlugController';
 
 const LIMIT = 12;
 

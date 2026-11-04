@@ -4,7 +4,7 @@ import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { UserCommandsRepo, UserCommandsRepoI } from '../../repo/user/commands';
-import { RemoveProductFromWishlistRequestDto } from './removeProductFromWishlistRequestDto';
+import { RemoveProductFromWishlistRequestDto } from './removeProductFromWishlistController';
 
 export namespace RemoveProductFromWishlistErrors {
   export class ProductNotWishlisted extends UseCaseError {

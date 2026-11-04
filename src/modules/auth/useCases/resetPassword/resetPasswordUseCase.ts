@@ -1,5 +1,4 @@
 import bcrypt from 'bcrypt';
-import { ResetPasswordRequestDto } from './resetPasswordRequestDto';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { UserCommandsRepoI } from '../../../user/repo/user/commands';
 import { TokenCommandsRepoI } from '../../repo/token/commands';
@@ -7,6 +6,7 @@ import { TokenQueriesRepoI } from '../../repo/token/queries';
 import { UseCaseError } from '../../../../useCaseError';
 import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
+import { ResetPasswordRequestDto } from './resetPasswordController';
 
 export namespace ResetPasswordErrors {
   export class InvalidTokenError extends UseCaseError {

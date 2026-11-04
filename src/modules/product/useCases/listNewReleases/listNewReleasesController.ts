@@ -1,7 +1,14 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
-import { ListNewReleasesRequestDto } from './listNewReleasesRequestDto';
 import { ListNewReleasesUseCase } from './listNewReleasesUseCase';
+import * as z from 'zod';
+import { zodRequestValidationError } from '../../../../zodErrors';
+
+const schema = z.object({
+  currency: z.string().default('USD'),
+});
+
+export type ListNewReleasesRequestDto = z.infer<typeof schema>;
 
 export class ListNewReleasesController extends BaseController {
   constructor(private useCase: ListNewReleasesUseCase) {
@@ -10,9 +17,16 @@ export class ListNewReleasesController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const dto: ListNewReleasesRequestDto = {
-      currency: req.cookies.currency || 'USD',
-    };
+    const validation = schema.safeParse({
+      slug: req.params.slug,
+      currency: req.cookies.currency,
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

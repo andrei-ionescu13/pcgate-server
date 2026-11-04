@@ -3,7 +3,7 @@ import { UseCase } from '../../../../useCase';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { DeveloperDto } from '../../developerMapper';
 import { DeveloperQueriesRepoI } from '../../repo/queries';
-import { GetDeveloperBySlugRequestDto } from './getDeveloperBySlugRequestDto';
+import { GetDeveloperBySlugRequestDto } from './getDeveloperBySlugController';
 
 type Response = Result<DeveloperDto, UseCaseErrors.UnexpectedError>;
 

@@ -3,9 +3,16 @@ import { UseCaseErrors } from '../../../../useCaseErrors';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
 import { RemoveProductFromCartUseCase } from './removeProductFromCartUseCase';
-import { RemoveProductFromCartRequestDto } from './removeProductFromCartRequestDto';
 import { zodRequestValidationError } from '../../../../zodErrors';
 import * as z from 'zod';
+
+const schema = z.object({
+  itemId: z.uuidv7(),
+  userId: z.uuidv7(),
+  currency: z.string().default('USD'),
+});
+
+export type RemoveProductFromCartRequestDto = z.infer<typeof schema>;
 
 export class RemoveProductFromCartController extends BaseController {
   constructor(private useCase: RemoveProductFromCartUseCase) {
@@ -14,12 +21,6 @@ export class RemoveProductFromCartController extends BaseController {
   }
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
-    const schema = z.object({
-      itemId: z.uuidv7(),
-      userId: z.uuidv7(),
-      currency: z.string().length(3).optional(),
-    });
-
     const validation = schema.safeParse({
       itemId: req.body.itemId,
       userId: req.user,
@@ -30,7 +31,7 @@ export class RemoveProductFromCartController extends BaseController {
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 
-    const dto: RemoveProductFromCartRequestDto = validation.data;
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

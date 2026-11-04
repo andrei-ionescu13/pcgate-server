@@ -1,9 +1,17 @@
 import { Response } from 'express';
-import { DeleteReviewRequestDto } from './deleteReviewRequestDto';
 import { DeleteReviewErrors, DeleteReviewUseCase } from './deleteReviewUseCase';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
+import * as z from 'zod';
+import { zodRequestValidationError } from '../../../../zodErrors';
+
+const schema = z.object({
+  id: z.uuidv7(),
+  userId: z.uuidv7(),
+});
+
+export type DeleteReviewRequestDto = z.infer<typeof schema>;
 
 export class DeleteReviewController extends BaseController {
   constructor(private useCase: DeleteReviewUseCase) {
@@ -12,10 +20,16 @@ export class DeleteReviewController extends BaseController {
   }
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
-    const dto: DeleteReviewRequestDto = {
+    const validation = schema.safeParse({
       id: req.params.id,
       userId: req.user,
-    };
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
-import { ListCurenciesRequestDto } from './listCurenciesRequestDto';
 import { ListCurenciesUseCase } from './listCurenciesUseCase';
 
 export class ListCurenciesController extends BaseController {

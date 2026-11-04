@@ -1,5 +1,4 @@
 import { Request, Response } from 'express';
-import { ListGenresRequestDto } from './ListGenresRequestDto';
 import { ListGenresUseCase } from './ListGenresUseCase';
 import { BaseController } from '../../../../baseController';
 

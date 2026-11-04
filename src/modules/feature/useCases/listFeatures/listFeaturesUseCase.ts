@@ -3,11 +3,10 @@ import { UseCase } from '../../../../useCase';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { FeatureDto } from '../../featureMapper';
 import { FeatureQeuriesRepoI } from '../../repo/queries';
-import { ListFeaturesRequestDto } from './listFeaturesRequestDto';
 
 type Response = Result<FeatureDto[], UseCaseErrors.UnexpectedError>;
 
-export class ListFeaturesUseCase implements UseCase<ListFeaturesRequestDto, Response> {
+export class ListFeaturesUseCase implements UseCase<void, Response> {
   constructor(private featureQeuriesRepo: FeatureQeuriesRepoI) {}
 
   execute = async (): Promise<Response> => {

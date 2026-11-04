@@ -12,7 +12,7 @@ import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { ProductServiceI } from '../../../../services/productService';
-import { AddReviewRequestDto } from './addReviewRequestDto';
+import { AddReviewRequestDto } from './addReviewController';
 
 export namespace AddReviewErrors {
   export class ReviewExistsError extends UseCaseError {

@@ -1,8 +1,15 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
-import { GetDealRequestDto } from './getDealRequestDto';
 import { GetDealUseCase } from './getDealUseCase';
 import { UseCaseErrors } from '../../../../useCaseErrors';
+import * as z from 'zod';
+import { zodRequestValidationError } from '../../../../zodErrors';
+
+const schema = z.object({
+  slug: z.string(),
+});
+
+export type GetDealRequestDto = z.infer<typeof schema>;
 
 export class GetDealController extends BaseController {
   constructor(private useCase: GetDealUseCase) {
@@ -11,9 +18,16 @@ export class GetDealController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const dto: GetDealRequestDto = {
+    const validation = schema.safeParse({
       slug: req.params.slug,
-    };
+    });
+
+    if (validation.error) {
+      console.trace(validation.error);
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

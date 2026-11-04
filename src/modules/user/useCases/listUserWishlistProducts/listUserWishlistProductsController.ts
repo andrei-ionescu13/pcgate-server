@@ -2,8 +2,15 @@ import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
 import { UseCaseErrors } from '../../../../useCaseErrors';
-import { ListUserWishlistProductsRequestDto } from './listUserWishlistProductsRequestDto';
 import { ListUserWishlistProductsUseCase } from './listUserWishlistProductsUseCase';
+import * as z from 'zod';
+import { zodRequestValidationError } from '../../../../zodErrors';
+
+const schema = z.object({
+  userId: z.string(),
+});
+
+export type ListUserWishlistProductsRequestDto = z.infer<typeof schema>;
 
 export class ListUserWishlistProductsController extends BaseController {
   constructor(private useCase: ListUserWishlistProductsUseCase) {
@@ -12,7 +19,15 @@ export class ListUserWishlistProductsController extends BaseController {
   }
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
-    const dto: ListUserWishlistProductsRequestDto = { userId: req.user };
+    const validation = schema.safeParse({
+      userId: req.user,
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

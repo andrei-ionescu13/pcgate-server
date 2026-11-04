@@ -6,8 +6,8 @@ import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { Token } from '../../domain/token';
 import { TokenCommandsRepoI } from '../../repo/token/commands';
-import { LoginRequestDto } from './loginRequestDto';
 import bcrypt from 'bcrypt';
+import { LoginRequestDto } from './loginController';
 
 namespace LoginErrors {
   export class WrongCredentialsError extends UseCaseError {

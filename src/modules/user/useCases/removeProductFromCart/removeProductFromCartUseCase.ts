@@ -3,9 +3,9 @@ import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
 import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
 import { UserCommandsRepoI } from '../../repo/user/commands';
-import { RemoveProductFromCartRequestDto } from './removeProductFromCartRequestDto';
 import { CartDto, CartMapper } from '../../cartMappper';
 import { ProductQueriesRepoI } from '../../../product/repo/queries';
+import { RemoveProductFromCartRequestDto } from './removeProductFromCartController';
 
 type Response = Result<CartDto, UseCaseErrors.NotFound | UseCaseErrors.UnexpectedError>;
 

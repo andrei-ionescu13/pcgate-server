@@ -2,12 +2,11 @@ import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
 import { GenreDto } from '../../genreMapper';
-import { ListGenresRequestDto } from './ListGenresRequestDto';
 import { GenreQueriesRepoI } from '../../repo/queries';
 
 type Response = Result<GenreDto[], UseCaseErrors.UnexpectedError>;
 
-export class ListGenresUseCase implements UseCase<ListGenresRequestDto, Response> {
+export class ListGenresUseCase implements UseCase<void, Response> {
   constructor(private genreQueriesRepo: GenreQueriesRepoI) {}
 
   execute = async (): Promise<Response> => {
