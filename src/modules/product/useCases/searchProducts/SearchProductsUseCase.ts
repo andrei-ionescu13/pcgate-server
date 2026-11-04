@@ -7,6 +7,7 @@ import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
 import { ProductPricesConverter } from '../../../../productPricesConverter';
 import { DiscountCommandsRepoI } from '../../../discount/repo/commands';
 import { ProductDisplayPriceCalculator } from '../../../../productDiscountApplier';
+import { SearchProductsRequestDto } from './SearchProductsController';
 
 interface SearchProductsFilter {
   name: string;
