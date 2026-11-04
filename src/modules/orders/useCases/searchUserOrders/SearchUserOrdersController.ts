@@ -2,10 +2,17 @@ import { Response } from 'express';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
-import { SearchUserOrdersRequestDto } from './SearchUserOrdersRequestDto';
 import { SearchUserOrdersUseCase } from './SearchUserOrdersUseCase';
 import { zodRequestValidationError } from '../../../../zodErrors';
 import * as z from 'zod';
+
+const schema = z.object({
+  userId: z.uuidv7(),
+  keyword: z.string().optional(),
+  page: z.coerce.number().optional(),
+});
+
+export type SearchUserOrdersRequestDto = z.infer<typeof schema>;
 
 export class SearchUserOrdersController extends BaseController {
   constructor(private useCase: SearchUserOrdersUseCase) {
@@ -15,11 +22,6 @@ export class SearchUserOrdersController extends BaseController {
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
     const query = req.query;
-    const schema = z.object({
-      userId: z.uuidv7(),
-      keyword: z.string().optional(),
-      page: z.coerce.number().optional(),
-    });
 
     const validation = schema.safeParse({
       userId: req.user,
@@ -31,7 +33,7 @@ export class SearchUserOrdersController extends BaseController {
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 
-    const dto: SearchUserOrdersRequestDto = validation.data;
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

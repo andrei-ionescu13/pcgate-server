@@ -4,7 +4,7 @@ import { UseCase } from '../../../../../useCase';
 import { UseCaseError } from '../../../../../useCaseError';
 import { ArticleDto } from '../../articleMapper';
 import { ArticleQueriesRepoI } from '../../repo/queries';
-import { GetArticleBySlugRequestDto } from './GetArticleBySlugRequestDto';
+import { GetArticleBySlugRequestDto } from './GetArticleBySlugController';
 
 export namespace GetPostBySlugErrors {
   export class PostNotFoundError extends UseCaseError {

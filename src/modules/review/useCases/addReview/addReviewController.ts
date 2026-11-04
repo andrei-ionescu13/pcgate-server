@@ -3,9 +3,17 @@ import { UseCaseErrors } from '../../../../useCaseErrors';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
 import { AddReviewUseCase, AddReviewErrors } from './addReviewUseCase';
-import { AddReviewRequestDto } from './AddReviewRequestDto';
 import * as z from 'zod';
 import { zodRequestValidationError } from '../../../../zodErrors';
+
+const schema = z.object({
+  content: z.string(),
+  rating: z.coerce.number(),
+  userId: z.uuidv7(),
+  productId: z.uuidv7(),
+});
+
+export type AddReviewRequestDto = z.infer<typeof schema>;
 
 export class AddReviewController extends BaseController {
   constructor(private useCase: AddReviewUseCase) {
@@ -15,13 +23,6 @@ export class AddReviewController extends BaseController {
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
     const body = req.body;
-    const schema = z.object({
-      content: z.string(),
-      rating: z.coerce.number(),
-      userId: z.uuidv7(),
-      productId: z.uuidv7(),
-    });
-
     const validation = schema.safeParse({
       content: body.content,
       rating: body.rating,
@@ -33,7 +34,7 @@ export class AddReviewController extends BaseController {
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 
-    const dto: AddReviewRequestDto = validation.data;
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

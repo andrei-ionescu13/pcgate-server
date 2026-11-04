@@ -2,10 +2,18 @@ import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
 import { UseCaseErrors } from '../../../../useCaseErrors';
-import { SearchUserLibraryRequestDto } from './searchUserLibraryRequestDto';
 import { SearchUserLibraryUseCase } from './searchUserLibraryUseCase';
 import * as z from 'zod';
 import { zodRequestValidationError } from '../../../../zodErrors';
+
+const schema = z.object({
+  keyword: z.string().optional(),
+  page: z.coerce.number().optional(),
+  sortBy: z.string().optional(),
+  userId: z.uuidv7(),
+});
+
+export type SearchUserLibraryRequestDto = z.infer<typeof schema>;
 
 export class SearchUserLibraryController extends BaseController {
   constructor(private useCase: SearchUserLibraryUseCase) {
@@ -15,12 +23,6 @@ export class SearchUserLibraryController extends BaseController {
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
     const query = req.query;
-    const schema = z.object({
-      keyword: z.string().optional(),
-      page: z.coerce.number().optional(),
-      sortBy: z.string().optional(),
-      userId: z.uuidv7(),
-    });
 
     const validation = schema.safeParse({
       keyword: query.keyword,
@@ -33,7 +35,7 @@ export class SearchUserLibraryController extends BaseController {
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 
-    const dto: SearchUserLibraryRequestDto = validation.data;
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

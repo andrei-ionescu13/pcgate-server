@@ -1,5 +1,4 @@
 import { UseCase } from '../../../../useCase';
-import { SearchProductsRequestDto } from './SearchProductsRequestDto';
 import { ProductQueriesRepoI } from '../../repo/queries';
 import { ProductDto } from '../../productMapper';
 import { Result } from '../../../../result';

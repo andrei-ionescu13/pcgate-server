@@ -1,4 +1,4 @@
-import { AssetDto, Assetpersistence, AssetMapper } from '../../assetMapper';
+import { AssetDto, AssetMapper } from '../../assetMapper';
 import { Meta } from '../../meta';
 import { MetaDto, MetaMapper, Metapersistence } from '../../metaMapper';
 import { DeveloperDto, DeveloperMapper } from '../developer/developerMapper';

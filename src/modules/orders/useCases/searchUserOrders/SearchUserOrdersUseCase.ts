@@ -2,9 +2,9 @@ import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
 import { OrderDto } from '../../orderMapper';
-import { SearchUserOrdersRequestDto } from './SearchUserOrdersRequestDto';
 import { UserQueriesRepoI } from '../../../user/repo/user/queries';
 import { OrderQueriesRepoI } from '../../repo/queries';
+import { SearchUserOrdersRequestDto } from './SearchUserOrdersController';
 
 const LIMIT = 12;
 

@@ -1,10 +1,16 @@
 import { Request, Response } from 'express';
-import { ActivateUserRequestDto } from './activateUserRequestDto';
 import { ActivateUserUseCase } from './activateUserUseCase';
 import { BaseController } from '../../../../baseController';
 import { CLIENT_URL } from '../../../../constants';
 import * as z from 'zod';
 import { zodRequestValidationError } from '../../../../zodErrors';
+
+const schema = z.object({
+  token: z.string(),
+  userId: z.uuidv7(),
+});
+
+export type ActivateUserRequestDto = z.infer<typeof schema>;
 
 export class ActivateUserController extends BaseController {
   constructor(private useCase: ActivateUserUseCase) {
@@ -14,11 +20,6 @@ export class ActivateUserController extends BaseController {
 
   executeImpl = async (req: Request, res: Response) => {
     const query = req.query;
-    const schema = z.object({
-      token: z.string(),
-      userId: z.uuidv7(),
-    });
-
     const validation = schema.safeParse({
       token: query.token as string,
       userId: query.userId as string,
@@ -28,7 +29,7 @@ export class ActivateUserController extends BaseController {
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 
-    const dto: ActivateUserRequestDto = validation.data;
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

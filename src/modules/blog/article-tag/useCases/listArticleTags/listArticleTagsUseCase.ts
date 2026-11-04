@@ -3,11 +3,10 @@ import { Result } from '../../../../../result';
 import { UseCase } from '../../../../../useCase';
 import { ArticleTagDto } from '../../articleTagMapper';
 import { ArticleTagQueriesRepoI } from '../../repo/queries';
-import { ListArticleTagsRequestDto } from './listArticleTagsRequestDto';
 
 type Response = Result<ArticleTagDto[], UseCaseErrors.UnexpectedError>;
 
-export class ListArticleTagsUseCase implements UseCase<ListArticleTagsRequestDto, Response> {
+export class ListArticleTagsUseCase implements UseCase<void, Response> {
   constructor(private articleTagQueriesRepo: ArticleTagQueriesRepoI) {}
 
   execute = async (): Promise<Response> => {

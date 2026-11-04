@@ -7,7 +7,7 @@ import { UserCommandsRepoI } from '../../../user/repo/user/commands';
 import { ProductCommandsRepoI } from '../../../product/repo/commands';
 import { ReviewCommandsRepoI } from '../../repo/commands';
 import { ReviewQueriesRepoI } from '../../repo/queries';
-import { DeleteReviewRequestDto } from './deleteReviewRequestDto';
+import { DeleteReviewRequestDto } from './deleteReviewController';
 
 export namespace DeleteReviewErrors {
   export class UserIdMismatched extends UseCaseError {

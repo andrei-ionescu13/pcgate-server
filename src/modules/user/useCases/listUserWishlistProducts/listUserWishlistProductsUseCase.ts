@@ -4,7 +4,7 @@ import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { UserQueriesRepoI } from '../../repo/user/queries';
-import { ListUserWishlistProductsRequestDto } from './listUserWishlistProductsRequestDto';
+import { ListUserWishlistProductsRequestDto } from './listUserWishlistProductsController';
 
 type Response = Result<ProductDto[], UseCaseErrors.UnexpectedError>;
 

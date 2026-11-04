@@ -10,9 +10,9 @@ import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { CartDto, CartMapper } from '../../cartMappper';
 import { UserCommandsRepoI } from '../../repo/user/commands';
-import { AddProductToCartRequestDto } from './addProductToCartRequestDto';
 import { KeyQueriesRepoI } from '../../../key/repo/queries';
 import { ProductQueriesRepoI } from '../../../product/repo/queries';
+import { AddProductToCartRequestDto } from './addProductToCartController';
 
 export namespace AddProductToCartErrors {
   export class ProductNotAvailableError extends UseCaseError {

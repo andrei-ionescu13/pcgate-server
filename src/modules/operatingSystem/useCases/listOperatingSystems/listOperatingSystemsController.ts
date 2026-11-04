@@ -12,17 +12,16 @@ export class ListOperatingSystemsController extends BaseController {
     try {
       const result = await this.useCase.execute();
 
-      if (result.isLeft()) {
+      if (result.isErr()) {
         const error = result.value;
 
-        switch (error.constructor) {
+        switch (error) {
           default:
             return this.fail(res, error);
         }
       }
 
-      const operatingSystems = result.value.getValue();
-
+      const operatingSystems = result.value;
       return this.ok(res, operatingSystems);
     } catch (error) {
       console.trace(error);

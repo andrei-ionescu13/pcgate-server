@@ -1,5 +1,5 @@
 import { Asset } from '../../asset';
-import { AssetDto, Assetpersistence, AssetMapper } from '../../assetMapper';
+import { AssetDto, AssetMapper } from '../../assetMapper';
 import { Developer } from './domain/developer';
 import { DeveloperDoc } from './model';
 

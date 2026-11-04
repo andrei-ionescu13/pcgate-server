@@ -1,5 +1,4 @@
 import crypto from 'crypto';
-import { GetPasswordResetTokenRequestDto } from './getPasswordResetTokenRequestDto';
 import { Result } from '../../../../result';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { UseCase } from '../../../../useCase';
@@ -9,6 +8,7 @@ import { TokenQueriesRepoI } from '../../repo/token/queries';
 import { UserQueriesRepoI } from '../../../user/repo/user/queries';
 import { CLIENT_URL } from '../../../../constants';
 import { Token } from '../../domain/token';
+import { GetPasswordResetTokenRequestDto } from './getPasswordResetTokenController';
 
 type Response = Result<undefined, UseCaseErrors.UnexpectedError | UseCaseErrors.NotFound>;
 

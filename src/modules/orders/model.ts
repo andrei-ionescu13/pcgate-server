@@ -24,6 +24,10 @@ export interface OrderDoc {
   stripeId: string;
 }
 
+export interface OrderPopulatedDoc extends Omit<OrderDoc, 'lineItems'> {
+  lineItems: OrderLineItemPopulatedDoc[];
+}
+
 export interface OrderLineItemDoc {
   _id: string;
   product: string;

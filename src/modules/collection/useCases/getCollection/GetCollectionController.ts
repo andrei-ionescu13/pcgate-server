@@ -1,7 +1,14 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
-import { GetCollectionRequestDto } from './GetCollectionRequestDto';
 import { GetCollectionErrors, GetCollectionUseCase } from './GetCollectionUseCase';
+import { zodRequestValidationError } from '../../../../zodErrors';
+import * as z from 'zod';
+
+const schema = z.object({
+  slug: z.string(),
+});
+
+export type GetCollectionRequestDto = z.infer<typeof schema>;
 
 export class GetCollectionController extends BaseController {
   constructor(private useCase: GetCollectionUseCase) {
@@ -10,7 +17,15 @@ export class GetCollectionController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const dto: GetCollectionRequestDto = { slug: req.params.slug };
+    const validation = schema.safeParse({
+      slug: req.params.slug,
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

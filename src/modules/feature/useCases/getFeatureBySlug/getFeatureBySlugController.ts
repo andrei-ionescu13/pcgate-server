@@ -1,8 +1,15 @@
 import { Request, Response } from 'express';
-import { GetFeatureBySlugRequestDto } from './getFeatureBySlugRequestDto';
 import { GetFeatureBySlugUseCase } from './getFeatureBySlugUseCase';
 import { BaseController } from '../../../../baseController';
 import { UseCaseErrors } from '../../../../useCaseErrors';
+import { zodRequestValidationError } from '../../../../zodErrors';
+import * as z from 'zod';
+
+const schema = z.object({
+  slug: z.string(),
+});
+
+export type GetFeatureBySlugRequestDto = z.infer<typeof schema>;
 
 export class GetFeatureBySlugController extends BaseController {
   constructor(private useCase: GetFeatureBySlugUseCase) {
@@ -11,9 +18,15 @@ export class GetFeatureBySlugController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const dto: GetFeatureBySlugRequestDto = {
+    const validation = schema.safeParse({
       slug: req.params.slug,
-    };
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

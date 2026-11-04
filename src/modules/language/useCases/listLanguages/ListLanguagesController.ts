@@ -1,5 +1,4 @@
 import { Request, Response } from 'express';
-import { ListLanguagesRequestDto } from './ListLanguagesRequestDto';
 import { ListLanguagesUseCase } from './ListLanguagesUseCase';
 import { BaseController } from '../../../../baseController';
 

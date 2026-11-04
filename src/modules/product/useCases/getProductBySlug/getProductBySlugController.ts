@@ -1,8 +1,16 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
-import { GetProductBySlugRequestDto } from './getProductBySlugRequestDto';
 import { GetProductBySlugUseCase } from './getProductBySlugUseCase';
 import { UseCaseErrors } from '../../../../useCaseErrors';
+import * as z from 'zod';
+import { zodRequestValidationError } from '../../../../zodErrors';
+
+const schema = z.object({
+  slug: z.string(),
+  currency: z.string().default('USD'),
+});
+
+export type GetProductBySlugRequestDto = z.infer<typeof schema>;
 
 export class GetProductBySlugController extends BaseController {
   constructor(private useCase: GetProductBySlugUseCase) {
@@ -11,10 +19,16 @@ export class GetProductBySlugController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const dto: GetProductBySlugRequestDto = {
+    const validation = schema.safeParse({
       slug: req.params.slug,
-      currency: req.cookies.currency || 'USD',
-    };
+      currency: req.cookies.currency,
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

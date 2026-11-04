@@ -1,8 +1,16 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
-import { CheckoutRequestDto } from './checkoutRequestDto';
 import { CheckoutUseCase } from './checkoutUseCase';
 import { DecodedRequest } from '../../../../decodedRequest';
+import * as z from 'zod';
+import { zodRequestValidationError } from '../../../../zodErrors';
+
+const schema = z.object({
+  userId: z.string(),
+  currency: z.string().default('USD'),
+});
+
+export type CheckoutRequestDto = z.infer<typeof schema>;
 
 export class CheckoutController extends BaseController {
   constructor(private useCase: CheckoutUseCase) {
@@ -11,10 +19,16 @@ export class CheckoutController extends BaseController {
   }
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
-    const dto: CheckoutRequestDto = {
+    const validation = schema.safeParse({
       userId: req.user,
       currency: req.cookies.currency,
-    };
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

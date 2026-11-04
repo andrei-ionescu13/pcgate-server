@@ -5,7 +5,7 @@ import { AuthService } from '../../../../services/authService';
 import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { TokenQueriesRepoI } from '../../repo/token/queries';
-import { GetNewAccesTokenRequestDto } from './getNewAccesTokenRequestDto';
+import { GetNewAccesTokenRequestDto } from './getNewAccesTokenController';
 
 export namespace GetNewAccesTokenErrors {
   export class RefreshTokenRequiredError extends UseCaseError {

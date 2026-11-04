@@ -1,9 +1,17 @@
 import { Request, Response } from 'express';
-import { RevealKeyRequestDto } from './revealKeyRequestDto';
 import { RevealKeyErrors, RevealKeyUseCase } from './revealKeyUseCase';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
 import { UseCaseErrors } from '../../../../useCaseErrors';
+import { zodRequestValidationError } from '../../../../zodErrors';
+import * as z from 'zod';
+
+const schema = z.object({
+  userId: z.uuidv7(),
+  keyId: z.uuidv7(),
+});
+
+export type RevealKeyRequestDto = z.infer<typeof schema>;
 
 export class RevealKeyController extends BaseController {
   constructor(private useCase: RevealKeyUseCase) {
@@ -12,10 +20,16 @@ export class RevealKeyController extends BaseController {
   }
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
-    const dto: RevealKeyRequestDto = {
+    const validation = schema.safeParse({
       userId: req.user,
       keyId: req.params.keyId,
-    };
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

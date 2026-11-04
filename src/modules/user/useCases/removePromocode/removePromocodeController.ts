@@ -1,8 +1,15 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
-import { RemovecouponUseCase } from './RemovePromocodeUseCase';
-import { RemovecouponRequestDto } from './RemovePromocodeRequestDto';
+import { RemovecouponUseCase } from './removePromocodeUseCase';
+import * as z from 'zod';
+import { zodRequestValidationError } from '../../../../zodErrors';
+
+const schema = z.object({
+  userId: z.uuidv7(),
+});
+
+export type RemovecouponRequestDto = z.infer<typeof schema>;
 
 export class RemoveCouponController extends BaseController {
   constructor(private useCase: RemovecouponUseCase) {
@@ -11,9 +18,15 @@ export class RemoveCouponController extends BaseController {
   }
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
-    const dto: RemovecouponRequestDto = {
+    const validation = schema.safeParse({
       userId: req.user,
-    };
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

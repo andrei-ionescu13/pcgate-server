@@ -3,7 +3,7 @@ import { Result } from '../../../../../result';
 import { UseCase } from '../../../../../useCase';
 import { ArticleDto } from '../../articleMapper';
 import { ArticleQueriesRepoI } from '../../repo/queries';
-import { SearchArticlesRequestDto } from './SearchArticlesRequestDto';
+import { SearchArticlesRequestDto } from './SearchArticlesController';
 
 type Response = Result<{ articles: ArticleDto[]; count: number }, UseCaseErrors.UnexpectedError>;
 

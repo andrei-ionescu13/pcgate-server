@@ -3,7 +3,7 @@ import { UseCase } from '../../../../useCase';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { FeatureDto } from '../../featureMapper';
 import { FeatureQeuriesRepoI } from '../../repo/queries';
-import { GetFeatureBySlugRequestDto } from './getFeatureBySlugRequestDto';
+import { GetFeatureBySlugRequestDto } from './getFeatureBySlugController';
 
 type Response = Result<FeatureDto, UseCaseErrors.UnexpectedError | UseCaseErrors.NotFound>;
 

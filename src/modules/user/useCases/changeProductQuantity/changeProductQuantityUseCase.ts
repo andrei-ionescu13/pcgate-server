@@ -7,9 +7,9 @@ import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { CartDto, CartMapper } from '../../cartMappper';
 import { UserCommandsRepoI } from '../../repo/user/commands';
-import { ChangeProductQuantityRequestDto } from './changeProductQuantityRequestDto';
 import { KeyQueriesRepoI } from '../../../key/repo/queries';
 import { ProductQueriesRepoI } from '../../../product/repo/queries';
+import { ChangeProductQuantityRequestDto } from './changeProductQuantityController';
 
 export namespace ChangeProductQuantityErrors {
   export class QuantityNotAllowedError extends UseCaseError {

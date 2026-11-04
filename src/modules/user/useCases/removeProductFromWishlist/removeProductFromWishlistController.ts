@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
 import { DecodedRequest } from '../../../../decodedRequest';
-import { RemoveProductFromWishlistRequestDto } from './removeProductFromWishlistRequestDto';
 import {
   RemoveProductFromWishlistErrors,
   RemoveProductFromWishlistUseCase,
@@ -10,6 +9,13 @@ import * as z from 'zod';
 import { zodRequestValidationError } from '../../../../zodErrors';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 
+const schema = z.object({
+  productId: z.uuidv7(),
+  userId: z.uuidv7(),
+});
+
+export type RemoveProductFromWishlistRequestDto = z.infer<typeof schema>;
+
 export class RemoveProductFromWishlistController extends BaseController {
   constructor(private useCase: RemoveProductFromWishlistUseCase) {
     super();
@@ -17,11 +23,6 @@ export class RemoveProductFromWishlistController extends BaseController {
   }
 
   executeImpl = async (req: DecodedRequest, res: Response) => {
-    const schema = z.object({
-      productId: z.uuidv7(),
-      userId: z.uuidv7(),
-    });
-
     const validation = schema.safeParse({
       productId: req.body.productId,
       userId: req.user,
@@ -31,7 +32,7 @@ export class RemoveProductFromWishlistController extends BaseController {
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 
-    const dto: RemoveProductFromWishlistRequestDto = validation.data;
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

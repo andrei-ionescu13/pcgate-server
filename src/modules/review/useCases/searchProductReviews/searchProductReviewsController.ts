@@ -1,9 +1,16 @@
 import { Request, Response } from 'express';
-import { SearchProductReviewsRequestDto } from './searchProductReviewsRequestDto';
 import { SearchProductReviewsUseCase } from './searchProductReviewsUseCase';
 import * as z from 'zod';
 import { BaseController } from '../../../../baseController';
 import { zodRequestValidationError } from '../../../../zodErrors';
+
+const schema = z.object({
+  page: z.coerce.number().optional(),
+  limit: z.coerce.number().optional(),
+  productId: z.uuidv7(),
+});
+
+export type SearchProductReviewsRequestDto = z.infer<typeof schema>;
 
 export class SearchProductReviewsController extends BaseController {
   constructor(private useCase: SearchProductReviewsUseCase) {
@@ -12,12 +19,6 @@ export class SearchProductReviewsController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const schema = z.object({
-      page: z.coerce.number().optional(),
-      limit: z.coerce.number().optional(),
-      productId: z.uuidv7(),
-    });
-
     const validation = schema.safeParse({
       page: req.query.page,
       limit: req.query.limit,
@@ -28,7 +29,7 @@ export class SearchProductReviewsController extends BaseController {
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 
-    const dto: SearchProductReviewsRequestDto = validation.data;
+    const dto = validation.data;
     try {
       const result = await this.useCase.execute(dto);
 

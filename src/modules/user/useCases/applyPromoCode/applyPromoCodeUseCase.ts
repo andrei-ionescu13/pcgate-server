@@ -4,10 +4,10 @@ import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
 import { UserCommandsRepoI } from '../../repo/user/commands';
-import { ApplycouponRequestDto } from './applyPromoCodeRequestDto';
 import { CartMapper } from '../../cartMappper';
 import { ProductQueriesRepoI } from '../../../product/repo/queries';
 import { CouponQueriesRepoI } from '../../../coupon/repo/queries';
+import { ApplycouponRequestDto } from './applyPromoCodeController';
 
 type Response = Result<any, UseCaseErrors.UnexpectedError | UseCaseErrors.NotFound>;
 

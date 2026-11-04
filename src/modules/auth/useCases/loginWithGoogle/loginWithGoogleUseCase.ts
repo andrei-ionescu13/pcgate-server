@@ -1,5 +1,4 @@
 import { GoogleAuth } from 'google-auth-library';
-import { LoginWithGoogleRequestDto } from './loginWithGoogleRequestDto';
 import fetch from 'node-fetch';
 import crypto from 'crypto';
 import { Result } from '../../../../result';
@@ -12,6 +11,8 @@ import { UserCommandsRepoI } from '../../../user/repo/user/commands';
 import { User } from '../../../user/domain/user';
 import { UserStatus } from '../../../user/domain/userStatus';
 import { Token } from '../../domain/token';
+import { AssetUploader } from '../../../../assetUploader';
+import { LoginWithGoogleRequestDto } from './loginWithGoogleController';
 
 type Response = Result<
   { accessToken: string; refreshToken: string },
@@ -23,6 +24,7 @@ export class LoginWithGoogleUseCase implements UseCase<LoginWithGoogleRequestDto
     private userCommandsRepo: UserCommandsRepoI,
     private tokenCommandsRepo: TokenCommandsRepoI,
     private authService: AuthService,
+    private assetUploader: AssetUploader,
   ) {}
 
   execute = async (request: LoginWithGoogleRequestDto): Promise<Response> => {
@@ -53,11 +55,20 @@ export class LoginWithGoogleUseCase implements UseCase<LoginWithGoogleRequestDto
       let user = await this.userCommandsRepo.getByEmail(email);
 
       if (!user) {
+        const avatarOrError = await this.assetUploader.upload(
+          `https://api.dicebear.com/9.x/bottts-neutral/svg?seed=${new Date().getTime()}`,
+          'avatars',
+        );
+        if (avatarOrError.isErr()) {
+          return Result.fail(new UseCaseErrors.DomainValidation(avatarOrError.error.message));
+        }
+
+        const avatar = avatarOrError.value;
         const status = UserStatus.reconstitute('active');
         const userOrError = User.create({
           authProvider: 'google',
           email,
-          avatar: `https://api.dicebear.com/9.x/bottts-neutral/svg?seed=${new Date().getTime()}`,
+          avatar,
           status,
           passwordHash: null,
         });

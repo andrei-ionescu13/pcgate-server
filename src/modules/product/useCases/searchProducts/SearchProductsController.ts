@@ -1,10 +1,27 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
 import { toArray } from '../../../../utils/toArray';
-import { SearchProductsRequestDto } from './SearchProductsRequestDto';
 import { SearchProductsUseCase } from './SearchProductsUseCase';
 import { zodRequestValidationError } from '../../../../zodErrors';
 import * as z from 'zod';
+
+const schema = z.object({
+  genres: z.preprocess(toArray, z.array(z.string()).optional()),
+  keyword: z.string().optional(),
+  limit: z.coerce.number().optional(),
+  os: z.preprocess(toArray, z.array(z.string()).optional()),
+  page: z.coerce.number().optional(),
+  platforms: z.preprocess(toArray, z.array(z.string()).optional()),
+  features: z.preprocess(toArray, z.array(z.string()).optional()),
+  developers: z.preprocess(toArray, z.array(z.string()).optional()),
+  price_max: z.coerce.number().optional(),
+  price_min: z.coerce.number().optional(),
+  sortBy: z.string().optional(),
+  publishers: z.preprocess(toArray, z.array(z.string()).optional()),
+  currency: z.string().length(3).default('USD'),
+});
+
+export type SearchProductsRequestDto = z.infer<typeof schema>;
 
 export class SearchProductsController extends BaseController {
   constructor(private useCase: SearchProductsUseCase) {
@@ -14,22 +31,6 @@ export class SearchProductsController extends BaseController {
 
   executeImpl = async (req: Request, res: Response) => {
     const query = req.query;
-    const schema = z.object({
-      genres: z.preprocess(toArray, z.array(z.string()).optional()),
-      keyword: z.string().optional(),
-      limit: z.coerce.number().optional(),
-      os: z.preprocess(toArray, z.array(z.string()).optional()),
-      page: z.coerce.number().optional(),
-      platforms: z.preprocess(toArray, z.array(z.string()).optional()),
-      features: z.preprocess(toArray, z.array(z.string()).optional()),
-      developers: z.preprocess(toArray, z.array(z.string()).optional()),
-      price_max: z.coerce.number().optional(),
-      price_min: z.coerce.number().optional(),
-      sortBy: z.string().optional(),
-      publishers: z.preprocess(toArray, z.array(z.string()).optional()),
-      currency: z.string().length(3).optional(),
-    });
-
     const validation = schema.safeParse({
       genres: query.genres,
       keyword: query.keyword,
@@ -50,7 +51,7 @@ export class SearchProductsController extends BaseController {
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 
-    const dto: SearchProductsRequestDto = validation.data;
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

@@ -4,13 +4,13 @@ import { UseCaseErrors } from '../../../../useCaseErrors';
 import { ProductQueriesRepoI } from '../../../product/repo/queries';
 import { UserQueriesRepoI } from '../../../user/repo/user/queries';
 import { ReviewQueriesRepoI } from '../../repo/queries';
-import { ReviewDto } from '../../reviewMapper';
-import { SearchProductReviewsRequestDto } from './searchProductReviewsRequestDto';
+import { ProductReviewDto, ReviewDto } from '../../reviewMapper';
+import { SearchProductReviewsRequestDto } from './searchProductReviewsController';
 
 const LIMIT = 12;
 
 type Response = Result<
-  { count: number; reviews: ReviewDto[] },
+  { count: number; reviews: ProductReviewDto[] },
   UseCaseErrors.UnexpectedError | UseCaseErrors.NotFound
 >;
 
@@ -33,6 +33,7 @@ export class SearchProductReviewsUseCase
       }
 
       const result = await this.reviewQueriesRepo.searchProductReviews(product._id, query);
+
       return Result.ok(result);
     } catch (error) {
       console.trace(error);

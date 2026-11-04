@@ -1,11 +1,17 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
-import { LoginRequestDto } from './loginRequestDto';
 import { LoginUseCase } from './loginUseCase';
 import { zodRequestValidationError } from '../../../../zodErrors';
 import * as z from 'zod';
 
 const isProd = process.env.RAILWAY_ENVIRONMENT_NAME === 'production';
+
+const schema = z.object({
+  email: z.email(),
+  password: z.string(),
+});
+
+export type LoginRequestDto = z.infer<typeof schema>;
 
 export class LoginController extends BaseController {
   constructor(private useCase: LoginUseCase) {
@@ -14,11 +20,6 @@ export class LoginController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const schema = z.object({
-      email: z.email(),
-      password: z.string(),
-    });
-
     const validation = schema.safeParse({
       email: req.body.email,
       password: req.body.password,
@@ -28,7 +29,7 @@ export class LoginController extends BaseController {
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 
-    const dto: LoginRequestDto = validation.data;
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

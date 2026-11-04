@@ -1,9 +1,14 @@
 import { Request, Response } from 'express';
 import { BaseController } from '../../../../baseController';
-import { GetPasswordResetTokenRequestDto } from './getPasswordResetTokenRequestDto';
 import { GetPasswordResetTokenUseCase } from './getPasswordResetTokenUseCase';
 import { zodRequestValidationError } from '../../../../zodErrors';
 import * as z from 'zod';
+
+const schema = z.object({
+  email: z.email(),
+});
+
+export type GetPasswordResetTokenRequestDto = z.infer<typeof schema>;
 
 export class GetPasswordResetTokenController extends BaseController {
   constructor(private useCase: GetPasswordResetTokenUseCase) {
@@ -12,10 +17,6 @@ export class GetPasswordResetTokenController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const schema = z.object({
-      email: z.email(),
-    });
-
     const validation = schema.safeParse({
       email: req.body.email,
     });
@@ -24,7 +25,7 @@ export class GetPasswordResetTokenController extends BaseController {
       return this.forbidden(res, zodRequestValidationError(validation.error).message);
     }
 
-    const dto: GetPasswordResetTokenRequestDto = validation.data;
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

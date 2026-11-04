@@ -1,6 +1,6 @@
 import { Collection } from 'mongodb';
 import { ProductReviewDoc, ReviewDoc } from '../model';
-import { ReviewDto, ReviewMapper } from '../reviewMapper';
+import { ProductReviewDto, ReviewDto, ReviewMapper, UserReviewDto } from '../reviewMapper';
 
 export interface ReviewQueriesRepoI {
   getReview: (id: string) => Promise<ReviewDto | null>;
@@ -9,11 +9,11 @@ export interface ReviewQueriesRepoI {
   searchUserReviews: (
     userId: string,
     query: any,
-  ) => Promise<{ reviews: ReviewDto[]; count: number }>;
+  ) => Promise<{ reviews: UserReviewDto[]; count: number }>;
   searchProductReviews: (
     userId: string,
     query: any,
-  ) => Promise<{ reviews: ProductReviewDoc[]; count: number }>;
+  ) => Promise<{ reviews: ProductReviewDto[]; count: number }>;
 }
 
 export class ReviewQueriesRepo implements ReviewQueriesRepoI {

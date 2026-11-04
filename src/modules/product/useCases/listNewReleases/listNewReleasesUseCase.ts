@@ -3,12 +3,12 @@ import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
 import { ProductDto } from '../../productMapper';
 import { ProductQueriesRepoI } from '../../repo/queries';
-import { ListNewReleasesRequestDto } from './listNewReleasesRequestDto';
 import { ProductPricesConverter } from '../../../../productPricesConverter';
 import { DiscountCommandsRepoI } from '../../../discount/repo/commands';
 import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
 import { ProductCommandsRepoI } from '../../repo/commands';
 import { ProductDisplayPriceCalculator } from '../../../../productDiscountApplier';
+import { ListNewReleasesRequestDto } from './listNewReleasesController';
 
 type Response = Result<ProductDto[], UseCaseErrors.UnexpectedError>;
 

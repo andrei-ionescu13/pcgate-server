@@ -1,10 +1,10 @@
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
-import { CartDto, CartMapper } from '../../cartMappper';
+import { CartMapper } from '../../cartMappper';
 import { UserCommandsRepoI } from '../../repo/user/commands';
 import { ProductQueriesRepoI } from '../../../product/repo/queries';
-import { RemovecouponRequestDto } from './removePromocodeRequestDto';
+import { RemovecouponRequestDto } from './removePromocodeController';
 
 type Response = Result<any, UseCaseErrors.UnexpectedError | UseCaseErrors.NotFound>;
 

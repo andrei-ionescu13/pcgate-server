@@ -9,10 +9,10 @@ import { ProductCommandsRepoI } from '../../../product/repo/commands';
 import { Product } from '../../../product/domain/product';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Result } from '../../../../result';
-import { ProductServiceI } from '../../../../services/productService';
 import { UseCase } from '../../../../useCase';
 import { UseCaseError } from '../../../../useCaseError';
-import { AddReviewRequestDto } from './AddReviewRequestDto';
+import { ProductServiceI } from '../../../../services/productService';
+import { AddReviewRequestDto } from './addReviewController';
 
 export namespace AddReviewErrors {
   export class ReviewExistsError extends UseCaseError {

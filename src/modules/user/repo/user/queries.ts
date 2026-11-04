@@ -1,5 +1,5 @@
 import { Collection } from 'mongodb';
-import { UserDoc } from '../../model';
+import { CartPopulatedDoc, UserDoc } from '../../model';
 import { UserDto, UserMapper } from '../../userMapper';
 import { LibraryItemDto, LibraryItemMapper } from '../../libraryItemMapper';
 import { ProductDto, ProductMapper } from '../../../product/productMapper';
@@ -25,7 +25,7 @@ export class UserQueriesRepo implements UserQueriesRepoI {
 
   async getUserCart(id: string) {
     const doc = await this.collection
-      .aggregate([
+      .aggregate<CartPopulatedDoc>([
         {
           $match: {
             _id: id,

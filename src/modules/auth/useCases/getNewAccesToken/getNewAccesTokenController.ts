@@ -1,9 +1,16 @@
 import { Request, Response } from 'express';
-import { GetNewAccesTokenRequestDto } from './getNewAccesTokenRequestDto';
 import { GetNewAccesTokenErrors, GetNewAccesTokenUseCase } from './getNewAccesTokenUseCase';
 import { BaseController } from '../../../../baseController';
+import * as z from 'zod';
+import { zodRequestValidationError } from '../../../../zodErrors';
 
 const isProd = process.env.RAILWAY_ENVIRONMENT_NAME === 'production';
+
+const schema = z.object({
+  refreshToken: z.string(),
+});
+
+export type GetNewAccesTokenRequestDto = z.infer<typeof schema>;
 
 export class GetNewAccesTokenController extends BaseController {
   constructor(private useCase: GetNewAccesTokenUseCase) {
@@ -12,7 +19,15 @@ export class GetNewAccesTokenController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const dto: GetNewAccesTokenRequestDto = { refreshToken: req.cookies.refreshToken };
+    const validation = schema.safeParse({
+      refreshToken: req.cookies.refreshToken,
+    });
+
+    if (validation.error) {
+      return this.forbidden(res, zodRequestValidationError(validation.error).message);
+    }
+
+    const dto = validation.data;
 
     try {
       const result = await this.useCase.execute(dto);

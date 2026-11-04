@@ -1,5 +1,4 @@
 import { Request, Response } from 'express';
-import { ListArticlesRequestDto } from './listArticlesRequestDto';
 import { ListArticlesUseCase } from './listArticlesUseCase';
 import { BaseController } from '../../../../../baseController';
 
@@ -10,10 +9,8 @@ export class ListArticlesController extends BaseController {
   }
 
   executeImpl = async (req: Request, res: Response) => {
-    const dto: ListArticlesRequestDto = {};
-
     try {
-      const result = await this.useCase.execute(dto);
+      const result = await this.useCase.execute();
 
       if (result.isErr()) {
         const error = result.error;

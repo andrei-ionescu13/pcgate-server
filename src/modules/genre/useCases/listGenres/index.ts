@@ -1,5 +1,4 @@
 import { Mongo } from '../../../../mongo';
-import { GenreRepo } from '../../GenreRepo';
 import { GenreQueriesRepo } from '../../repo/queries';
 import { ListGenresController } from './ListGenresController';
 import { ListGenresUseCase } from './ListGenresUseCase';

@@ -21,9 +21,8 @@ import { Cart } from '../../domain/cart';
 import { CartLineItem } from '../../domain/cartLineItem';
 import { User } from '../../domain/user';
 import { UserCommandsRepoI } from '../../repo/user/commands';
-import { CheckoutRequestDto } from './checkoutRequestDto';
-import { Discount } from '../../../discount/domain/discount';
 import { DiscountCommandsRepoI } from '../../../discount/repo/commands';
+import { CheckoutRequestDto } from './checkoutController';
 
 export namespace CheckoutErrors {
   export class CardHasInvalidProducts extends UseCaseError {

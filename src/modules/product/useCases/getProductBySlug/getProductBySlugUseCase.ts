@@ -6,9 +6,9 @@ import { ExchangeRatesQueriesRepoI } from '../../../exchangeRates/repo/queries';
 import { ProductDto, ProductMapper } from '../../productMapper';
 import { ProductCommandsRepoI } from '../../repo/commands';
 import { ProductQueriesRepoI } from '../../repo/queries';
-import { GetProductBySlugRequestDto } from './getProductBySlugRequestDto';
 import { ProductPricesConverter } from '../../../../productPricesConverter';
 import { ProductDisplayPriceCalculator } from '../../../../productDiscountApplier';
+import { GetProductBySlugRequestDto } from './getProductBySlugController';
 
 type Response = Result<ProductDto | null, UseCaseErrors.NotFound | UseCaseErrors.UnexpectedError>;
 

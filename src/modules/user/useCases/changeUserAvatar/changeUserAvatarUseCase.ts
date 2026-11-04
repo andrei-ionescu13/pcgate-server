@@ -3,8 +3,8 @@ import { Asset } from '../../../../asset';
 import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
 import { UserCommandsRepoI } from '../../repo/user/commands';
-import { ChangeUserAvatarRequestDto } from './changeUserAvatarRequestDto';
 import { AssetUploader } from '../../../../assetUploader';
+import { ChangeUserAvatarRequestDto } from './changeUserAvatarController';
 
 type Response = Result<
   string,

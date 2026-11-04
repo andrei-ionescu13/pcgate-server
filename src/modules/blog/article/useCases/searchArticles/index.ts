@@ -1,4 +1,3 @@
-import { ArticleRepo } from '../../articleRepo';
 import { SearchArticlesUseCase } from './SearchArticlesUseCase';
 import { SearchArticlesController } from './SearchArticlesController';
 import { Mongo } from '../../../../../mongo';

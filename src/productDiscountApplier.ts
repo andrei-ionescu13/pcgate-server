@@ -1,7 +1,5 @@
-import { Discount } from './discount/domain/discount';
-import { DomainValidationError } from './modules/blog/article/domain/status';
+import { Discount } from './modules/discount/domain/discount';
 import { ProductDto } from './modules/product/productMapper';
-import { Result } from './result';
 
 export class ProductDisplayPriceCalculator {
   public static apply(product: ProductDto, discount?: Discount): ProductDto {

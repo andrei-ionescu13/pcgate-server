@@ -2,11 +2,11 @@ import { UseCaseErrors } from '../../../../useCaseErrors';
 import { Result } from '../../../../result';
 import { UseCase } from '../../../../useCase';
 import { OrderDto } from '../../orderMapper';
-import { GetOrderRequestDto } from './GetOrderRequestDto';
 import { UserQueriesRepoI } from '../../../user/repo/user/queries';
 import { KeyCommandsRepoI } from '../../../key/repo/commands';
 import { OrderCommandsRepoI } from '../../repo/commands';
 import { OrderQueriesRepoI } from '../../repo/queries';
+import { GetOrderRequestDto } from './GetOrderController';
 
 type Response = Result<OrderDto, UseCaseErrors.UnexpectedError | UseCaseErrors.NotFound>;
 

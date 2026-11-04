@@ -1,4 +1,3 @@
-import { RegisterRequestDto } from './registerRequestDto';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import { UseCaseErrors } from '../../../../useCaseErrors';
@@ -15,6 +14,7 @@ import { Result } from '../../../../result';
 import { EmailService } from '../../../../services/emailService';
 import { UseCase } from '../../../../useCase';
 import { AssetUploader } from '../../../../assetUploader';
+import { RegisterRequestDto } from './registerController';
 
 export namespace RegisterErrors {
   export class EmailInUseError extends UseCaseError {

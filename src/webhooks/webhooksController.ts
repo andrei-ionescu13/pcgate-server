@@ -23,7 +23,7 @@ export class WebhooksController extends BaseController {
 
       if (result.isErr()) {
         const error = result.error;
-        console.log(error);
+
         switch (error.constructor) {
           case UseCaseErrors.NotFound:
             return this.notFound(res, error.message);
