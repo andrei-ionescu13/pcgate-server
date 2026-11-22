@@ -1,6 +1,6 @@
 export interface DiscountDoc {
   title: string;
-  products: string[];
+  product: string;
   type: 'amount' | 'percentage';
   value: number;
   startDate: Date;

@@ -1,10 +1,10 @@
-import { Description } from 'joi';
 import { Asset } from '../../../../asset';
 import { Entity } from '../../../../entity';
 import { Meta } from '../../../../meta';
 import { Markdown } from './markdown';
 import { Title } from './title';
 import { Status } from './status';
+import { Description } from './description';
 
 interface ArticleProps {
   _id: string;

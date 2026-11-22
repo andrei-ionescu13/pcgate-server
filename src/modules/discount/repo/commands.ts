@@ -16,7 +16,7 @@ export class DiscountCommandsRepo implements DiscountCommandsRepoI {
       .aggregate<DiscountDoc>([
         {
           $match: {
-            products: productId,
+            product: productId,
             startDate: { $lte: new Date() },
             $or: [{ endDate: null }, { endDate: { $gt: new Date() } }],
           },
@@ -33,7 +33,7 @@ export class DiscountCommandsRepo implements DiscountCommandsRepoI {
       .aggregate<DiscountDoc>([
         {
           $match: {
-            products: { $in: productIds },
+            product: { $in: productIds },
             startDate: { $lte: new Date() },
             $or: [{ endDate: null }, { endDate: { $gt: new Date() } }],
           },

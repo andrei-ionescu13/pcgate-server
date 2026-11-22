@@ -3,6 +3,7 @@ import { ProductDto } from './modules/product/productMapper';
 
 export class ProductDisplayPriceCalculator {
   public static apply(product: ProductDto, discount?: Discount): ProductDto {
+    console.log(product, discount);
     if (!discount) {
       return product;
     }
@@ -11,7 +12,7 @@ export class ProductDisplayPriceCalculator {
       return product;
     }
 
-    if (!discount.products.includes(product._id)) {
+    if (discount.product !== product._id) {
       return product;
     }
 
