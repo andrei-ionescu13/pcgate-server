@@ -5,7 +5,7 @@ import * as z from 'zod';
 import { zodRequestValidationError } from '../../../../zodErrors';
 
 const schema = z.object({
-  page: z.coerce.number().optional(),
+  cursor: z.string().optional(),
   slug: z.string(),
   currency: z.string().length(3).optional(),
 });
@@ -20,7 +20,7 @@ export class ListDealProductsBySlugController extends BaseController {
 
   executeImpl = async (req: Request, res: Response) => {
     const validation = schema.safeParse({
-      page: req.query.page,
+      cursor: req.query.cursor,
       slug: req.params.slug,
       currency: req.cookies.currency,
     });

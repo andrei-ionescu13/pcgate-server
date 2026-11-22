@@ -8,7 +8,7 @@ import { DiscountDoc } from './model';
 
 export interface DiscountDto {
   title: string;
-  products: ProductDto[];
+  product: ProductDto;
   type: string;
   value: number;
   startDate: Date;
@@ -38,7 +38,7 @@ export class DiscountMapper {
   static toDto(entity: any): DiscountDto {
     return {
       title: entity.title,
-      products: ProductMapper.toDtoList(entity.products),
+      product: ProductMapper.toDto(entity.products),
       type: entity.type,
       value: entity.value,
       startDate: entity.startDate,
@@ -56,7 +56,7 @@ export class DiscountMapper {
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
       title: entity.title.value,
-      products: entity.products,
+      product: entity.product,
       type: entity.type.value,
       value: entity.value.value,
       startDate: entity.startDate,

@@ -9,7 +9,7 @@ import { zodDomainValidationError } from '../../../zodErrors';
 
 interface DiscountProps {
   title: DiscountTitle;
-  products: string[];
+  product: string;
   type: DiscountType;
   value: DiscountValue;
   startDate: Date;
@@ -104,16 +104,6 @@ export class Discount {
     return Result.ok();
   }
 
-  public removeProduct(productId: string): Result<undefined, DomainValidationError> {
-    const index = this.props.products.findIndex((product) => product === productId);
-    if (index === -1) {
-      return Result.fail(new DomainValidationError('Product is not in this discount'));
-    }
-
-    this.props.products.splice(index, 1);
-    return Result.ok();
-  }
-
   get isExpired() {
     return this.props.endDate && this.props.endDate < new Date();
   }
@@ -132,8 +122,8 @@ export class Discount {
     return this.props.title;
   }
 
-  get products() {
-    return this.props.products;
+  get product() {
+    return this.props.product;
   }
 
   get type() {

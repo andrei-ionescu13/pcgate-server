@@ -459,13 +459,6 @@ export class ProductQueriesRepo implements ProductQueriesRepoI {
         },
         { $sort: { [sortByKey]: sortByOrder } },
         {
-          $addFields: {
-            discount: {
-              $floor: '$discount',
-            },
-          },
-        },
-        {
           $facet: {
             products: [{ $skip: page * limit }, { $limit: limit }],
             count: [{ $count: 'count' }],

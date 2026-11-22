@@ -2,10 +2,11 @@ import { Collection } from 'mongodb';
 import { DealDoc } from '../model';
 import { DealDto, DealMapper } from '../dealMapper';
 import { ProductDto, ProductMapper } from '../../product/productMapper';
+import { ProductDoc, ProductPopulatedDoc } from '../../product/model';
 
 interface ListDealProductsBySlugQuery {
   slug: string;
-  page: number;
+  cursor?: string;
   limit: number;
 }
 
@@ -64,14 +65,10 @@ export class DealQueriesRepo implements DealQueriesRepoI {
   }
 
   async listDealProductsBySlug(query: ListDealProductsBySlugQuery) {
-    const { slug, page, limit } = query;
-    const docs = [];
-    const cursor = this.collection.aggregate<DealDoc>([
-      {
-        $match: {
-          slug,
-        },
-      },
+    const { slug, cursor, limit = 8 } = query;
+
+    const pipeline = [
+      { $match: { slug } },
       {
         $lookup: {
           from: 'products',
@@ -82,6 +79,8 @@ export class DealQueriesRepo implements DealQueriesRepoI {
       },
       { $unwind: '$products' },
       { $replaceRoot: { newRoot: '$products' } },
+      ...(cursor ? [{ $match: { _id: { $gt: cursor } } }] : []),
+      { $sort: { _id: 1 } },
       {
         $lookup: {
           from: 'platforms',
@@ -95,17 +94,18 @@ export class DealQueriesRepo implements DealQueriesRepoI {
           platform: { $arrayElemAt: ['$platform', 0] },
         },
       },
-      { $skip: page * limit },
-      { $limit: limit },
-    ]);
+      { $limit: limit + 1 },
+    ];
 
-    for (let i = 0; i < 6 && (await cursor.hasNext()); i++) {
-      docs.push(await cursor.next());
-    }
+    const docs = await this.collection.aggregate<ProductPopulatedDoc>(pipeline).toArray();
+
+    const hasNext = docs.length > limit;
+    const products = docs.slice(0, limit);
 
     return {
-      products: ProductMapper.toDtoList(docs),
-      hasNext: await cursor.hasNext(),
+      products: ProductMapper.toDtoList(products),
+      nextCursor: hasNext ? products[products.length - 1]._id : null,
+      hasNext,
     };
   }
 }

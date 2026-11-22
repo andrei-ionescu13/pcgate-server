@@ -8,7 +8,7 @@ import { DiscountCommandsRepoI } from '../../../discount/repo/commands';
 import { ProductDisplayPriceCalculator } from '../../../../productDiscountApplier';
 import { ListDealProductsBySlugRequestDto } from './ListCollectionProductsBySlugController';
 
-const LIMIT = 12;
+const LIMIT = 8;
 
 type Response = Result<
   {
@@ -29,7 +29,7 @@ export class ListDealProductsBySlugUseCase
 
   execute = async (request: ListDealProductsBySlugRequestDto): Promise<Response> => {
     try {
-      const { slug, page, currency = 'USD' } = request;
+      const { slug, cursor, currency = 'USD' } = request;
 
       const exchangeRate = await this.exchangeRatesQueriesRepo.getExchangeRate(currency);
       if (!exchangeRate) {
@@ -38,7 +38,7 @@ export class ListDealProductsBySlugUseCase
 
       const result = await this.dealQueriesRepo.listDealProductsBySlug({
         slug,
-        page,
+        cursor,
         limit: LIMIT,
       });
 

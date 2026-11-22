@@ -1,6 +1,3 @@
-import { GoogleAuth } from 'google-auth-library';
-import fetch from 'node-fetch';
-import crypto from 'crypto';
 import { Result } from '../../../../result';
 import { UseCaseErrors } from '../../../../useCaseErrors';
 import { UseCase } from '../../../../useCase';
@@ -42,14 +39,14 @@ export class LoginWithGoogleUseCase implements UseCase<LoginWithGoogleRequestDto
         }),
       });
 
-      const tokenData = await tokenResponse.json();
+      const tokenData: any = await tokenResponse.json();
       const { access_token } = tokenData;
 
       const profileResponse = await fetch('https://www.googleapis.com/oauth2/v1/userinfo', {
         headers: { Authorization: `Bearer ${access_token}` },
         method: 'GET',
       });
-      const profileData = await profileResponse.json();
+      const profileData: any = await profileResponse.json();
       const { email } = profileData;
 
       let user = await this.userCommandsRepo.getByEmail(email);

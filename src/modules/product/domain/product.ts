@@ -10,7 +10,6 @@ import { Asset } from '../../../asset';
 import { Meta } from '../../../meta';
 import { Result } from '../../../result';
 import { Discount } from '../../discount/domain/discount';
-import { Price } from '../../orders/domain/price';
 
 interface ProductProps {
   _id: string;
@@ -83,7 +82,7 @@ export class Product {
       return Result.fail(new DomainValidationError('Discount is not active'));
     }
 
-    if (!discount.products.includes(this.props._id)) {
+    if (discount.product !== this.props._id) {
       return Result.fail(new DomainValidationError('Discount not applicable on this product'));
     }
 

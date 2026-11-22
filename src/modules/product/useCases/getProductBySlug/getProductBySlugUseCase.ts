@@ -29,6 +29,7 @@ export class GetProductBySlugUseCase implements UseCase<GetProductBySlugRequestD
       }
 
       const discount = await this.discountCommandsRepo.getActiveDiscountByProduct(product._id);
+      console.log(discount);
       if (discount) {
         product = ProductDisplayPriceCalculator.apply(product, discount);
       }
