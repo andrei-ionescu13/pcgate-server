@@ -379,14 +379,6 @@ export class ProductQueriesRepo implements ProductQueriesRepoI {
         },
         {
           $lookup: {
-            from: 'discounts',
-            localField: 'discount',
-            foreignField: '_id',
-            as: 'discount',
-          },
-        },
-        {
-          $lookup: {
             from: 'platforms',
             localField: 'platform',
             foreignField: '_id',
@@ -427,9 +419,6 @@ export class ProductQueriesRepo implements ProductQueriesRepoI {
         },
         {
           $addFields: {
-            discount: {
-              $arrayElemAt: ['$discount', 0],
-            },
             publisher: {
               $arrayElemAt: ['$publisher', 0],
             },

@@ -26,8 +26,6 @@ export class UserCommandsRepo implements UserCommandsRepoI {
   }
 
   async getByEmail(email: string) {
-    const asd = await this.collection.find({}).toArray();
-    console.log(asd);
     const doc = await this.collection.findOne({ email });
     if (!doc) return null;
 

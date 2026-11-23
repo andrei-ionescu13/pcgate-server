@@ -3,7 +3,6 @@ import { ProductDto } from './modules/product/productMapper';
 
 export class ProductDisplayPriceCalculator {
   public static apply(product: ProductDto, discount?: Discount): ProductDto {
-    console.log(product, discount);
     if (!discount) {
       return product;
     }
@@ -38,7 +37,7 @@ export class ProductDisplayPriceCalculator {
   public static applyMultiple(products: ProductDto[], discounts: Discount[]): ProductDto[] {
     return products.map((product) => {
       const discount = discounts.find((discount) => product.discount === discount._id);
-      return this.apply(product, discount);
+      return ProductDisplayPriceCalculator.apply(product, discount);
     });
   }
 }

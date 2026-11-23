@@ -11,6 +11,7 @@ import { KeyQueriesRepoI } from '../../../key/repo/queries';
 import { UserQueriesRepoI } from '../../repo/user/queries';
 import { CouponQueriesRepoI } from '../../../coupon/repo/queries';
 import { GetUserCartRequestDto } from './getUserCartController';
+import { DiscountCommandsRepoI } from '../../../discount/repo/commands';
 
 type Response = Result<CartDto, UseCaseErrors.UnexpectedError>;
 
@@ -24,11 +25,13 @@ export class GetUserCartUseCase implements UseCase<GetUserCartRequestDto, Respon
     private couponCommandsRepo: CouponCommandsRepoI,
     private couponQueriesRepo: CouponQueriesRepoI,
     private exchangeRatesRepo: ExchangeRatesQueriesRepoI,
+    private discountCommandsRepo: DiscountCommandsRepoI,
   ) {}
 
   execute = async (request: GetUserCartRequestDto): Promise<Response> => {
     const { userId, currency } = request;
     let couponDto = null;
+
     try {
       const user = await this.userCommandsRepo.getUser(userId);
       if (!user) {
@@ -39,12 +42,22 @@ export class GetUserCartUseCase implements UseCase<GetUserCartRequestDto, Respon
       const products = await this.productCommandsRepo.listProductsByIds(
         cart.items.map((item) => item.product),
       );
+      const productIds = products.map((product) => product._id);
+      const discounts = await this.discountCommandsRepo.getMultipleActiveDiscountsByProducts(
+        productIds,
+      );
+
+      products.forEach((product) => {
+        const discount = discounts.find((discount) => discount._id === product.discount);
+        if (discount) {
+          product.applyDiscount(discount);
+        }
+      });
 
       for (const product of products) {
         const keysCount = await this.keyQueriesRepo.getAvailableKeyCountByProduct(product._id);
         product.availableKeysCount = keysCount;
       }
-
       cart.syncProducts(products);
 
       if (cart.coupon) {

@@ -58,7 +58,6 @@ export class SearchProductsUseCase implements UseCase<SearchProductsRequestDto, 
       const discounts = await this.discountCommandsRepo.getMultipleActiveDiscountsByProducts(
         productIds,
       );
-
       let products = ProductDisplayPriceCalculator.applyMultiple(result.products, discounts);
 
       if (currency) {
@@ -67,7 +66,7 @@ export class SearchProductsUseCase implements UseCase<SearchProductsRequestDto, 
           return Result.fail(new UseCaseErrors.NotFound('Exchange rate not found'));
         }
 
-        products = ProductPricesConverter.convertList(result.products, exchangeRate.value);
+        products = ProductPricesConverter.convertList(products, exchangeRate.value);
       }
 
       return Result.ok({

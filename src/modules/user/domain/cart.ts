@@ -254,7 +254,6 @@ export class Cart extends Entity<CartProps> {
       }
 
       cartDiscountAmount = this.props.originalTotalPrice.value - totalPriceOrError.value.value;
-      console.log(cartDiscountAmount);
       this.props.totalPrice = totalPriceOrError.value;
       this.props.coupon = coupon._id;
     } else if (coupon.productSelection.value === 'selected') {

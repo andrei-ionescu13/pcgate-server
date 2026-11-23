@@ -8,6 +8,7 @@ export class ProductPricesConverter {
       ? PriceConverter.convert(product.originalPrice, rate)
       : null;
 
+    console.log(product);
     return {
       ...product,
       price,
@@ -16,6 +17,6 @@ export class ProductPricesConverter {
   }
 
   static convertList(products: ProductDto[], rate: number): ProductDto[] {
-    return products.map((product) => this.convert(product, rate));
+    return products.map((product) => ProductPricesConverter.convert(product, rate));
   }
 }

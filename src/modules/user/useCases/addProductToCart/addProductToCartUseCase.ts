@@ -48,6 +48,10 @@ export class AddProductToCartUseCase implements UseCase<AddProductToCartRequestD
         return Result.fail(new UseCaseErrors.NotFound('Product not found'));
       }
       const discount = await this.discountCommandsRepo.getActiveDiscountByProduct(product._id);
+      if (discount) {
+        product.applyDiscount(discount);
+      }
+
       const keysCount = await this.keyQueriesRepo.getAvailableKeyCountByProduct(product._id);
 
       if (keysCount === 0) {
